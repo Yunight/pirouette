@@ -1,0 +1,19 @@
+{
+  "name": "Pirouette · Apprendre en s'amusant",
+  "short_name": "Pirouette",
+  "description": "Des jeux pour apprendre les lettres et les nombres en grande section, avec Pirouette la petite chouette.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#fffaf2",
+  "theme_color": "#fffaf2",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "pirouette",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pirouette : jeux pour apprendre les lettres et les nombres en grande section de maternelle",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tablette": "vite --host",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource/andika": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "canvas-confetti": "^1.9.4",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

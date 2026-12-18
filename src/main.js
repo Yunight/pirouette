@@ -1,0 +1,59 @@
+import '@fontsource/andika/latin-400.css'
+import '@fontsource/andika/latin-700.css'
+import '@fontsource-variable/fredoka'
+import './style.css'
+
+import { store } from './lib/store.js'
+import { unlockSpeech } from './lib/speech.js'
+import { setupTablet } from './lib/tablet.js'
+import { unlockAudio, sfx } from './lib/sound.js'
+import { defineRoute, startRouter } from './lib/router.js'
+import { mascotSvg } from './components/mascot.js'
+import { renderHome } from './views/home.js'
+import { renderWorld } from './views/world.js'
+import { renderPlay } from './views/play.js'
+import { renderAlbum } from './views/album.js'
+import { renderParents } from './views/parents.js'
+import { renderWelcome } from './views/welcome.js'
+
+defineRoute(/^#?\/?$/, renderHome)
+defineRoute(/^#\/bienvenue$/, renderWelcome)
+defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
+defineRoute(/^#\/jeu\/([\w-]+)$/, renderPlay)
+defineRoute(/^#\/album$/, renderAlbum)
+defineRoute(/^#\/parents$/, renderParents)
+
+const app = document.getElementById('app')
+
+// Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).
+function splash() {
+  const title = 'Pirouette'
+    .split('')
+    .map((c) => `<span>${c}</span>`)
+    .join('')
+  app.innerHTML = `
+    <button type="button" class="splash" data-start aria-label="Commencer à jouer">
+      <div class="mascot-wrap splash-mascot">${mascotSvg()}</div>
+      <h1 class="splash-title rainbow">${title}</h1>
+      <p class="splash-sub">Les lettres et les nombres en s'amusant</p>
+      <span class="btn btn-primary btn-xl rounded-full shadow-pop splash-go text-2xl px-12">▶ Jouer</span>
+    </button>`
+  app.querySelector('[data-start]').addEventListener(
+    'click',
+    () => {
+      unlockAudio()
+      sfx.correct()
+      const { profile } = store.state
+      // replaceState ne déclenche pas « hashchange » : pas de double affichage.
+      if (!profile.name && !profile.skipped) history.replaceState(null, '', '#/bienvenue')
+      else if (location.hash.startsWith('#/parents')) history.replaceState(null, '', '#/')
+      startRouter(app)
+      // Sur iPad, la toute première phrase doit partir pendant le toucher.
+      unlockSpeech()
+    },
+    { once: true },
+  )
+}
+
+setupTablet()
+splash()

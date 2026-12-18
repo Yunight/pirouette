@@ -1,0 +1,246 @@
+// Espace parents : réglages, progression par compétence, liens avec le programme.
+import { GAMES, WORLDS, gamesOf } from '../games/index.js'
+import { STICKERS } from '../data/stickers.js'
+import { store } from '../lib/store.js'
+import { currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { escapeHtml } from '../lib/utils.js'
+import { lockParents, parentsUnlocked } from '../lib/gate.js'
+import { avatarGrid, bindAvatarGrid } from './welcome.js'
+
+function ago(ts) {
+  if (!ts) return '—'
+  const days = Math.floor((Date.now() - ts) / 86400000)
+  if (days <= 0) return "aujourd'hui"
+  if (days === 1) return 'hier'
+  return `il y a ${days} jours`
+}
+
+function gameRows(worldId) {
+  return gamesOf(worldId)
+    .map((g) => {
+      if (g.explore) {
+        return `<tr>
+          <td><div class="font-bold">${g.icon} ${g.title}</div><div class="text-sm opacity-70">${g.skill}</div></td>
+          <td colspan="3" class="text-sm opacity-70">Mode découverte, sans score</td>
+        </tr>`
+      }
+      const s = store.game(g.id)
+      const rate = s.played ? Math.round((s.firstTry / s.played) * 100) : null
+      return `<tr>
+        <td>
+          <div class="font-bold">${g.iconIsText ? '' : g.icon} ${g.title}</div>
+          <div class="text-sm opacity-70">${g.skill}</div>
+        </td>
+        <td>
+          <select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau de ${g.title}">
+            ${g.levelInfo
+              .map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`)
+              .join('')}
+          </select>
+        </td>
+        <td class="min-w-36">
+          ${
+            rate === null
+              ? '<span class="opacity-60 text-sm">Pas encore joué</span>'
+              : `<div class="flex items-center gap-2"><progress class="progress ${rate >= 70 ? 'progress-success' : rate >= 40 ? 'progress-warning' : 'progress-error'} w-20" value="${rate}" max="100"></progress><span class="font-bold">${rate}%</span></div>
+                 <div class="text-xs opacity-70">${s.played} question${s.played > 1 ? 's' : ''}</div>`
+          }
+        </td>
+        <td class="text-sm whitespace-nowrap">${ago(s.last)}</td>
+      </tr>`
+    })
+    .join('')
+}
+
+// Nom lisible d'une voix, avec ✨ pour les voix naturelles (neuronales).
+function voiceLabel(v) {
+  const name = escapeHtml(v.name.replace(/\s*-\s*French.*$|\s*\(.*\)\s*$/i, '').replace(/^Microsoft /, '').replace(/ Online$/, ''))
+  const q = voiceQuality(v)
+  return q === 'natural' ? `✨ ${name} (naturelle)` : q === 'robotic' ? `${name} (robotique)` : name
+}
+
+// Où trouver une voix plus fluide, selon l'appareil.
+function naturalVoiceTip() {
+  const ua = navigator.userAgent
+  const isEdge = /Edg\//.test(ua)
+  if (/iPhone|iPad|Macintosh/.test(ua) && !/Windows/.test(ua))
+    return "Pour une voix plus fluide : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez une voix « améliorée » (par exemple Amélie). Rouvrez ensuite Pirouette."
+  if (/Android/.test(ua))
+    return 'Pour une voix plus fluide : Paramètres › Synthèse vocale › moteur Google, puis installez la voix française en qualité élevée.'
+  if (/Windows/.test(ua) && !isEdge)
+    return "Les voix de cet ordinateur sont un peu robotiques. Pour une voix bien plus fluide, ouvrez Pirouette dans Microsoft Edge : il propose des voix naturelles (Denise, Henri…), avec une connexion internet."
+  return 'Les voix de cet appareil sont un peu robotiques. Microsoft Edge et Google Chrome proposent des voix plus naturelles, avec une connexion internet.'
+}
+
+export function renderParents(app) {
+  if (!parentsUnlocked()) {
+    location.hash = '#/'
+    return
+  }
+  const st = store.state
+  const scored = GAMES.filter((g) => !g.explore)
+  const totals = scored.reduce(
+    (acc, g) => {
+      const s = store.game(g.id)
+      acc.played += s.played
+      acc.firstTry += s.firstTry
+      acc.rounds += s.rounds
+      return acc
+    },
+    { played: 0, firstTry: 0, rounds: 0 },
+  )
+  const globalRate = totals.played ? Math.round((totals.firstTry / totals.played) * 100) : 0
+  const voices = frenchVoices()
+  const chosen = currentVoice()
+
+  app.innerHTML = `
+    <div class="screen parents gap-5">
+      <header class="topbar">
+        <a href="#/" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" aria-label="Retour à l'accueil">⬅️</a>
+        <h1 class="world-heading">⚙️ Espace parents</h1>
+        <span></span>
+      </header>
+
+      <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
+        <span class="text-2xl">💡</span>
+        <div>
+          <p class="font-bold">Pirouette s'inspire du programme de l'école maternelle (cycle 1, grande section).</p>
+          <p class="text-sm">Toutes les consignes sont dites à voix haute : votre enfant n'a pas besoin de savoir lire.
+          Le niveau de chaque jeu s'adapte tout seul (il monte après 4 bonnes réponses sur 5 du premier coup).
+          Conseil : de courtes séances de 10 à 15 minutes, si possible à côté de lui. Redites les lettres, comptez sur vos doigts, félicitez ses efforts.</p>
+          <p class="text-sm mt-1">📱 Sur tablette : ajoutez Pirouette à l'écran d'accueil (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application).
+          Elle s'ouvre alors en plein écran et marche même sans internet. Sur iPad, l'Accès guidé (Réglages › Accessibilité) garde votre enfant dans l'appli.</p>
+        </div>
+      </div>
+
+      <div class="stats stats-vertical sm:stats-horizontal bg-white shadow-sm w-full">
+        <div class="stat"><div class="stat-figure text-3xl">⭐</div><div class="stat-title">Étoiles</div><div class="stat-value text-accent-content">${st.stars}</div></div>
+        <div class="stat"><div class="stat-figure text-3xl">📒</div><div class="stat-title">Autocollants</div><div class="stat-value">${st.stickers.length}<span class="text-lg opacity-60"> / ${STICKERS.length}</span></div></div>
+        <div class="stat"><div class="stat-figure text-3xl">🎮</div><div class="stat-title">Parties terminées</div><div class="stat-value">${totals.rounds}</div></div>
+        <div class="stat"><div class="stat-figure text-3xl">🎯</div><div class="stat-title">Réussite du 1er coup</div><div class="stat-value">${globalRate}%</div><div class="stat-desc">${totals.played} questions</div></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <section class="card bg-white shadow-sm">
+          <div class="card-body">
+            <h2 class="card-title">👤 Profil</h2>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Prénom de l'enfant</legend>
+              <input class="input w-full" maxlength="20" data-name value="${escapeHtml(st.profile.name)}" placeholder="Prénom" />
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Animal</legend>
+              ${avatarGrid(st.profile.avatar)}
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="card bg-white shadow-sm">
+          <div class="card-body gap-3">
+            <h2 class="card-title">🔊 Voix et sons</h2>
+            <label class="label justify-between w-full text-base-content">
+              <span>Voix de Pirouette</span>
+              <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
+            </label>
+            <label class="label justify-between w-full text-base-content">
+              <span>Bruitages</span>
+              <input type="checkbox" class="toggle toggle-primary" data-set="sound" ${st.settings.sound ? 'checked' : ''} />
+            </label>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Vitesse de la voix</legend>
+              <input type="range" min="0.6" max="1.2" step="0.05" value="${st.settings.rate}" class="range range-primary range-sm" data-rate />
+              <div class="flex justify-between text-xs opacity-70"><span>🐢 Lente</span><span>🐇 Rapide</span></div>
+            </fieldset>
+            ${
+              voices.length
+                ? `<fieldset class="fieldset">
+                    <legend class="fieldset-legend">Voix française</legend>
+                    <select class="select w-full" data-voice>
+                      ${voices.map((v) => `<option value="${escapeHtml(v.voiceURI)}" ${chosen?.voiceURI === v.voiceURI ? 'selected' : ''}>${voiceLabel(v)}</option>`).join('')}
+                    </select>
+                    <p class="label whitespace-normal">✨ = voix naturelle, la plus fluide. Les voix sont classées de la plus agréable à la moins agréable.</p>
+                  </fieldset>
+                  ${hasNaturalVoice() ? '' : `<div role="alert" class="alert alert-info alert-soft text-sm items-start"><span>💬</span><span>${naturalVoiceTip()}</span></div>`}`
+                : `<div role="alert" class="alert alert-warning text-sm">
+                    <span>${speechAvailable() ? "Aucune voix française trouvée sur cet appareil. Sur iPad : Réglages › Accessibilité › Contenu énoncé › Voix. Sur Windows : Paramètres › Heure et langue › Voix. Sur Android : Paramètres › Synthèse vocale." : "Ce navigateur ne sait pas parler. Essayez Chrome, Edge ou Safari."}</span>
+                  </div>`
+            }
+            <button type="button" class="btn btn-secondary" data-test>▶ Tester la voix</button>
+          </div>
+        </section>
+      </div>
+
+      ${Object.values(WORLDS)
+        .map(
+          (w) => `
+        <section class="card bg-white shadow-sm">
+          <div class="card-body">
+            <h2 class="card-title"><span class="world-pill ${w.css}">${w.big}</span> ${w.title} ${w.subtitle}</h2>
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead><tr><th>Jeu et compétence travaillée</th><th>Niveau</th><th>Réussite du 1er coup</th><th>Dernière partie</th></tr></thead>
+                <tbody>${gameRows(w.id)}</tbody>
+              </table>
+            </div>
+          </div>
+        </section>`,
+        )
+        .join('')}
+
+      <section class="card bg-white shadow-sm">
+        <div class="card-body sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="card-title">🧹 Recommencer</h2>
+            <p class="text-sm opacity-70">Efface les étoiles, les autocollants et les niveaux. Le prénom et les réglages sont gardés.</p>
+          </div>
+          <button type="button" class="btn btn-error btn-outline" data-reset>Effacer la progression</button>
+        </div>
+      </section>
+
+      <p class="text-center text-sm opacity-60 pb-4">Pirouette fonctionne sans compte et sans publicité. La progression reste dans ce navigateur.</p>
+
+      <dialog class="modal" data-modal>
+        <div class="modal-box">
+          <h3 class="text-lg font-bold">Effacer toute la progression ?</h3>
+          <p class="py-4">Les ${st.stars} étoiles, les ${st.stickers.length} autocollants et les niveaux seront perdus. Cette action ne peut pas être annulée.</p>
+          <div class="modal-action">
+            <form method="dialog"><button class="btn">Annuler</button></form>
+            <button type="button" class="btn btn-error" data-confirm>Oui, effacer</button>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+      </dialog>
+    </div>`
+
+  const $ = (s) => app.querySelector(s)
+
+  $('[data-name]').addEventListener('input', (e) => store.updateProfile({ name: e.target.value.trim() }))
+  bindAvatarGrid(app, (avatar) => store.updateProfile({ avatar }))
+
+  app.querySelectorAll('[data-set]').forEach((el) =>
+    el.addEventListener('change', () => store.updateSettings({ [el.dataset.set]: el.checked })),
+  )
+  $('[data-rate]').addEventListener('change', (e) => {
+    store.updateSettings({ rate: Number(e.target.value) })
+    say('Voici ma nouvelle vitesse.')
+  })
+  $('[data-voice]')?.addEventListener('change', (e) => {
+    setVoice(e.target.value)
+    say('Bonjour ! Je suis Pirouette.')
+  })
+  $('[data-test]').addEventListener('click', () => say('Bonjour ! Je suis Pirouette, la petite chouette. On apprend en s’amusant !'))
+
+  app.querySelectorAll('[data-level]').forEach((sel) =>
+    sel.addEventListener('change', () => store.setLevel(sel.dataset.level, Number(sel.value))),
+  )
+
+  const modal = $('[data-modal]')
+  $('[data-reset]').addEventListener('click', () => modal.showModal())
+  $('[data-confirm]').addEventListener('click', () => {
+    store.resetProgress()
+    modal.close()
+    renderParents(app)
+  })
+
+  return () => lockParents()
+}

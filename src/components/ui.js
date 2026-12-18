@@ -1,0 +1,24 @@
+// Petits morceaux d'interface réutilisés par plusieurs écrans.
+
+export function levelStars(level, max = 3) {
+  const stars = Array.from(
+    { length: max },
+    (_, i) => `<span class="mask mask-star-2 lvl-star ${i < level ? 'bg-accent' : 'bg-base-300'}" aria-hidden="true"></span>`,
+  ).join('')
+  return `<span class="lvl-stars" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
+}
+
+export function backButton(href, label = 'Retour') {
+  return `<a href="${href}" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" aria-label="${label}">⬅️</a>`
+}
+
+export function starsBadge(stars) {
+  return `<a href="#/album" class="stars-badge shadow-pop" aria-label="${stars} étoiles"><span class="mask mask-star-2 bg-accent w-7 h-7"></span><span>${stars}</span></a>`
+}
+
+/** Relance une animation CSS sur un élément. */
+export function restartAnim(el, cls) {
+  el.classList.remove(cls)
+  void el.offsetWidth
+  el.classList.add(cls)
+}

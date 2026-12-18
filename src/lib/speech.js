@@ -1,0 +1,238 @@
+// Synthèse vocale en français : un enfant de 5 ans ne lit pas encore,
+// donc toutes les consignes sont dites à voix haute.
+//
+// Pour une voix fluide :
+// - on choisit d'abord une voix « naturelle » (neuronale) quand le navigateur en a ;
+// - chaque consigne part en une seule phrase (pas de petits bouts mis bout à bout) ;
+// - les comptines sont dites d'un seul souffle, et l'écran suit la voix mot à mot.
+import { store } from './store.js'
+
+const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
+let voices = []
+let chosen = null
+const live = new Set() // garde une référence (bug Chrome : onend jamais appelé sinon)
+const talkListeners = new Set()
+let talking = 0
+let epoch = 0 // change à chaque interruption : une phrase coupée ne compte pas comme finie
+
+// Voix neuronales : Edge (« Online (Natural) »), Apple (améliorée, Premium, Siri)…
+const NATURAL = /natural|neural|online|premium|enhanced|améliorée|siri/i
+// Anciennes voix très robotiques (macOS, Chrome) : seulement en dernier recours.
+const ROBOTIC = /\b(eddy|flo|grandma|grandpa|grand-mère|grand-père|reed|rocko|sandy|shelley)\b/i
+
+/** 'natural', 'standard' ou 'robotic' : pour trier les voix et l'afficher aux parents. */
+export function voiceQuality(v) {
+  const id = `${v.name} ${v.voiceURI}`
+  if (ROBOTIC.test(v.name)) return 'robotic'
+  if (NATURAL.test(id)) return 'natural'
+  if (/google/i.test(id) && !v.localService) return 'natural' // voix en ligne de Chrome
+  if (/-network\b/i.test(id)) return 'natural' // voix en ligne des tablettes Android
+  return 'standard'
+}
+
+export function scoreVoice(v) {
+  const lang = (v.lang || '').toLowerCase().replace('_', '-')
+  if (!lang.startsWith('fr')) return -1
+  let s = lang === 'fr-fr' ? 50 : 30
+  const quality = voiceQuality(v)
+  const id = `${v.name} ${v.voiceURI}`
+  if (quality === 'natural') s += /google/i.test(id) ? 25 : 40
+  if (quality === 'robotic') s -= 45
+  // Les voix « multilingues » hésitent parfois sur un mot isolé (« bé », « 3 »).
+  if (/multilingual/i.test(id)) s -= 6
+  if (/denise|vivienne|amélie|amelie|audrey|eloise|julie|hortense|céline|celine|léa/i.test(id)) s += 4
+  return s
+}
+
+function chooseVoice() {
+  const pref = store.state.settings.voiceURI
+  chosen = (pref && voices.find((v) => v.voiceURI === pref)) || voices[0] || null
+}
+
+function loadVoices() {
+  if (!synth) return
+  voices = synth
+    .getVoices()
+    .filter((v) => scoreVoice(v) >= 0)
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a))
+  chooseVoice()
+}
+
+if (synth) {
+  loadVoices()
+  synth.addEventListener?.('voiceschanged', loadVoices)
+}
+
+export const speechAvailable = () => !!synth
+export const hasFrenchVoice = () => voices.length > 0
+/** Les voix françaises, de la plus agréable à la moins agréable. */
+export const frenchVoices = () => voices
+export const currentVoice = () => chosen
+export const hasNaturalVoice = () => voices.some((v) => voiceQuality(v) === 'natural')
+
+export function setVoice(uri) {
+  store.updateSettings({ voiceURI: uri })
+  chooseVoice()
+}
+
+export function stopSpeech() {
+  epoch++
+  synth?.cancel()
+}
+
+/** Prévient quand la mascotte parle (pour l'animer). */
+export function onTalk(fn) {
+  talkListeners.add(fn)
+  return () => talkListeners.delete(fn)
+}
+
+function setTalking(delta) {
+  talking = Math.max(0, talking + delta)
+  talkListeners.forEach((fn) => fn(talking > 0))
+}
+
+const canSpeak = () => !!synth && store.state.settings.voice
+
+// Les émojis seraient lus en toutes lettres (« visage souriant ») : on les retire.
+const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu
+
+export function cleanForSpeech(text) {
+  return String(text ?? '')
+    .replace(EMOJI, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
+ * true si elle a été dite jusqu'au bout, false si elle a été coupée.
+ */
+export function say(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary } = {}) {
+  const spoken = cleanForSpeech(text)
+  return new Promise((resolve) => {
+    if (!canSpeak() || !spoken) return resolve(false)
+    const busy = synth.speaking || synth.pending
+    if (interrupt && busy) epoch++
+    const mine = epoch
+    const u = new SpeechSynthesisUtterance(spoken)
+    u.lang = chosen?.lang || 'fr-FR'
+    if (chosen) u.voice = chosen
+    u.rate = rate ?? store.state.settings.rate
+    u.pitch = pitch
+    live.add(u)
+
+    let done = false
+    let started = false
+    const duration = () => 2000 + (spoken.length * 120) / (u.rate || 1)
+    // Secours si le navigateur oublie de prévenir la fin de la phrase.
+    let fallback = setTimeout(() => finish(true), 3000 + duration())
+    const startGuard = onStart ? setTimeout(() => begin(), 1500) : null
+    function begin() {
+      if (started) return
+      started = true
+      clearTimeout(startGuard)
+      clearTimeout(fallback)
+      fallback = setTimeout(() => finish(true), duration())
+      onStart?.()
+    }
+    function finish(ok) {
+      if (done) return
+      done = true
+      live.delete(u)
+      clearTimeout(fallback)
+      clearTimeout(startGuard)
+      setTalking(-1)
+      resolve(ok && mine === epoch)
+    }
+    u.onstart = begin
+    u.onboundary = (e) => {
+      begin()
+      onBoundary?.(e)
+    }
+    u.onend = () => finish(true)
+    u.onerror = () => finish(false)
+
+    setTalking(1)
+    if (synth.paused) synth.resume()
+    if (interrupt && busy) {
+      synth.cancel()
+      // Chrome perd parfois une phrase lancée juste après cancel().
+      setTimeout(() => (mine === epoch ? synth.speak(u) : finish(false)), 60)
+    } else {
+      synth.speak(u)
+    }
+  })
+}
+
+/** Position de départ de chaque élément dans le texte « a, b, c ». */
+export function partStarts(parts, sep) {
+  const starts = []
+  let pos = 0
+  for (const p of parts) {
+    starts.push(pos)
+    pos += p.length + sep.length
+  }
+  return starts
+}
+
+/** L'élément qui contient le caractère charIndex. */
+export function partAt(starts, charIndex) {
+  let i = 0
+  while (i + 1 < starts.length && starts[i + 1] <= charIndex) i++
+  return i
+}
+
+/**
+ * Dit une liste d'un seul souffle (comptine, syllabes) et appelle onPart(i)
+ * au moment où chaque élément est prononcé, pour l'allumer à l'écran.
+ * Les voix qui ne donnent pas leur position mot à mot suivent un tempo estimé.
+ */
+export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = {}) {
+  const items = parts.map((p) => cleanForSpeech(p))
+  const r = rate ?? store.state.settings.rate ?? 1
+  const starts = partStarts(items, sep)
+  const at = (i) => (starts[i] * 65 + i * 230) / r // tempo estimé, en ms
+  let shown = -1
+  let tracked = false // la voix donne-t-elle sa position mot à mot ?
+  const timers = []
+  const show = (i) => {
+    while (shown < Math.min(i, items.length - 1)) onPart?.(++shown)
+  }
+  const follow = () => items.forEach((_, i) => timers.push(setTimeout(() => !tracked && show(i), at(i))))
+  const stop = () => timers.forEach(clearTimeout)
+
+  if (!canSpeak()) {
+    // Sans voix, l'écran avance quand même en rythme.
+    follow()
+    return new Promise((resolve) => setTimeout(resolve, at(items.length - 1) + 700)).then(() => {
+      stop()
+      show(items.length - 1)
+      return true
+    })
+  }
+
+  return say(items.join(sep), {
+    rate: r,
+    interrupt,
+    onStart: follow,
+    onBoundary: (e) => {
+      if (e.name && e.name !== 'word') return
+      tracked = true
+      show(partAt(starts, e.charIndex))
+    },
+  }).then((ended) => {
+    stop()
+    if (ended) show(items.length - 1)
+    return ended
+  })
+}
+
+/** Sur iPad, la toute première phrase doit partir pendant un toucher de l'enfant. */
+export function unlockSpeech() {
+  if (!canSpeak() || synth.speaking || synth.pending) return
+  const u = new SpeechSynthesisUtterance(' ')
+  u.volume = 0
+  live.add(u)
+  u.onend = u.onerror = () => live.delete(u)
+  synth.speak(u)
+}

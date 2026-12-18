@@ -1,0 +1,114 @@
+# Pirouette 🦉
+
+Des jeux pour apprendre les lettres et les nombres en **grande section de maternelle** (5 ans),
+avec Pirouette la petite chouette. Toutes les consignes sont dites à voix haute : l'enfant
+n'a pas besoin de savoir lire.
+
+Fait avec **Vite**, **Tailwind CSS 4** et **DaisyUI 5**, en JavaScript sans framework.
+
+## Lancer l'appli
+
+```bash
+npm install
+npm run dev       # puis ouvrir http://localhost:5173
+npm test          # vérifie que tous les jeux fabriquent des questions valides
+npm run build     # version prête à héberger, dans dist/
+```
+
+Le dossier `dist/` fonctionne sur n'importe quel hébergement statique (chemins relatifs).
+Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
+
+## Les jeux
+
+**Les lettres et les sons**
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🔍 Trouve la lettre | Reconnaître une lettre à partir de son nom (capitales, puis script) |
+| Aa Les jumelles | Associer majuscule et minuscule (b, d, p, q au niveau 3) |
+| 👂 Le premier son | Trouver la lettre du début d'un mot |
+| 🧩 La lettre cachée | L'ordre de l'alphabet |
+| 👏 Tape les syllabes | Découper un mot en syllabes orales |
+| 📖 L'abécédaire | Découverte libre : nom des lettres, un mot par lettre, comptine |
+
+**Les nombres et les formes**
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🍎 Combien ? | Dénombrer jusqu'à 10 (on peut toucher les objets pour compter) |
+| 🧺 Le panier | Constituer une collection d'une quantité donnée |
+| ⚖️ Le plus, le moins | Comparer deux collections, sans se fier à la taille |
+| 🚂 Le train des nombres | La suite des nombres jusqu'à 30 |
+| 🎈 Petits problèmes | Ajouter et enlever jusqu'à 10 |
+| 🔺 Les formes | Carré, rectangle, triangle, cercle, même tournés |
+| 🎨 Les suites logiques | Continuer un algorithme |
+| 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
+
+## Comment ça marche
+
+- Une partie = **5 questions**. Une étoile pour chaque réponse trouvée du premier coup,
+  et **un autocollant** à chaque partie terminée (40 à collectionner).
+- Chaque jeu a **3 niveaux**. Le niveau monte après 4 bonnes réponses sur 5 du premier coup,
+  et redescend discrètement si l'enfant peine.
+- Pas d'échec : après deux erreurs, la bonne réponse se met à clignoter.
+- **Espace parents** : rester appuyé 2 secondes sur ⚙️ (accueil). On y trouve la réussite
+  par compétence, le choix du niveau, la voix, la vitesse de parole et la remise à zéro.
+- La progression est enregistrée dans le navigateur (`localStorage`), sans compte.
+
+La voix utilise la synthèse vocale du navigateur. Pirouette choisit d'elle-même la voix
+française la plus fluide : d'abord une voix « naturelle » (neuronale), puis une voix standard.
+Les consignes sont dites en une seule phrase et les comptines d'un seul souffle, l'écran suivant
+la voix mot à mot.
+
+Les meilleures voix dépendent du navigateur :
+
+- **Windows** : Microsoft Edge propose des voix naturelles (Denise, Henri…), bien plus fluides
+  que les voix intégrées à Windows (Hortense, Julie, Paul). Il faut une connexion internet.
+- **iPad, Mac** : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharger
+  une voix « améliorée ».
+- **Android** : moteur de synthèse Google, avec la voix française en qualité élevée.
+
+L'espace parents classe les voix (✨ = naturelle), permet d'en choisir une et donne ce conseil
+quand l'appareil n'a que des voix standard.
+
+## Sur une tablette
+
+Pirouette est pensée pour la tablette (iPad, tablette Android), en portrait comme en paysage :
+grosses cartes à toucher, pas de zoom au pincement ni au double-toucher, pas de menu sur appui long,
+pas de « tirer pour rafraîchir », et la voix se tait quand on quitte l'appli.
+
+- **Essayer sur la tablette** (même Wi-Fi que l'ordinateur) : `npm run tablette`, puis ouvrir sur la
+  tablette l'adresse « Network » affichée (par exemple `http://192.168.1.20:5173`).
+- **Pour tous les jours** : `npm run build`, puis mettre le dossier `dist/` sur un hébergement
+  statique en HTTPS (Netlify, GitHub Pages, Vercel…). Sur la tablette, l'ajouter à l'écran d'accueil
+  (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application). Elle s'ouvre
+  alors en plein écran, avec l'icône de la chouette, et marche même sans internet (copie gardée par
+  `sw.js`, généré à la compilation).
+- **Garder l'enfant dans l'appli** : sur iPad, Réglages › Accessibilité › Accès guidé ; sur Android,
+  « Épinglage d'application ».
+
+Les icônes se régénèrent avec `npm run icons`.
+
+## Ajouter un jeu
+
+1. Créer un fichier dans `src/games/lettres/` ou `src/games/nombres/` qui exporte
+   `{ id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }`.
+2. `makeQuestion` renvoie `{ prompt, speech, choices: [{ value, label }], answer, success }`
+   (voir `src/games/lettres/trouve-lettre.js` pour un exemple simple,
+   `src/games/nombres/panier.js` pour une interaction sur mesure).
+3. L'ajouter à la liste dans `src/games/index.js`. Les tests le vérifient automatiquement.
+
+## Structure
+
+```
+src/
+  main.js            écran de démarrage et routes
+  style.css          thème DaisyUI « pirouette » et animations
+  games/             un fichier par jeu + registre
+  views/             accueil, monde, moteur de jeu, album, parents…
+  lib/               voix, sons, sauvegarde, navigation, réglages tablette
+  data/              lettres, mots illustrés, objets, autocollants
+public/              icônes de l'écran d'accueil, manifeste d'installation
+scripts/             fabrication des icônes, copie hors ligne (sw.js)
+tests/               questions de chaque jeu à chaque niveau, choix de la voix
+```

@@ -1,0 +1,290 @@
+// Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
+import { GAMES_BY_ID } from '../games/index.js'
+import { store } from '../lib/store.js'
+import { say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { sfx } from '../lib/sound.js'
+import { burst, celebrate } from '../lib/fx.js'
+import { nb, palettes, pick, sleep } from '../lib/utils.js'
+import { refresh } from '../lib/router.js'
+import { bindMascot, mascotSvg } from '../components/mascot.js'
+import { backButton, levelStars, restartAnim } from '../components/ui.js'
+import { renderExplore } from './explore.js'
+
+export const TOTAL = 5
+const PRAISES = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !']
+const OOPS = ['Oups ! Essaie encore.', 'Presque ! Encore un essai.', "Hmm, ce n'est pas ça. Essaie encore !", 'Pas tout à fait… Essaie encore !']
+
+export function renderPlay(app, id) {
+  const game = GAMES_BY_ID[id]
+  if (!game) {
+    location.hash = '#/'
+    return
+  }
+  if (game.explore) return renderExplore(app, game)
+
+  let alive = true
+  const timers = new Set()
+  const later = (fn, ms) => {
+    const t = setTimeout(() => {
+      timers.delete(t)
+      if (alive) fn()
+    }, ms)
+    timers.add(t)
+  }
+
+  const round = { index: 0, firstTry: 0, results: [], level: store.game(id).level, ctx: { recent: [] } }
+  let current = null
+
+  app.innerHTML = `
+    <div class="screen play-screen">
+      <header class="topbar">
+        ${backButton(`#/monde/${game.world}`)}
+        <div class="dots" data-dots aria-label="Progression"></div>
+        <div class="level-chip">${levelStars(round.level, game.levels)}</div>
+      </header>
+      <section class="chat chat-start mascot-row">
+        <div class="chat-image">
+          <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
+        </div>
+        <div class="chat-bubble bubble bg-white">
+          <span data-prompt></span>
+          <button type="button" class="btn btn-circle btn-secondary btn-lg align-middle ml-1 text-xl" data-repeat aria-label="Répéter la consigne">🔊</button>
+        </div>
+      </section>
+      <section class="visual-zone" data-visual></section>
+      <section class="choices-zone" data-choices></section>
+    </div>`
+
+  const $ = (s) => app.querySelector(s)
+  const dotsEl = $('[data-dots]')
+  const promptEl = $('[data-prompt]')
+  const visualEl = $('[data-visual]')
+  const choicesEl = $('[data-choices]')
+  let mascot = bindMascot($('[data-mascot]'))
+  const zones = { visual: visualEl, choices: choicesEl }
+
+  const speakPrompt = () => current && say(current.q.speech)
+  $('[data-mascot]').addEventListener('click', () => {
+    sfx.tap()
+    mascot.mood('happy', 700)
+    speakPrompt()
+  })
+  $('[data-repeat]').addEventListener('click', () => {
+    sfx.tap()
+    speakPrompt()
+  })
+
+  // Ce que les jeux peuvent utiliser pour leurs interactions spéciales.
+  const api = {
+    say: (text, opts) => (alive ? say(text, opts) : Promise.resolve(false)),
+    sayList: (parts, opts) => (alive ? sayList(parts, opts) : Promise.resolve(false)),
+    sleep,
+    sfx,
+    alive: () => alive,
+    locked: () => !current || current.locked,
+    correct: (el) => onCorrect(el),
+    wrong: (el, msg) => onWrong(el, msg),
+  }
+
+  function renderDots() {
+    dotsEl.innerHTML = Array.from({ length: TOTAL }, (_, i) => {
+      const r = round.results[i]
+      if (r === 'star') return '<span class="dot dot-star">★</span>'
+      if (r === 'ok') return '<span class="dot dot-ok">✓</span>'
+      return `<span class="dot ${i === round.index ? 'dot-current' : ''}"></span>`
+    }).join('')
+  }
+
+  function renderChoices(q) {
+    const pals = palettes(q.choices.length)
+    choicesEl.innerHTML = `<div class="choices choices-${q.choices.length}">${q.choices
+      .map(
+        (c, i) =>
+          `<button type="button" class="choice kind-${q.kind ?? 'emoji'} pal-${pals[i]}" data-i="${i}" style="--i:${i}" ${
+            c.aria ? `aria-label="${c.aria}"` : ''
+          }>${c.label}</button>`,
+      )
+      .join('')}</div>`
+    choicesEl.querySelectorAll('.choice').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (!current || current.locked || btn.disabled) return
+        const choice = q.choices[Number(btn.dataset.i)]
+        if (choice.value === q.answer) onCorrect(btn)
+        else onWrong(btn)
+      }),
+    )
+  }
+
+  function next(first = false) {
+    if (round.index >= TOTAL) return finish()
+    const q = game.makeQuestion(round.level, round.ctx)
+    round.ctx.recent = [q.key ?? q.answer, ...round.ctx.recent].slice(0, 4)
+    current = { q, attempts: 0, locked: false }
+    renderDots()
+
+    const voiceOn = speechAvailable() && store.state.settings.voice
+    promptEl.innerHTML = voiceOn ? q.prompt : (q.reveal ?? q.prompt)
+    visualEl.innerHTML =
+      q.visual ??
+      (q.listen
+        ? '<button type="button" class="listen-btn" data-listen aria-label="Écouter encore"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>'
+        : '')
+    restartAnim(visualEl, 'pop-in')
+
+    if (q.type === 'custom') {
+      choicesEl.innerHTML = ''
+      q.mount(zones, api)
+    } else {
+      renderChoices(q)
+    }
+    q.onMount?.(zones, api)
+    visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
+      sfx.tap()
+      speakPrompt()
+    })
+
+    // Une seule phrase : la voix ne s'arrête pas entre la présentation et la question.
+    say(first ? `${game.intro} ${q.speech}` : q.speech)
+  }
+
+  async function onCorrect(el) {
+    const q = current.q
+    current.locked = true
+    const firstTry = current.attempts === 0
+    if (firstTry) round.firstTry++
+    round.results[round.index] = firstTry ? 'star' : 'ok'
+    store.recordAnswer(id, firstTry)
+
+    el?.classList.add('is-correct')
+    choicesEl.querySelectorAll('.choice').forEach((b) => {
+      if (b !== el) b.classList.add('is-dim')
+      b.disabled = true
+    })
+    sfx.correct()
+    if (firstTry) later(() => sfx.star(), 380)
+    burst(el)
+    mascot.mood('happy')
+    renderDots()
+    if (q.afterHtml) visualEl.innerHTML = q.afterHtml
+
+    const praise = pick(PRAISES)
+    promptEl.innerHTML = `${praise} ${firstTry ? '⭐' : '🎉'}`
+    await Promise.all([say(`${praise} ${q.success ?? ''}`), sleep(1300)])
+    if (!alive || current?.q !== q) return
+    round.index++
+    later(() => next(), 400)
+  }
+
+  function onWrong(el, message) {
+    const q = current.q
+    current.attempts++
+    if (el?.classList.contains('choice')) {
+      el.classList.add('is-wrong')
+      el.disabled = true
+    } else if (el) {
+      restartAnim(el, 'shake')
+    }
+    sfx.wrong()
+    mascot.mood('oops')
+    const msg = message ?? pick(OOPS)
+    say(!message && q.again ? `${msg} ${q.again}` : msg)
+
+    // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
+    if (current.attempts >= 2 && q.choices) {
+      const idx = q.choices.findIndex((c) => c.value === q.answer)
+      choicesEl.querySelector(`.choice[data-i="${idx}"]`)?.classList.add('is-hint')
+    }
+  }
+
+  function finish() {
+    current = null
+    const stars = round.firstTry
+    const change = store.finishRound(id, stars, TOTAL, game.levels)
+    const levelUp = change > 0 ? store.game(id).level : 0
+    const sticker = store.awardSticker()
+    if (!sticker) store.addStars(3)
+    mascot.destroy()
+    renderReward({ stars, levelUp, sticker })
+  }
+
+  function renderReward({ stars, levelUp, sticker }) {
+    const title = stars >= 4 ? 'Bravo !' : stars >= 2 ? 'Bien joué !' : 'Tu as fini !'
+    const text =
+      stars === TOTAL
+        ? 'Parfait ! Toutes les étoiles !'
+        : stars > 0
+          ? `Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} !`
+          : 'Tu as bien travaillé ! On réessaie ?'
+    const spoken =
+      stars === TOTAL
+        ? 'Parfait ! Tu as gagné toutes les étoiles !'
+        : stars > 0
+          ? `${title} Tu as gagné ${nb(stars, true)} étoile${stars > 1 ? 's' : ''} !`
+          : 'Tu as bien travaillé ! Bravo pour tes efforts !'
+
+    app.innerHTML = `
+      <div class="screen reward-screen">
+        <div class="reward-card">
+          <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
+          <h1 class="reward-title">${title}</h1>
+          <div class="reward-stars" role="img" aria-label="${stars} étoiles sur ${TOTAL}">
+            ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
+          </div>
+          <p class="reward-text">${text}</p>
+          ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
+          <div data-sticker-zone class="min-h-40 grid place-items-center">
+            ${
+              sticker
+                ? `<button type="button" class="pochette" data-pochette aria-label="Ouvrir la pochette surprise">
+                     <span class="pochette-art">🎁</span><span class="pochette-label">Touche la pochette surprise !</span>
+                   </button>`
+                : '<p class="text-xl font-semibold">🏆 Tu as tous les autocollants ! +3 étoiles</p>'
+            }
+          </div>
+          <div class="reward-actions">
+            <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>🔁 Rejouer</button>
+            <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">🎮 Autres jeux</a>
+            <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop" aria-label="Accueil">🏠</a>
+          </div>
+        </div>
+      </div>`
+
+    mascot = bindMascot(app.querySelector('[data-mascot]'))
+    sfx.fanfare()
+    celebrate()
+    for (let i = 0; i < stars; i++) later(() => sfx.star(), 450 + i * 300)
+    if (levelUp) later(() => sfx.levelUp(), 650 + stars * 300)
+
+    // Tout le message de fin d'un seul souffle, plutôt que trois phrases hachées.
+    const message = [
+      spoken,
+      levelUp ? `Tu passes au niveau ${levelUp} ! C'est un peu plus difficile maintenant.` : '',
+      sticker ? 'Touche la pochette surprise !' : '',
+    ].join(' ')
+    later(() => say(message), 400)
+
+    app.querySelector('[data-again]').addEventListener('click', () => refresh())
+    app.querySelector('[data-pochette]')?.addEventListener('click', () => {
+      const zone = app.querySelector('[data-sticker-zone]')
+      sfx.magic()
+      zone.innerHTML = `
+        <div class="sticker-reveal">
+          <span class="sticker-big">${sticker.e}</span>
+          <p class="text-xl font-bold">Nouvel autocollant !</p>
+          <a href="#/album" class="btn btn-accent rounded-full shadow-pop">📒 Voir mon album</a>
+        </div>`
+      burst(zone)
+      mascot.mood('happy')
+      say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
+    })
+  }
+
+  next(true)
+
+  return () => {
+    alive = false
+    timers.forEach(clearTimeout)
+    mascot.destroy()
+    stopSpeech()
+  }
+}
