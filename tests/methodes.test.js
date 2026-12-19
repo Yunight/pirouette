@@ -1,7 +1,7 @@
 // Méthode de Singapour, Montessori, et le bonjour de Pirouette.
 import { describe, expect, it } from 'vitest'
 import { GAMES_BY_ID, gamesOf } from '../src/games/index.js'
-import { coverage, glyphName, precision } from '../src/games/montessori/lettres-rugueuses.js'
+import { coverage, FILLED, glyphName, holes, isFilled, MAX_SCRIBBLE, scribble } from '../src/games/montessori/lettres-rugueuses.js'
 import { GREET_EVERY, shouldGreet } from '../src/views/home.js'
 
 function play(game, level, runs = 300) {
@@ -67,10 +67,42 @@ describe('Montessori', () => {
     expect(coverage(letter, Uint8Array.from([1, 1, 1, 1, 0, 0]))).toBe(1)
   })
 
-  it('lettres rugueuses : un gribouillage hors de la lettre ne compte pas', () => {
-    const letter = Uint8Array.from([1, 1, 0, 0, 0, 0])
-    expect(precision(letter, Uint8Array.from([1, 1, 0, 0, 0, 0]))).toBe(1)
-    expect(precision(letter, Uint8Array.from([1, 1, 1, 1, 1, 1]))).toBeCloseTo(1 / 3)
+  it('lettres rugueuses : la lettre n\'est finie que quand tout le gris est comblé', () => {
+    // Un « E » simplifié sur une grille de 64 : une barre verticale et trois barres horizontales.
+    const G = 64
+    const mask = (rects) => {
+      const m = new Uint8Array(G * G)
+      for (const [x0, y0, x1, y1] of rects)
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m[y * G + x] = 1
+      return m
+    }
+    const E = mask([[10, 8, 18, 56], [10, 8, 50, 16], [10, 28, 44, 36], [10, 48, 50, 56]])
+    expect(isFilled(E, E, G)).toBe(true)
+    // Trois traits sur quatre : un trait fini ne suffit pas.
+    const threeStrokes = mask([[10, 8, 18, 56], [10, 8, 50, 16], [10, 28, 44, 36]])
+    expect(coverage(E, threeStrokes)).toBeGreaterThan(0.7) // l'ancienne règle disait déjà « bravo »
+    expect(isFilled(E, threeStrokes, G)).toBe(false)
+    // Le bout de la barre du bas oublié : 96 % rempli, mais il reste un vrai trou gris.
+    const noEnd = mask([[10, 8, 18, 56], [10, 8, 50, 16], [10, 28, 44, 36], [10, 48, 44, 56]])
+    expect(coverage(E, noEnd)).toBeGreaterThanOrEqual(FILLED)
+    expect(holes(E, noEnd, G)).toBeGreaterThan(4)
+    expect(isFilled(E, noEnd, G)).toBe(false)
+    // Un fin liseré gris le long du trait (doigt un peu à côté) : c'est rempli.
+    const sliver = mask([[11, 8, 18, 56], [10, 8, 50, 16], [10, 28, 44, 36], [10, 48, 50, 56]])
+    expect(holes(E, sliver, G)).toBe(0)
+    expect(isFilled(E, sliver, G)).toBe(true)
+  })
+
+  it('lettres rugueuses : déborder un peu en remplissant n\'est pas un gribouillage', () => {
+    const G = 64
+    const I = new Uint8Array(G * G)
+    for (let y = 8; y < 56; y++) for (let x = 28; x < 36; x++) I[y * G + x] = 1
+    // Le doigt a frotté toute la lettre en débordant de 4 points de chaque côté : c'est bien.
+    const rubbed = new Uint8Array(G * G)
+    for (let y = 4; y < 60; y++) for (let x = 24; x < 40; x++) rubbed[y * G + x] = 1
+    expect(scribble(I, rubbed, G)).toBeLessThan(0.05)
+    // Tout l'écran barbouillé : c'est un gribouillage.
+    expect(scribble(I, new Uint8Array(G * G).fill(1), G)).toBeGreaterThan(MAX_SCRIBBLE)
   })
 
   it('barres numériques : au niveau 5, les deux barres font 10', () => {

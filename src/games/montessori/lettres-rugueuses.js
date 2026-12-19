@@ -12,10 +12,17 @@ const SETS = [
 ]
 const DIGITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf']
 
-/** Part de la lettre recouverte par le doigt pour qu'elle soit « bien suivie ». */
-export const ENOUGH = 0.7
-/** Part du tracé qui doit être sur la lettre (sinon, c'est un gribouillage). */
-export const ON_LETTER = 0.5
+/**
+ * Part de la lettre qu'il faut avoir remplie de doré. On ne valide pas dès qu'un trait est fini :
+ * l'enfant doit avoir comblé (presque) tout le gris, même pour un E qui se trace en quatre fois.
+ */
+export const FILLED = 0.9
+/** Points gris « en plein trait » tolérés (au-delà, il reste un bout de lettre à suivre). */
+export const MAX_HOLES = 4
+/** Gribouillage loin de la lettre toléré, en part de la taille de la lettre. */
+export const MAX_SCRIBBLE = 0.5
+/** Temps sans toucher l'écran après lequel on regarde si la lettre est finie. */
+export const WAIT_MS = 1200
 
 /** Ce que dit Pirouette pour un signe : le nom de la lettre ou du chiffre. */
 export function glyphName(g) {
@@ -35,16 +42,47 @@ export function coverage(letterMask, traceMask) {
   return inside ? covered / inside : 0
 }
 
-/** Fraction du tracé qui tombe sur la lettre. */
-export function precision(letterMask, traceMask) {
-  let traced = 0
-  let onLetter = 0
-  for (let i = 0; i < traceMask.length; i++) {
-    if (!traceMask[i]) continue
-    traced++
-    if (letterMask[i]) onLetter++
-  }
-  return traced ? onLetter / traced : 0
+/**
+ * Points gris en plein milieu d'un bout de lettre non suivi : un point gris dont les quatre voisins
+ * sont gris aussi. Un fin liseré gris au bord du trait (doigt un peu à côté) n'en compte pas ;
+ * le bout d'un trait oublié, si.
+ */
+export function holes(letterMask, traceMask, grid = 64) {
+  const grey = (x, y) => x >= 0 && y >= 0 && x < grid && y < grid && letterMask[y * grid + x] && !traceMask[y * grid + x]
+  let n = 0
+  for (let y = 0; y < grid; y++)
+    for (let x = 0; x < grid; x++)
+      if (grey(x, y) && grey(x - 1, y) && grey(x + 1, y) && grey(x, y - 1) && grey(x, y + 1)) n++
+  return n
+}
+
+/** La lettre est-elle entièrement remplie ? */
+export function isFilled(letterMask, traceMask, grid = 64) {
+  return coverage(letterMask, traceMask) >= FILLED && holes(letterMask, traceMask, grid) <= MAX_HOLES
+}
+
+/**
+ * Part de gribouillage : les points tracés loin de la lettre (à plus d'un doigt de ses bords),
+ * comptés par rapport à la taille de la lettre. Pour combler le gris, le doigt déborde forcément
+ * un peu : ce débordement-là ne compte pas. Barbouiller tout l'écran, si.
+ */
+export function scribble(letterMask, traceMask, grid = 64, reach = 5) {
+  let letter = 0
+  let far = 0
+  for (let y = 0; y < grid; y++)
+    for (let x = 0; x < grid; x++) {
+      if (letterMask[y * grid + x]) letter++
+      if (!traceMask[y * grid + x]) continue
+      let near = false
+      for (let dy = -reach; dy <= reach && !near; dy++)
+        for (let dx = -reach; dx <= reach && !near; dx++) {
+          const nx = x + dx
+          const ny = y + dy
+          near = dx * dx + dy * dy <= reach * reach && nx >= 0 && ny >= 0 && nx < grid && ny < grid && letterMask[ny * grid + nx] === 1
+        }
+      if (!near) far++
+    }
+  return letter ? far / letter : 0
 }
 
 export default {
@@ -139,6 +177,8 @@ export default {
         const brush = size * 0.05 // rayon du doigt : à peu près l'épaisseur du trait
         let last = null
         let done = false
+        let wait = null
+        let hinted = false
         const at = (e) => {
           const r = canvas.getBoundingClientRect()
           return { x: ((e.clientX - r.left) / r.width) * size, y: ((e.clientY - r.top) / r.height) * size }
@@ -164,22 +204,39 @@ export default {
           const steps = Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / (brush / 2)) || 1
           for (let i = 1; i <= steps; i++) mark({ x: from.x + ((p.x - from.x) * i) / steps, y: from.y + ((p.y - from.y) * i) / steps })
           last = p
-          const c = coverage(letterMask, trace)
-          meter.style.width = `${Math.min(100, (c / ENOUGH) * 100)}%`
-          if (c >= ENOUGH && !done) {
-            if (precision(letterMask, trace) >= ON_LETTER) {
-              done = true
-              api.correct(canvas)
-            } else {
-              last = null
-              erase()
-              api.say('Oups ! Reste bien sur la lettre. On recommence !')
+          showProgress()
+        }
+        // La jauge n'est pleine que quand toute la lettre est remplie.
+        function showProgress() {
+          const c = Math.min(1, coverage(letterMask, trace) / FILLED)
+          meter.style.width = `${(isFilled(letterMask, trace, GRID) ? 1 : Math.min(c, 0.95)) * 100}%`
+        }
+
+        // On ne dit jamais « bravo » pendant que le doigt trace : on attend qu'il se lève et
+        // qu'il reste levé un moment (le E, le A, le 4… se tracent en plusieurs fois).
+        function check() {
+          wait = null
+          if (done || api.locked() || !canvas.isConnected) return
+          if (!isFilled(letterMask, trace, GRID)) {
+            // Presque fini mais il reste du gris : on le dit une fois, doucement.
+            if (!hinted && coverage(letterMask, trace) >= 0.75) {
+              hinted = true
+              api.say('Encore un petit bout ! Remplis bien tout le gris.')
             }
+            return
           }
+          if (scribble(letterMask, trace, GRID) > MAX_SCRIBBLE) {
+            erase()
+            api.say('Oups ! Reste bien sur la lettre. On recommence !')
+            return
+          }
+          done = true
+          api.correct(canvas)
         }
 
         canvas.addEventListener('pointerdown', (e) => {
           if (api.locked()) return
+          clearTimeout(wait)
           canvas.setPointerCapture?.(e.pointerId)
           last = null
           draw(at(e))
@@ -190,10 +247,13 @@ export default {
         const lift = () => {
           if (last) api.sfx.pop()
           last = null
+          clearTimeout(wait)
+          wait = setTimeout(check, WAIT_MS)
         }
         canvas.addEventListener('pointerup', lift)
         canvas.addEventListener('pointercancel', lift)
         function erase() {
+          clearTimeout(wait)
           trace = new Uint8Array(GRID * GRID)
           meter.style.width = '0%'
           paintLetter()
