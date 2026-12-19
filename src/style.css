@@ -1415,6 +1415,51 @@
     gap: 0.75rem;
     margin-top: 0.25rem;
   }
+  .reward-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  /* Tablette en paysage : la hauteur manque (la barre du navigateur en prend une partie).
+     Les récompenses passent à droite du hibou et des étoiles, les boutons restent en bas. */
+  @media (orientation: landscape) and (min-width: 700px) {
+    .reward-card {
+      width: min(100%, 62rem);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 1rem 2rem;
+    }
+    .reward-card .reward-head {
+      gap: 0.6rem;
+    }
+    .reward-card .reward-mascot {
+      width: clamp(4.5rem, 15dvh, 8rem);
+    }
+    .reward-card .reward-title {
+      font-size: clamp(2rem, 7dvh, 3.5rem);
+    }
+    .reward-card .reward-star {
+      width: clamp(2.2rem, 7dvh, 3.8rem);
+      height: clamp(2.2rem, 7dvh, 3.8rem);
+    }
+    .reward-card .pochette-art {
+      font-size: clamp(4rem, 14dvh, 7rem);
+    }
+    .reward-card .sticker-big {
+      width: min(8.5rem, 22dvh);
+      height: min(8.5rem, 22dvh);
+      font-size: min(5.2rem, 13dvh);
+    }
+    .reward-card .reward-prizes .poke-big {
+      width: min(10rem, 22dvh);
+      height: min(10rem, 22dvh);
+    }
+    .reward-actions {
+      grid-column: 1 / -1;
+    }
+  }
 
   /* Six mondes : 3 × 2 en paysage, 2 × 3 en portrait. */
   .world-singapore {

@@ -241,13 +241,15 @@ export function renderPlay(app, id) {
     app.innerHTML = `
       <div class="screen reward-screen">
         <div class="reward-card">
-          <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
-          <h1 class="reward-title">${title}</h1>
-          <div class="reward-stars" role="img" aria-label="${stars} étoiles sur ${TOTAL}">
-            ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
+          <div class="reward-head">
+            <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
+            <h1 class="reward-title">${title}</h1>
+            <div class="reward-stars" role="img" aria-label="${stars} étoiles sur ${TOTAL}">
+              ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
+            </div>
+            <p class="reward-text">${text}</p>
+            ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
           </div>
-          <p class="reward-text">${text}</p>
-          ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
           <div class="reward-prizes">
             <div data-sticker-zone class="min-h-40 grid place-items-center">
               ${
