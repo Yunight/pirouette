@@ -98,9 +98,9 @@ describe('nom des lettres', () => {
 })
 
 describe('mots difficiles', () => {
-  it('« Pokémon » se dit « Pokémonne »', () => {
-    expect(cleanForSpeech('Tu as 3 Pokémon !')).toBe('Tu as 3 Pokémonne !')
-    expect(cleanForSpeech('Mes pokémons')).toBe('Mes Pokémonne')
+  it('« Pokémon » se dit comme « anémone »', () => {
+    expect(cleanForSpeech('Tu as 3 Pokémon !')).toBe('Tu as 3 Pokémone !')
+    expect(cleanForSpeech('Mes pokémons')).toBe('Mes Pokémone')
   })
 })
 

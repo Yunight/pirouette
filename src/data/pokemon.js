@@ -7,6 +7,7 @@ import { pick } from '../lib/utils.js'
 /**
  * Comment la voix doit dire certains noms : les symboles (♀, M.) et les noms à l'anglaise
  * seraient mal lus. Ces écritures suivent la prononciation du dessin animé en français.
+ * Jamais de double n en fin de mot (« -anne », « -onne ») : certaines voix le lisent « -annet ».
  */
 export const POKEMON_SAY = {
   'Nidoran♀': 'Nidoran femelle',
@@ -20,7 +21,7 @@ export const POKEMON_SAY = {
   Hoothoot: 'Houthoute',
   Tentacool: 'Tentacoule',
   Kicklee: 'Kiklie',
-  Persian: 'Persianne',
+  Persian: 'Persiane',
   Qwilfish: 'Kouilfiche',
   Steelix: 'Stilix',
   Raikou: 'Raïkou',
@@ -54,7 +55,7 @@ export const POKEMON_SAY = {
   Foretress: 'Fortèresse',
   Octillery: 'Octilleri',
   Phanpy: 'Fanpi',
-  Donphan: 'Donfanne',
+  Donphan: 'Donfane',
   Entei: 'Enntéï',
 }
 

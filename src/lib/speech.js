@@ -122,9 +122,10 @@ const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{2
 
 /**
  * Des mots que la voix française lit mal : on les réécrit comme ils se disent.
- * « Pokémon » se dit « pokémonne », pas « pokémon » comme « bonbon ».
+ * « Pokémon » se dit comme « anémone », pas « pokémon » comme « bonbon ».
+ * Pas de « -onne » : certaines voix le lisent « -onnet ».
  */
-const SAY_AS = [[/pokémons?\b/gi, 'Pokémonne']]
+const SAY_AS = [[/pokémons?\b/gi, 'Pokémone']]
 
 export function cleanForSpeech(text) {
   let out = String(text ?? '').replace(EMOJI, '')
