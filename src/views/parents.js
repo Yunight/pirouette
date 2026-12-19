@@ -1,6 +1,7 @@
 // Espace parents : réglages, progression par compétence, liens avec le programme.
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
+import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
 import { chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
 import { sayZh } from '../lib/zh.js'
@@ -8,6 +9,7 @@ import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
 import { lockParents, parentsUnlocked } from '../lib/gate.js'
 import { avatarGrid, bindAvatarGrid } from './welcome.js'
+import { icon } from '../components/icon.js'
 
 function ago(ts) {
   if (!ts) return '—'
@@ -120,36 +122,36 @@ export function renderParents(app) {
   app.innerHTML = `
     <div class="screen parents gap-5">
       <header class="topbar">
-        <a href="#/" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" aria-label="Retour à l'accueil">⬅️</a>
-        <h1 class="world-heading">⚙️ Espace parents</h1>
+        <a href="#/" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" aria-label="Retour à l'accueil">${icon('back')}</a>
+        <h1 class="world-heading">${icon('gear', 'text-neutral')} Espace parents</h1>
         <span></span>
       </header>
 
       <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
-        <span class="text-2xl">💡</span>
+        ${icon('bulb', 'text-3xl text-accent shrink-0')}
         <div>
           <p class="font-bold">Pirouette s'inspire du programme de l'école maternelle (cycle 1, grande section).</p>
           <p class="text-sm">Toutes les consignes sont dites à voix haute : votre enfant n'a pas besoin de savoir lire.
           Le niveau de chaque jeu s'adapte tout seul (il monte après 4 bonnes réponses sur 5 du premier coup).
           Conseil : de courtes séances de 10 à 15 minutes, si possible à côté de lui. Redites les lettres, comptez sur vos doigts, félicitez ses efforts.</p>
-          <p class="text-sm mt-1">🎨 L'atelier (coloriage, puzzle, mémory, relie les points, dessin) travaille la motricité fine, l'observation et la suite des nombres.
-          🏮 Le monde du chinois fait découvrir une langue étrangère par l'oreille : compter jusqu'à 10 et dix couleurs en mandarin.</p>
-          <p class="text-sm mt-1">📱 Sur tablette : ajoutez Pirouette à l'écran d'accueil (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application).
+          <p class="text-sm mt-1">${icon('palette', 'text-pink-500')} L'atelier (coloriage, puzzle, mémory, relie les points, dessin) travaille la motricité fine, l'observation et la suite des nombres.
+          ${icon('lantern', 'text-error')} Le monde du chinois fait découvrir une langue étrangère par l'oreille : compter jusqu'à 20 et dix couleurs en mandarin.</p>
+          <p class="text-sm mt-1">${icon('tablet', 'text-secondary')} Sur tablette : ajoutez Pirouette à l'écran d'accueil (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application).
           Elle s'ouvre alors en plein écran et marche même sans internet. Sur iPad, l'Accès guidé (Réglages › Accessibilité) garde votre enfant dans l'appli.</p>
         </div>
       </div>
 
       <div class="stats stats-vertical sm:stats-horizontal bg-white shadow-sm w-full">
-        <div class="stat"><div class="stat-figure text-3xl">⭐</div><div class="stat-title">Étoiles</div><div class="stat-value text-accent-content">${st.stars}</div></div>
-        <div class="stat"><div class="stat-figure text-3xl">📒</div><div class="stat-title">Autocollants</div><div class="stat-value">${st.stickers.length}<span class="text-lg opacity-60"> / ${STICKERS.length}</span></div></div>
-        <div class="stat"><div class="stat-figure text-3xl">🎮</div><div class="stat-title">Parties terminées</div><div class="stat-value">${totals.rounds}</div></div>
-        <div class="stat"><div class="stat-figure text-3xl">🎯</div><div class="stat-title">Réussite du 1er coup</div><div class="stat-value">${globalRate}%</div><div class="stat-desc">${totals.played} questions</div></div>
+        <div class="stat"><div class="stat-figure text-4xl text-accent">${icon('star')}</div><div class="stat-title">Étoiles</div><div class="stat-value text-accent-content">${st.stars}</div></div>
+        <div class="stat"><div class="stat-figure text-4xl text-primary">${icon('sticker')}</div><div class="stat-title">Autocollants</div><div class="stat-value">${st.stickers.length}<span class="text-lg opacity-60"> / ${STICKERS.length}</span></div><div class="stat-desc">${(st.pokemon ?? []).length} / ${POKEMON.length} Pokémon (sans-faute)</div></div>
+        <div class="stat"><div class="stat-figure text-4xl text-info">${icon('controller')}</div><div class="stat-title">Parties terminées</div><div class="stat-value">${totals.rounds}</div></div>
+        <div class="stat"><div class="stat-figure text-4xl text-error">${icon('target')}</div><div class="stat-title">Réussite du 1er coup</div><div class="stat-value">${globalRate}%</div><div class="stat-desc">${totals.played} questions</div></div>
       </div>
 
       <div class="grid md:grid-cols-2 gap-5">
         <section class="card bg-white shadow-sm">
           <div class="card-body">
-            <h2 class="card-title">👤 Profil</h2>
+            <h2 class="card-title">${icon('user', 'text-info')} Profil</h2>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">Prénom de l'enfant</legend>
               <input class="input w-full" maxlength="20" data-name value="${escapeHtml(st.profile.name)}" placeholder="Prénom" />
@@ -163,7 +165,7 @@ export function renderParents(app) {
 
         <section class="card bg-white shadow-sm">
           <div class="card-body gap-3">
-            <h2 class="card-title">🔊 Voix et sons</h2>
+            <h2 class="card-title">${icon('sound', 'text-secondary')} Voix et sons</h2>
             <label class="label justify-between w-full text-base-content">
               <span>Voix de Pirouette</span>
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
@@ -186,21 +188,21 @@ export function renderParents(app) {
                     </select>
                     <p class="label whitespace-normal">✨ = voix naturelle, la plus fluide. Les voix sont classées de la plus agréable à la moins agréable.</p>
                   </fieldset>
-                  ${hasNaturalVoice() ? '' : `<div role="alert" class="alert alert-info alert-soft text-sm items-start"><span>💬</span><span>${naturalVoiceTip()}</span></div>`}`
+                  ${hasNaturalVoice() ? '' : `<div role="alert" class="alert alert-info alert-soft text-sm items-start">${icon('chat', 'text-xl shrink-0')}<span>${naturalVoiceTip()}</span></div>`}`
                 : `<div role="alert" class="alert alert-warning text-sm">
                     <span>${speechAvailable() ? "Aucune voix française trouvée sur cet appareil. Sur iPad : Réglages › Accessibilité › Contenu énoncé › Voix. Sur Windows : Paramètres › Heure et langue › Voix. Sur Android : Paramètres › Synthèse vocale." : "Ce navigateur ne sait pas parler. Essayez Chrome, Edge ou Safari."}</span>
                   </div>`
             }
-            <button type="button" class="btn btn-secondary" data-test>▶ Tester la voix</button>
+            <button type="button" class="btn btn-secondary" data-test>${icon('play')} Tester la voix</button>
             <div class="divider my-0"></div>
             <p class="text-base-content"><span class="font-semibold">Voix chinoise</span> (monde du chinois) :
               ${zhVoice ? `${escapeHtml(zhVoice.name.replace(/^Microsoft /, ''))} ${voiceQuality(zhVoice) === 'natural' ? '✨' : ''}` : '<span class="text-warning-content font-semibold">aucune sur cet appareil</span>'}</p>
             ${
               zhVoice
                 ? ''
-                : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start"><span>🏮</span><span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
+                : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start">${icon('lantern', 'text-xl shrink-0')}<span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
             }
-            <button type="button" class="btn btn-outline btn-secondary" data-test-zh>▶ Tester le chinois (你好)</button>
+            <button type="button" class="btn btn-outline btn-secondary" data-test-zh>${icon('play')} Tester le chinois (你好)</button>
           </div>
         </section>
       </div>
@@ -225,7 +227,7 @@ export function renderParents(app) {
       <section class="card bg-white shadow-sm">
         <div class="card-body sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 class="card-title">🧹 Recommencer</h2>
+            <h2 class="card-title">${icon('broom', 'text-warning')} Recommencer</h2>
             <p class="text-sm opacity-70">Efface les étoiles, les autocollants et les niveaux. Le prénom et les réglages sont gardés.</p>
           </div>
           <button type="button" class="btn btn-error btn-outline" data-reset>Effacer la progression</button>
@@ -237,7 +239,7 @@ export function renderParents(app) {
       <dialog class="modal" data-modal>
         <div class="modal-box">
           <h3 class="text-lg font-bold">Effacer toute la progression ?</h3>
-          <p class="py-4">Les ${st.stars} étoiles, les ${st.stickers.length} autocollants et les niveaux seront perdus. Cette action ne peut pas être annulée.</p>
+          <p class="py-4">Les ${st.stars} étoiles, les ${st.stickers.length} autocollants, les ${(st.pokemon ?? []).length} Pokémon et les niveaux seront perdus. Cette action ne peut pas être annulée.</p>
           <div class="modal-action">
             <form method="dialog"><button class="btn">Annuler</button></form>
             <button type="button" class="btn btn-error" data-confirm>Oui, effacer</button>

@@ -120,23 +120,68 @@ const canSpeak = () => !!synth && store.state.settings.voice
 // Les émojis seraient lus en toutes lettres (« visage souriant ») : on les retire.
 const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu
 
+/**
+ * Des mots que la voix française lit mal : on les réécrit comme ils se disent.
+ * « Pokémon » se dit « pokémonne », pas « pokémon » comme « bonbon ».
+ */
+const SAY_AS = [[/pokémons?\b/gi, 'Pokémonne']]
+
 export function cleanForSpeech(text) {
-  return String(text ?? '')
-    .replace(EMOJI, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+  let out = String(text ?? '').replace(EMOJI, '')
+  for (const [re, said] of SAY_AS) out = out.replace(re, said)
+  return out.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Marque d'un petit silence dans une phrase : « Par quelle lettre commence le mot | tortue ? ».
+ * L'enfant a le temps d'écouter la question avant le mot important. Sert aussi de « blanc »
+ * à la place d'une lettre ou d'un nombre caché (« a, bé, |, dé »).
+ */
+export const PAUSE = '|'
+export const PAUSE_MS = 1000
+
+/** Les morceaux d'une phrase, entre les silences (un morceau vide = un silence de plus). */
+export function splitPauses(text) {
+  const parts = String(text ?? '')
+    .split(PAUSE)
+    .map((p) => (cleanForSpeech(p) ? p.replace(/^[\s,;:.]+/, '').trim() : ''))
+  while (parts.length > 1 && !parts.at(-1)) parts.pop()
+  return parts
+}
+
+/** Attend un silence ; faux si une autre phrase a commencé pendant ce temps. */
+export function pause(ms = PAUSE_MS) {
+  const mine = epoch
+  return new Promise((resolve) => setTimeout(() => resolve(mine === epoch), ms))
 }
 
 /**
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée.
+ * Chaque « | » du texte devient un silence d'une seconde.
  */
-export function say(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, lang = 'fr' } = {}) {
+export function say(text, opts = {}) {
+  const parts = splitPauses(text)
+  if (parts.length < 2) return sayOne(parts[0] ?? '', opts)
+  return (async () => {
+    // Le premier morceau coupe ce qui se disait ; si la phrase commence par un silence, on le coupe aussi.
+    if (!parts[0]) stopSpeech()
+    let ended = parts[0] ? await sayOne(parts[0], opts) : canSpeak()
+    for (const part of parts.slice(1)) {
+      if (!ended || !(await pause())) return false
+      if (part) ended = await sayOne(part, { ...opts, interrupt: false, onStart: undefined })
+    }
+    return ended
+  })()
+}
+
+function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, lang = 'fr' } = {}) {
   const spoken = cleanForSpeech(text)
   return new Promise((resolve) => {
     if (!canSpeak() || !spoken) return resolve(false)
     const busy = synth.speaking || synth.pending
-    if (interrupt && busy) epoch++
+    // Une nouvelle phrase annule aussi un silence en cours (voir pause()).
+    if (interrupt) epoch++
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
     const voice = lang === 'zh' ? chineseVoice() : chosen

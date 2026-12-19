@@ -7,6 +7,7 @@ import { burst } from '../../lib/fx.js'
 import { fitPieces, pickAvoiding, range, shuffle } from '../../lib/utils.js'
 import { levelStars, restartAnim } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 /** Colonnes × rangées selon le niveau : 4, 6, 9, 12 puis 16 pièces. */
 export const PUZZLE_GRIDS = { 1: [2, 2], 2: [3, 2], 3: [3, 3], 4: [4, 3], 5: [4, 4] }
@@ -125,7 +126,7 @@ export function renderPuzzle(app, game) {
             text: `Tu as fini le puzzle de ${drawing.name} !`,
             speech: `Bravo ! Tu as fini le puzzle !`,
             again: start,
-            againLabel: '🧩 Un autre puzzle',
+            againLabel: `${icon('replay')} Un autre puzzle`,
           }),
         1500,
       )

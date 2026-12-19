@@ -30,7 +30,7 @@ export default {
       key: item.w,
       kind: 'clap',
       prompt: 'Combien de syllabes ? Tape dans tes mains',
-      speech: `Combien de syllabes dans le mot : ${item.w} ? Tape dans tes mains !`,
+      speech: `Combien de syllabes dans le mot | ${item.w} ? Tape dans tes mains !`,
       again: `${item.w}.`,
       visual: `<div class="picture">
           <span class="emoji-xl">${item.e}</span>

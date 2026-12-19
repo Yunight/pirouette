@@ -8,6 +8,7 @@ import { pickAvoiding } from '../../lib/utils.js'
 import { ALPHABET, LETTER_NAMES } from '../../data/letters.js'
 import { levelStars } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 export const FIGURE_EMOJI = {
   maison: '🏠', couronne: '👑', bateau: '⛵', glace: '🍦', poisson: '🐟', etoile: '⭐',
@@ -167,7 +168,7 @@ export function renderDots(app, game) {
                 : `Tu as compté jusqu'à ${last.text} et dessiné ${fig.name} !`,
             speech: level === 5 ? `Bravo ! Tu connais l'alphabet jusqu'à ${last.said} !` : `Bravo ! Tu as compté jusqu'à ${last.said} !`,
             again: start,
-            againLabel: '✏️ Un autre dessin',
+            againLabel: `${icon('replay')} Un autre dessin`,
           }),
         2300,
       )

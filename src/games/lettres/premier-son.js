@@ -28,7 +28,7 @@ export default {
       kind: 'letter',
       listen: true,
       prompt: 'Par quelle lettre commence ce mot ?',
-      speech: `Par quelle lettre commence le mot : ${item.w} ?`,
+      speech: `Par quelle lettre commence le mot | ${item.w} ?`,
       again: `${item.w}.`,
       // Niveau 5 : pas d'image, seulement le bouton pour réécouter le mot.
       visual: earOnly ? undefined : `<div class="picture"><span class="emoji-xl">${item.e}</span></div>`,

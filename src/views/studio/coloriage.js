@@ -12,6 +12,7 @@ import { sayFrZh } from '../../lib/zh.js'
 import { rand } from '../../lib/utils.js'
 import { levelStars, restartAnim } from '../../components/ui.js'
 import { backHere, lifecycle, showDone, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 /** Les couleurs d'un coloriage magique, dans l'ordre : la 1re couleur rencontrée porte le numéro 1… */
 export function magicNumbers(drawing) {
@@ -115,7 +116,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
           title: `<span class="capitalize">${drawing.name.replace(/^(la|le|l') ?/, '')}</span>`,
           right: magic
             ? `<div class="level-chip">${levelStars(level, game.levels)}</div>`
-            : `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" data-undo aria-label="Annuler">↩️</button>`,
+            : `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-undo aria-label="Annuler">${icon('undo')}</button>`,
         })}
         <div class="coloring-layout">
           <div class="coloring-board" data-board>
@@ -134,10 +135,10 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
             ${
               magic
                 ? ''
-                : `<button type="button" class="pot pot-tool" data-eraser aria-label="Gomme">🧽</button>
-                   <button type="button" class="pot pot-tool" data-clear aria-label="Page blanche">🗑️</button>`
+                : `<button type="button" class="pot pot-tool" data-eraser aria-label="Gomme">${icon('eraser')}</button>
+                   <button type="button" class="pot pot-tool" data-clear aria-label="Page blanche">${icon('trash')}</button>`
             }
-            <button type="button" class="btn btn-success btn-lg rounded-full shadow-pop palette-done ${magic ? 'hidden' : ''}" data-finish>✅ J'ai fini</button>
+            <button type="button" class="btn btn-success btn-lg rounded-full shadow-pop palette-done ${magic ? 'hidden' : ''}" data-finish>${icon('check')} J'ai fini</button>
           </div>
         </div>
       </div>`
@@ -233,7 +234,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
             text: level > 1 ? `Tu as calculé et colorié ${drawing.name} !` : `Tu as colorié ${drawing.name} !`,
             speech: `Magique ! Tu as colorié ${drawing.name} avec les bonnes couleurs !`,
             again: gallery,
-            againLabel: '🪄 Un autre dessin',
+            againLabel: `${icon('replay')} Un autre dessin`,
           }),
         1100,
       )
@@ -291,7 +292,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
         text: 'Ton coloriage est rangé avec tes dessins.',
         speech: 'Magnifique ! Quel beau coloriage !',
         again: gallery,
-        againLabel: '🖍️ Un autre dessin',
+        againLabel: `${icon('replay')} Un autre dessin`,
       })
     })
 

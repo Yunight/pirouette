@@ -40,10 +40,30 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🧺 Le panier | Constituer une collection d'une quantité donnée (jusqu'à 15) |
 | ⚖️ Le plus, le moins | Comparer deux collections, sans se fier à la taille ni au désordre |
 | 🚂 Le train des nombres | La suite des nombres jusqu'à 50, puis à rebours |
+| ➕ Les additions | Ajouter deux petites quantités, puis lire et calculer « 2 + 3 » (jusqu'à 15) |
+| ➖ Les soustractions | Enlever (les objets enlevés sont barrés), puis calculer « 5 − 2 » dans sa tête |
+| 📦 Les paquets | Des paquets pareils : « 3 paquets de 2 », c'est 2 + 2 + 2 (vers la multiplication) |
+| 🍬 Le partage | Distribuer à 2, 3, 4 ou 5 amis pour que chacun en ait autant (vers la division) |
 | 🎈 Petits problèmes | Ajouter et enlever, jusqu'à calculer « dans sa tête » |
 | 🔺 Les formes | Carré, rectangle, triangle, cercle, puis losange, ovale, hexagone, même tournés |
 | 🎨 Les suites logiques | Continuer un algorithme (jusqu'à AABBCC, ABCCBA) |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
+
+**La méthode de Singapour** (du concret à l'imagé, puis aux nombres)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🔴 Le cadre à 10 | Voir une quantité d'un coup d'œil, les compléments à 10, puis jusqu'à 20 |
+| 🔗 Le tout et les parties | Composer et décomposer les nombres : 7, c'est 4 et 3 (le « lien des nombres ») |
+| 📊 Les barres | Le modèle en barres : trouver le tout, une partie, puis comparer (« combien de plus ? ») |
+
+**Montessori** (apprendre avec les mains)
+
+| Activité | Ce que l'enfant fait |
+| --- | --- |
+| ✍️ Les lettres rugueuses | Suivre une lettre (puis un chiffre) avec le doigt en entendant son nom |
+| 📏 Les barres rouges et bleues | Associer un nombre à une longueur, puis deux barres pour faire 10 |
+| 📿 Les perles dorées | Dizaines et unités jusqu'à 30, puis les cartes des nombres (20 et 5 = 25) |
 
 **L'atelier**
 
@@ -70,6 +90,14 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 
 - Une partie = **5 questions**. Une étoile pour chaque réponse trouvée du premier coup,
   et **un autocollant** à chaque partie terminée (40 à collectionner).
+- **Un Pokémon** à chaque sans-faute (les 5 étoiles) : les 251 des générations 1 et 2,
+  la génération 1 d'abord. Dans l'album, on touche un Pokémon pour entendre son nom.
+  Les noms français viennent de [PokéAPI](https://pokeapi.co) (`node scripts/pokemon-names.mjs`
+  les récupère) ; les images sont chargées depuis le dépôt d'images de PokéAPI, puis gardées
+  pour jouer sans internet. Pokémon et leurs images appartiennent à Nintendo, Game Freak et
+  The Pokémon Company : usage familial, non commercial.
+- La voix marque **un petit silence** (1 seconde) avant le mot important : « Par quelle
+  lettre commence le mot… tortue ? ».
 - Chaque jeu a **5 niveaux** (les deux derniers sont des défis). Le niveau monte après
   4 bonnes réponses sur 5 du premier coup, et redescend discrètement si l'enfant peine.
   Dans l'atelier, il monte toutes les deux activités terminées (le coloriage magique a 3 niveaux).

@@ -1,4 +1,5 @@
 import { STICKERS } from '../data/stickers.js'
+import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
@@ -6,6 +7,7 @@ import { pick, escapeHtml } from '../lib/utils.js'
 import { bindHold, unlockParents } from '../lib/gate.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { starsBadge } from '../components/ui.js'
+import { icon } from '../components/icon.js'
 
 const FUN = [
   'Je suis Pirouette, la petite chouette !',
@@ -18,7 +20,7 @@ const FUN = [
 ]
 
 export function renderHome(app) {
-  const { profile, stars, stickers } = store.state
+  const { profile, stars, stickers, pokemon } = store.state
   const name = profile.name.trim()
 
   app.innerHTML = `
@@ -34,7 +36,7 @@ export function renderHome(app) {
         <div class="flex items-center gap-3">
           ${starsBadge(stars)}
           <button type="button" class="parents-btn" data-parents aria-label="Espace parents : rester appuyé 2 secondes">
-            <span aria-hidden="true">⚙️</span>
+            ${icon('gear')}
             <span class="radial-progress hold-ring text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="--value:0; --size:4.1rem; --thickness:5px" role="progressbar" aria-hidden="true"></span>
           </button>
         </div>
@@ -60,6 +62,18 @@ export function renderHome(app) {
           <span class="world-title">Les nombres</span>
           <span class="world-sub">et les formes</span>
         </a>
+        <a href="#/monde/singapour" class="world-card world-singapore" data-world="singapour">
+          <span class="deco" aria-hidden="true">🔴</span>
+          <span class="big big-emoji">🧮</span>
+          <span class="world-title">Singapour</span>
+          <span class="world-sub">voir, puis calculer</span>
+        </a>
+        <a href="#/monde/montessori" class="world-card world-montessori" data-world="montessori">
+          <span class="deco" aria-hidden="true">📿</span>
+          <span class="big big-emoji">✋</span>
+          <span class="world-title">Montessori</span>
+          <span class="world-sub">toucher pour apprendre</span>
+        </a>
         <a href="#/monde/atelier" class="world-card world-atelier" data-world="atelier">
           <span class="deco" aria-hidden="true">🧩</span>
           <span class="big big-emoji">🎨</span>
@@ -74,11 +88,16 @@ export function renderHome(app) {
         </a>
       </main>
 
-      <nav class="flex justify-center pb-2">
+      <nav class="flex flex-wrap justify-center gap-3 pb-2">
         <a href="#/album" class="extra-card shadow-pop">
           <span class="text-3xl" aria-hidden="true">📒</span>
           <span>Mes autocollants</span>
           <span class="badge badge-lg badge-primary font-bold">${stickers.length} / ${STICKERS.length}</span>
+        </a>
+        <a href="#/album/pokemon" class="extra-card shadow-pop">
+          <span class="text-3xl" aria-hidden="true">⚡</span>
+          <span>Mes Pokémon</span>
+          <span class="badge badge-lg badge-primary font-bold">${pokemon.length} / ${POKEMON.length}</span>
         </a>
       </nav>
     </div>`
@@ -112,8 +131,36 @@ export function renderHome(app) {
     },
   )
 
-  const question = "À quoi on joue aujourd'hui ? Les lettres, les nombres, l'atelier, ou le chinois ?"
-  say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
+  // Pirouette ne pose la question qu'une fois toutes les 30 minutes : sinon elle la répète
+  // à chaque retour au menu. La bulle, elle, reste affichée.
+  const now = Date.now()
+  if (shouldGreet(now, lastGreet())) {
+    rememberGreet(now)
+    const question = "À quoi on joue aujourd'hui ? Choisis un monde !"
+    say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
+  }
 
   return () => mascot.destroy()
+}
+
+const GREET_KEY = 'pirouette:greeted'
+export const GREET_EVERY = 30 * 60 * 1000
+
+/** Faut-il dire bonjour ? Oui la première fois, puis seulement après 30 minutes. */
+export const shouldGreet = (now, last) => !last || now - last >= GREET_EVERY
+
+function lastGreet() {
+  try {
+    return Number(globalThis.localStorage?.getItem(GREET_KEY)) || 0
+  } catch {
+    return 0
+  }
+}
+
+function rememberGreet(now) {
+  try {
+    globalThis.localStorage?.setItem(GREET_KEY, String(now))
+  } catch {
+    /* navigation privée : Pirouette redira bonjour, ce n'est pas grave */
+  }
 }

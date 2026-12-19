@@ -4,6 +4,7 @@ import { say, sayList, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { mascotSvg } from '../components/mascot.js'
 import { backButton, restartAnim } from '../components/ui.js'
+import { icon } from '../components/icon.js'
 
 export function renderExplore(app, game) {
   let alive = true
@@ -12,12 +13,13 @@ export function renderExplore(app, game) {
   const isAbc = game.id === 'abecedaire'
   const keys = isAbc ? ALPHABET : Array.from({ length: 30 }, (_, i) => i + 1)
 
+  const chantLabel = `${icon('music')} ${isAbc ? "Écoute l'alphabet" : 'Compte avec moi'}`
   app.innerHTML = `
     <div class="screen">
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <h1 class="world-heading">${game.icon} ${game.title}</h1>
-        <button type="button" class="btn btn-primary btn-lg rounded-full shadow-pop" data-chant>${isAbc ? "🎵 Écoute l'alphabet" : '🎵 Compte avec moi'}</button>
+        <button type="button" class="btn btn-primary btn-lg rounded-full shadow-pop" data-chant>${chantLabel}</button>
       </header>
       <section class="detail-card" data-detail>
         <div class="mascot-wrap">${mascotSvg()}</div>
@@ -86,7 +88,7 @@ export function renderExplore(app, game) {
 
   function stopChant() {
     token++
-    chantBtn.textContent = isAbc ? "🎵 Écoute l'alphabet" : '🎵 Compte avec moi'
+    chantBtn.innerHTML = chantLabel
     app.querySelectorAll('.is-singing').forEach((e) => e.classList.remove('is-singing'))
   }
 
@@ -105,7 +107,7 @@ export function renderExplore(app, game) {
 
   async function chant() {
     const my = ++token
-    chantBtn.textContent = '⏹ Stop'
+    chantBtn.innerHTML = `${icon('stop')} Stop`
     for (const phrase of PHRASES) {
       if (!alive || my !== token) return
       await sayList(

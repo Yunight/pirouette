@@ -5,6 +5,7 @@ import { COLORS, PALETTE } from '../../data/drawings.js'
 import { say } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { lifecycle, showDone, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 const SAVE_KEY = 'pirouette:dessin'
 const SIZES = [0.012, 0.025, 0.05] // épaisseur, en part du plus petit côté
@@ -40,8 +41,8 @@ export function renderDrawing(app, game) {
   app.innerHTML = `
     <div class="screen studio drawing-screen">
       ${studioTop(game, {
-        right: `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" data-clear aria-label="Page blanche">🗑️</button>
-          <button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" data-undo aria-label="Annuler">↩️</button>`,
+        right: `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-clear aria-label="Page blanche">${icon('trash')}</button>
+          <button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-undo aria-label="Annuler">${icon('undo')}</button>`,
       })}
       <div class="drawing-layout">
         <div class="paper" data-paper><canvas data-canvas aria-label="Feuille de dessin"></canvas></div>
@@ -51,14 +52,14 @@ export function renderDrawing(app, game) {
               `<button type="button" class="pot ${c === 'blanc' ? 'is-white' : ''}" data-color="${c}" style="--c:${COLORS[c].hex}" aria-label="${COLORS[c].name}"></button>`,
           ).join('')}
           <button type="button" class="pot pot-rainbow" data-color="arc-en-ciel" aria-label="arc-en-ciel"></button>
-          <button type="button" class="pot pot-tool" data-eraser aria-label="Gomme">🧽</button>
+          <button type="button" class="pot pot-tool" data-eraser aria-label="Gomme">${icon('eraser')}</button>
           <div class="tool-row">
             ${SIZES.map((_, i) => `<button type="button" class="size-btn" data-size="${i}" aria-label="Trait ${['fin', 'moyen', 'épais'][i]}"><i style="--s:${0.45 + i * 0.4}rem"></i></button>`).join('')}
           </div>
           <div class="tool-row stamps">
             ${STAMPS.map((s) => `<button type="button" class="stamp-btn" data-stamp="${s}" aria-label="Tampon">${s}</button>`).join('')}
           </div>
-          <button type="button" class="btn btn-success btn-lg rounded-full shadow-pop palette-done" data-finish>✅ J'ai fini</button>
+          <button type="button" class="btn btn-success btn-lg rounded-full shadow-pop palette-done" data-finish>${icon('check')} J'ai fini</button>
         </div>
       </div>
     </div>`
@@ -243,7 +244,7 @@ export function renderDrawing(app, game) {
         clearPage(false)
         say('Une nouvelle page ! À toi de dessiner.')
       },
-      againLabel: '📄 Nouvelle page',
+      againLabel: `${icon('replay')} Nouvelle page`,
     })
   })
 

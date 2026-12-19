@@ -21,9 +21,30 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+// Les images des Pokémon (dépôt de PokéAPI) : gardées dès qu'on les a vues une fois.
+const IMAGES = 'pokemon-images'
+const isPokemonImage = (url) => url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/PokeAPI/sprites/')
+
 self.addEventListener('fetch', (event) => {
   const req = event.request
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  if (req.method !== 'GET') return
+  const url = new URL(req.url)
+  if (isPokemonImage(url)) {
+    event.respondWith(
+      caches.open(IMAGES).then((c) =>
+        c.match(req).then(
+          (hit) =>
+            hit ||
+            fetch(req).then((res) => {
+              if (res.ok) c.put(req, res.clone())
+              return res
+            }),
+        ),
+      ),
+    )
+    return
+  }
+  if (url.origin !== self.location.origin) return
   if (req.mode === 'navigate') {
     // La page : d'abord le réseau (pour recevoir les nouveautés), sinon la copie gardée.
     event.respondWith(fetch(req).catch(() => caches.match('./index.html', { ignoreVary: true }).then((r) => r || caches.match('./', { ignoreVary: true }))))

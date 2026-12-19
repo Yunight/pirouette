@@ -1,0 +1,72 @@
+// Les mouvements de Pirouette, avec Motion (https://motion.dev).
+// Des ressorts plutôt que des durées fixes : les cartes arrivent en cascade, rebondissent un peu,
+// et s'enfoncent sous le doigt comme de vrais objets. Si la tablette demande « moins d'animations »
+// (réglage d'accessibilité), rien ne bouge.
+import { animate, stagger } from 'motion'
+
+const reducedQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+
+/** Vrai quand l'appareil demande moins d'animations. */
+export const calm = () => reducedQuery?.matches ?? false
+
+/** Ressort vif, sans rebond : la carte s'enfonce dès que le doigt la touche. */
+const PRESS = { type: 'spring', visualDuration: 0.12, bounce: 0 }
+/** Ressort joyeux : la carte remonte avec un petit rebond. */
+const RELEASE = { type: 'spring', visualDuration: 0.35, bounce: 0.5 }
+/** Ressort des arrivées à l'écran. */
+const ARRIVE = { type: 'spring', visualDuration: 0.45, bounce: 0.3 }
+
+/** Ce qui arrive en cascade quand un écran s'ouvre. */
+export const SCREEN_ITEMS = '.world-card, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
+
+// Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
+const settle = (anim, els) =>
+  Promise.resolve(anim).then(
+    () => els.forEach((el) => (el.style.removeProperty('transform'), el.style.removeProperty('opacity'))),
+    () => {},
+  )
+
+/** Fait arriver des éléments l'un après l'autre (cartes d'un écran, réponses d'une question). */
+export function enter(root, selector = SCREEN_ITEMS) {
+  if (calm() || !root) return
+  const els = [...root.querySelectorAll(selector)].slice(0, 40)
+  if (!els.length) return
+  // Cachés tout de suite : sinon ils clignotent avant leur tour dans la cascade.
+  els.forEach((el) => (el.style.opacity = '0'))
+  settle(animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(0.045, { startDelay: 0.04 }) }), els)
+}
+
+/** Petit bond, pour attirer l'œil (bulle de Pirouette qui change de texte…). */
+export function pop(el, from = 0.85) {
+  if (calm() || !el) return
+  settle(animate(el, { scale: [from, 1] }, { type: 'spring', visualDuration: 0.4, bounce: 0.55 }), [el])
+}
+
+// Tout ce qui se touche s'enfonce un peu sous le doigt. Les objets à compter, les pièces de puzzle
+// et les zones à colorier ont déjà leur propre réaction : on n'y touche pas.
+const PRESSABLE = 'button, a[href], .choice, [data-press]'
+const SKIP = '.obj, .piece, .pot, [data-no-press], [disabled]'
+
+/** À appeler une fois : un seul écouteur pour toute l'appli. */
+export function installPress() {
+  if (typeof document === 'undefined') return
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (calm() || (e.pointerType === 'mouse' && e.button !== 0)) return
+      const el = e.target.closest(PRESSABLE)
+      if (!el || el.matches(SKIP)) return
+      animate(el, { scale: 0.93 }, PRESS)
+      const up = () => {
+        el.removeEventListener('pointerup', up)
+        el.removeEventListener('pointercancel', up)
+        el.removeEventListener('pointerleave', up)
+        settle(animate(el, { scale: 1 }, RELEASE), [el])
+      }
+      el.addEventListener('pointerup', up)
+      el.addEventListener('pointercancel', up)
+      el.addEventListener('pointerleave', up)
+    },
+    { passive: true },
+  )
+}

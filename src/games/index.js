@@ -13,8 +13,18 @@ import panier from './nombres/panier.js'
 import comparer from './nombres/comparer.js'
 import train from './nombres/train.js'
 import problemes from './nombres/problemes.js'
+import additions from './nombres/additions.js'
+import soustractions from './nombres/soustractions.js'
+import paquets from './nombres/paquets.js'
+import partage from './nombres/partage.js'
 import formes from './nombres/formes.js'
 import suites from './nombres/suites.js'
+import cadreDix from './singapour/cadre-dix.js'
+import liensNombres from './singapour/liens-nombres.js'
+import barres from './singapour/barres.js'
+import lettresRugueuses from './montessori/lettres-rugueuses.js'
+import barresNumeriques from './montessori/barres-numeriques.js'
+import perles from './montessori/perles.js'
 import ecouteNombre from './chinois/ecoute-nombre.js'
 import ecouteCouleur from './chinois/ecoute-couleur.js'
 import { ZH_HELLO } from '../data/chinese.js'
@@ -127,7 +137,9 @@ const CHINOIS = [
 
 export const GAMES = [
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
-  compter, panier, comparer, train, problemes, formes, suites, fileNombres,
+  compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, suites, fileNombres,
+  cadreDix, liensNombres, barres,
+  lettresRugueuses, barresNumeriques, perles,
   ...ATELIER,
   ...CHINOIS,
 ]
@@ -150,6 +162,22 @@ export const WORLDS = {
     big: '123',
     css: 'world-numbers',
     speech: 'Le monde des nombres ! Choisis un jeu.',
+  },
+  singapour: {
+    id: 'singapour',
+    title: 'Singapour',
+    subtitle: 'voir, puis calculer',
+    big: '🧮',
+    css: 'world-singapore',
+    speech: 'La méthode de Singapour ! On regarde, on touche, puis on calcule. Choisis un jeu.',
+  },
+  montessori: {
+    id: 'montessori',
+    title: 'Montessori',
+    subtitle: 'toucher pour apprendre',
+    big: '✋',
+    css: 'world-montessori',
+    speech: 'Le coin Montessori ! On apprend avec ses mains. Choisis une activité.',
   },
   atelier: {
     id: 'atelier',

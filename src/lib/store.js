@@ -1,5 +1,6 @@
 // Sauvegarde de la progression dans le navigateur (localStorage).
 import { STICKERS } from '../data/stickers.js'
+import { nextPokemon } from '../data/pokemon.js'
 import { pick } from './utils.js'
 
 const KEY = 'pirouette:v1'
@@ -8,6 +9,7 @@ const defaults = () => ({
   profile: { name: '', avatar: '🦊', skipped: false },
   stars: 0,
   stickers: [],
+  pokemon: [], // numéros des Pokémon gagnés (un par sans-faute)
   games: {},
   coloring: {}, // coloriages en cours : { dessin: { zone: couleur } }
   studioDone: 0, // activités de l'atelier terminées (une pochette surprise toutes les 3)
@@ -28,6 +30,7 @@ function load() {
         settings: { ...base.settings, ...saved.settings },
         games: saved.games ?? {},
         stickers: saved.stickers ?? [],
+        pokemon: saved.pokemon ?? [],
         coloring: saved.coloring ?? {},
       }
     }
@@ -100,6 +103,15 @@ export const store = {
     state.stickers.push(s.id)
     this.save()
     return s
+  },
+
+  /** Un sans-faute : un nouveau Pokémon (null s'ils sont déjà tous dans l'album). */
+  awardPokemon() {
+    const p = nextPokemon(state.pokemon)
+    if (!p) return null
+    state.pokemon.push(p.id)
+    this.save()
+    return p
   },
 
   /**

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cleanForSpeech, partAt, partStarts, scoreVoice, voiceQuality } from '../src/lib/speech.js'
+import { cleanForSpeech, partAt, partStarts, scoreVoice, splitPauses, voiceQuality } from '../src/lib/speech.js'
+import { GAMES } from '../src/games/index.js'
 import { ALPHABET, LETTER_NAMES } from '../src/data/letters.js'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 
@@ -81,5 +82,48 @@ describe('écritures lisibles par toutes les voix', () => {
   it('évite les vrais mots qui se lisent autrement', () => {
     expect(LETTER_NAMES.E).not.toBe('eu') // « eu » se dit « u » (j'ai eu)
     for (const x of SYLLABLE_WORDS) expect(x.say, x.w).not.toContain('fan') // « fan » se dit comme en anglais
+  })
+})
+
+describe('nom des lettres', () => {
+  it('Q se dit « cu », pas « cou »', () => {
+    expect(LETTER_NAMES.Q).toBe('cu')
+  })
+  it('aucune écriture à la japonaise (ku, ki…) ni accent seul', () => {
+    for (const l of ALPHABET) {
+      expect(LETTER_NAMES[l], l).not.toMatch(/^k[uiéeo]$/)
+      expect(LETTER_NAMES[l], l).not.toMatch(/^[èêà][a-z]/)
+    }
+  })
+})
+
+describe('mots difficiles', () => {
+  it('« Pokémon » se dit « Pokémonne »', () => {
+    expect(cleanForSpeech('Tu as 3 Pokémon !')).toBe('Tu as 3 Pokémonne !')
+    expect(cleanForSpeech('Mes pokémons')).toBe('Mes Pokémonne')
+  })
+})
+
+describe('silences dans les phrases', () => {
+  it('coupe la phrase avant le mot important', () => {
+    expect(splitPauses('Par quelle lettre commence le mot | tortue ?')).toEqual(['Par quelle lettre commence le mot', 'tortue ?'])
+  })
+  it('un « blanc » à la place de la lettre cachée', () => {
+    expect(splitPauses('Quelle lettre se cache ? | a, bé, |, dé.')).toEqual(['Quelle lettre se cache ?', 'a, bé,', 'dé.'])
+    // Cachée en premier : deux silences de suite.
+    expect(splitPauses('Quelle lettre se cache ? | |, bé, cé.')).toEqual(['Quelle lettre se cache ?', '', 'bé, cé.'])
+  })
+  it('une phrase sans silence reste entière', () => {
+    expect(splitPauses('Bravo !')).toEqual(['Bravo !'])
+  })
+  it('les jeux ne font plus dire « hum hum » (lu « eum-eum »)', () => {
+    for (const g of GAMES.filter((x) => x.makeQuestion)) {
+      for (let level = 1; level <= (g.levels ?? 1); level++) {
+        for (let i = 0; i < 15; i++) {
+          const q = g.makeQuestion(level, { recent: [] })
+          expect(`${q.speech} ${q.again ?? ''}`, g.id).not.toMatch(/hum hum/)
+        }
+      }
+    }
   })
 })
