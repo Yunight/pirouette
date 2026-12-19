@@ -9,6 +9,8 @@ import { refresh } from '../lib/router.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, levelStars, restartAnim } from '../components/ui.js'
 import { renderExplore } from './explore.js'
+import { renderStudio } from './studio/index.js'
+import { sayZh } from '../lib/zh.js'
 
 export const TOTAL = 5
 const PRAISES = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !']
@@ -20,6 +22,7 @@ export function renderPlay(app, id) {
     location.hash = '#/'
     return
   }
+  if (game.studio) return renderStudio(app, game)
   if (game.explore) return renderExplore(app, game)
 
   let alive = true
@@ -63,7 +66,9 @@ export function renderPlay(app, id) {
   let mascot = bindMascot($('[data-mascot]'))
   const zones = { visual: visualEl, choices: choicesEl }
 
-  const speakPrompt = () => current && say(current.q.speech)
+  // Jeux du chinois : la consigne en français, puis le mot en chinois.
+  const speak = (text, q) => say(text).then((ended) => (ended && q?.zh ? sayZh(q.zh, { interrupt: false }) : ended))
+  const speakPrompt = () => current && speak(current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
     mascot.mood('happy', 700)
@@ -140,11 +145,12 @@ export function renderPlay(app, id) {
     q.onMount?.(zones, api)
     visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
       sfx.tap()
-      speakPrompt()
+      if (q.zh) sayZh(q.zh)
+      else speakPrompt()
     })
 
     // Une seule phrase : la voix ne s'arrête pas entre la présentation et la question.
-    say(first ? `${game.intro} ${q.speech}` : q.speech)
+    speak(first ? `${game.intro} ${q.speech}` : q.speech, q)
   }
 
   async function onCorrect(el) {
@@ -169,7 +175,8 @@ export function renderPlay(app, id) {
 
     const praise = pick(PRAISES)
     promptEl.innerHTML = `${praise} ${firstTry ? '⭐' : '🎉'}`
-    await Promise.all([say(`${praise} ${q.success ?? ''}`), sleep(1300)])
+    const said = say(`${praise} ${q.success ?? ''}`).then((ended) => ended && q.zhAfter && sayZh(q.zhAfter, { interrupt: false }))
+    await Promise.all([said, sleep(1300)])
     if (!alive || current?.q !== q) return
     round.index++
     later(() => next(), 400)
@@ -187,7 +194,7 @@ export function renderPlay(app, id) {
     sfx.wrong()
     mascot.mood('oops')
     const msg = message ?? pick(OOPS)
-    say(!message && q.again ? `${msg} ${q.again}` : msg)
+    speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
     // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
     if (current.attempts >= 2 && q.choices) {

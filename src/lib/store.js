@@ -9,6 +9,8 @@ const defaults = () => ({
   stars: 0,
   stickers: [],
   games: {},
+  coloring: {}, // coloriages en cours : { dessin: { zone: couleur } }
+  studioDone: 0, // activités de l'atelier terminées (une pochette surprise toutes les 3)
   settings: { voice: true, sound: true, rate: 0.9, voiceURI: '' },
   createdAt: Date.now(),
 })
@@ -26,6 +28,7 @@ function load() {
         settings: { ...base.settings, ...saved.settings },
         games: saved.games ?? {},
         stickers: saved.stickers ?? [],
+        coloring: saved.coloring ?? {},
       }
     }
   } catch {
@@ -56,6 +59,7 @@ export const store = {
 
   setLevel(id, level) {
     this.game(id).level = level
+    this.game(id).streak = 0
     this.save()
   },
 
@@ -96,6 +100,41 @@ export const store = {
     state.stickers.push(s.id)
     this.save()
     return s
+  },
+
+  /**
+   * Fin d'une activité de l'atelier : quelques étoiles, le niveau monte après
+   * deux réussites au même niveau, et une pochette surprise toutes les 3 activités.
+   */
+  finishActivity(id, { stars = 1, maxLevel = 0 } = {}) {
+    const g = this.game(id)
+    g.rounds++
+    g.last = Date.now()
+    state.stars += stars
+    let levelUp = 0
+    if (maxLevel) {
+      g.streak = (g.streak ?? 0) + 1
+      if (g.streak >= 2 && g.level < maxLevel) {
+        g.level++
+        g.streak = 0
+        levelUp = g.level
+      }
+    }
+    state.studioDone = (state.studioDone ?? 0) + 1
+    this.save()
+    const sticker = state.studioDone % 3 === 0 ? this.awardSticker() : null
+    return { levelUp, sticker }
+  },
+
+  /** Note qu'on a ouvert une activité (pour la date « dernière fois » des parents). */
+  touch(id) {
+    this.game(id).last = Date.now()
+    this.save()
+  },
+
+  saveColoring(drawingId, fills) {
+    state.coloring = { ...state.coloring, [drawingId]: fills }
+    this.save()
   },
 
   addStars(n) {

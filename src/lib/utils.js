@@ -55,3 +55,18 @@ export function numberChoices(answer, count, min, max, spread = 2) {
 
 /** Indices de palettes pastel distinctes pour colorer des cartes. */
 export const palettes = (n) => sample([0, 1, 2, 3, 4, 5], n)
+
+/**
+ * La meilleure taille de pièce pour ranger n pièces dans une boîte W × H :
+ * on essaie chaque nombre de colonnes et on garde les plus grandes pièces.
+ * ratio = largeur / hauteur d'une pièce ; maxW = largeur à ne pas dépasser.
+ */
+export function fitPieces(n, W, H, gap, maxW, ratio = 1) {
+  let best = { w: 0, h: 0, cols: 1 }
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols)
+    const w = Math.min(maxW, (W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * ratio)
+    if (w > best.w) best = { w, h: w / ratio, cols }
+  }
+  return { ...best, w: Math.max(0, Math.floor(best.w)), h: Math.max(0, Math.floor(best.h)) }
+}

@@ -7,16 +7,16 @@ export default {
   title: 'Le panier',
   icon: '🧺',
   tile: 'tile-lime',
-  levels: 3,
+  levels: 5,
   skill: "Réaliser une collection d'une quantité donnée (« donne-moi 6 pommes »).",
-  levelInfo: ['De 1 à 5', 'De 3 à 8', 'De 5 à 10'],
+  levelInfo: ['De 1 à 5', 'De 3 à 8', 'De 5 à 10', 'De 8 à 12', 'De 10 à 15'],
   intro: 'Remplis le panier avec le bon nombre de fruits !',
 
   makeQuestion(level, ctx) {
-    const [min, max] = level === 1 ? [1, 5] : level === 2 ? [3, 8] : [5, 10]
+    const [min, max] = [[1, 5], [3, 8], [5, 10], [8, 12], [10, 15]][level - 1]
     const n = pickAvoiding(range(min, max), ctx.recent)
     const obj = pick(BASKET_OBJECTS)
-    const supply = Math.min(12, Math.max(n + 3, 6))
+    const supply = n > 9 ? n + 3 : Math.min(12, Math.max(n + 3, 6))
     const what = (k) => `${nb(k, obj.f)} ${noun(k, obj.s, obj.p)}`
     return {
       type: 'custom',
@@ -30,7 +30,7 @@ export default {
 
       mount(zones, api) {
         zones.visual.innerHTML = `
-          <div class="panier">
+          <div class="panier ${supply > 12 ? 'panier-big' : ''}">
             <div class="supply">${Array.from(
               { length: supply },
               (_, i) => `<button type="button" class="obj" data-i="${i}" aria-label="${obj.s}">${obj.e}</button>`,

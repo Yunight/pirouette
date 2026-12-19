@@ -1,6 +1,9 @@
 import { ALPHABET, LETTER_NAMES, SAME_SHAPE, confusableWith } from '../../data/letters.js'
 import { pickAvoiding, sample, shuffle } from '../../lib/utils.js'
 
+const CHOICES = [3, 4, 4, 5, 6]
+const LOOKALIKES = [0, 1, 3, 3, 4]
+
 export default {
   id: 'jumelles',
   world: 'lettres',
@@ -8,21 +11,27 @@ export default {
   icon: 'Aa',
   iconIsText: true,
   tile: 'tile-violet',
-  levels: 3,
+  levels: 5,
   skill: 'Associer une lettre capitale et sa minuscule en écriture script.',
-  levelInfo: ['Lettres qui se ressemblent (C/c, O/o…)', 'Toutes les lettres', 'Minuscule → majuscule, avec b, d, p, q…'],
+  levelInfo: [
+    'Lettres qui se ressemblent (C/c, O/o…)',
+    'Toutes les lettres',
+    'Minuscule → majuscule, avec b, d, p, q…',
+    'Minuscule → majuscule, 5 lettres',
+    'Dans les deux sens, 6 lettres pièges',
+  ],
   intro: 'Chaque lettre a une jumelle. Trouve-la !',
 
   makeQuestion(level, ctx) {
     const target = pickAvoiding(level === 1 ? SAME_SHAPE : ALPHABET, ctx.recent)
-    const reverse = level === 3
-    const n = level === 1 ? 3 : 4
+    const reverse = level === 3 || level === 4 || (level === 5 && Math.random() < 0.5)
+    const n = CHOICES[level - 1]
     const look = confusableWith(target, true)
     let others
     if (level === 1) {
       others = sample(ALPHABET.filter((l) => l !== target && !look.includes(l)), n - 1)
     } else {
-      const near = sample(look, Math.min(level === 3 ? 3 : 1, look.length))
+      const near = sample(look, Math.min(LOOKALIKES[level - 1], look.length))
       const rest = sample(ALPHABET.filter((l) => l !== target && !near.includes(l)), n - 1 - near.length)
       others = [...near, ...rest]
     }

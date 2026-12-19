@@ -10,6 +10,8 @@ import { starsBadge } from '../components/ui.js'
 const FUN = [
   'Je suis Pirouette, la petite chouette !',
   'Hou hou ! Tu veux jouer avec les lettres, ou avec les nombres ?',
+  "À l'atelier, tu peux colorier, faire des puzzles et dessiner !",
+  'Tu sais dire bonjour en chinois ? Va voir le monde du chinois !',
   'Chaque partie terminée te donne un autocollant !',
   "J'adore apprendre avec toi !",
   'Touche un grand bouton pour commencer !',
@@ -58,6 +60,18 @@ export function renderHome(app) {
           <span class="world-title">Les nombres</span>
           <span class="world-sub">et les formes</span>
         </a>
+        <a href="#/monde/atelier" class="world-card world-atelier" data-world="atelier">
+          <span class="deco" aria-hidden="true">🧩</span>
+          <span class="big big-emoji">🎨</span>
+          <span class="world-title">L'atelier</span>
+          <span class="world-sub">coloriage, puzzle…</span>
+        </a>
+        <a href="#/monde/chinois" class="world-card world-chinese" data-world="chinois">
+          <span class="deco" aria-hidden="true">🏮</span>
+          <span class="big big-zh" lang="zh-CN">你好</span>
+          <span class="world-title">Le chinois</span>
+          <span class="world-sub">couleurs et nombres</span>
+        </a>
       </main>
 
       <nav class="flex justify-center pb-2">
@@ -98,7 +112,8 @@ export function renderHome(app) {
     },
   )
 
-  say(name ? `Coucou ${name} ! À quoi on joue aujourd'hui ? Les lettres, ou les nombres ?` : "Coucou ! À quoi on joue aujourd'hui ? Les lettres, ou les nombres ?")
+  const question = "À quoi on joue aujourd'hui ? Les lettres, les nombres, l'atelier, ou le chinois ?"
+  say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
 
   return () => mascot.destroy()
 }

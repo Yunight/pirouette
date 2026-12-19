@@ -7,28 +7,37 @@ export default {
   title: 'Le plus, le moins',
   icon: '⚖️',
   tile: 'tile-teal',
-  levels: 3,
+  levels: 5,
   skill: 'Comparer deux collections (plus que, moins que), sans se laisser tromper par la taille des objets.',
-  levelInfo: ['Grandes différences, « le plus »', '« Le plus » ou « le moins »', 'Écart de 1, objets de tailles trompeuses'],
+  levelInfo: [
+    'Grandes différences, « le plus »',
+    '« Le plus » ou « le moins »',
+    'Écart de 1, objets de tailles trompeuses',
+    'Jusqu’à 12, écart de 1 ou 2, tailles trompeuses',
+    'Jusqu’à 15, écart de 1, objets en vrac',
+  ],
   intro: 'Regarde bien les deux groupes !',
 
   makeQuestion(level) {
-    const max = level === 1 ? 6 : level === 2 ? 8 : 10
-    const minDiff = level === 1 ? 3 : level === 2 ? 2 : 1
+    const max = [6, 8, 10, 12, 15][level - 1]
+    const minDiff = [3, 2, 1, 1, 1][level - 1]
+    const maxDiff = [max, max, max, 2, 1][level - 1]
     let a
     let b
     do {
-      a = rand(1, max)
-      b = rand(1, max)
-    } while (Math.abs(a - b) < minDiff)
+      a = rand(level >= 4 ? 5 : 1, max)
+      b = rand(level >= 4 ? 5 : 1, max)
+    } while (Math.abs(a - b) < minDiff || Math.abs(a - b) > maxDiff)
     const more = level === 1 || Math.random() < 0.5
     const obj = pick(OBJECTS)
     const hi = Math.max(a, b)
     const lo = Math.min(a, b)
     // Niveau 3 : le plus petit groupe a les plus gros objets, pour ne pas se fier à la place prise.
-    const size = (k) => (level === 3 ? (k === lo ? 'objs-lg' : 'objs-sm') : '')
+    const size = (k) => (level >= 3 ? (k === lo ? 'objs-lg' : 'objs-sm') : '')
+    // Niveau 5 : les objets sont posés en vrac (tournés, décalés), plus durs à comparer d'un coup d'œil.
+    const messy = () => (level === 5 ? ` style="rotate:${rand(-30, 30)}deg;translate:0 ${rand(-6, 6)}px"` : '')
     const group = (k) =>
-      `<span class="objs objs-group ${size(k)}">${`<span class="obj-static">${obj.e}</span>`.repeat(k)}</span>`
+      `<span class="objs objs-group ${size(k)}">${Array.from({ length: k }, () => `<span class="obj-static"${messy()}>${obj.e}</span>`).join('')}</span>`
     return {
       key: `${a}-${b}`,
       kind: 'group',
