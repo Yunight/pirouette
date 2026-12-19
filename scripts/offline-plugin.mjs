@@ -46,8 +46,9 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return
   if (req.mode === 'navigate') {
-    // La page : d'abord le réseau (pour recevoir les nouveautés), sinon la copie gardée.
-    event.respondWith(fetch(req).catch(() => caches.match('./index.html', { ignoreVary: true }).then((r) => r || caches.match('./', { ignoreVary: true }))))
+    // La page : d'abord le réseau, en redemandant toujours au serveur (sinon le navigateur
+    // ressert sa copie pendant 10 minutes et la tablette garde l'ancienne version), sinon la copie gardée.
+    event.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('./index.html', { ignoreVary: true }).then((r) => r || caches.match('./', { ignoreVary: true }))))
     return
   }
   // Le reste (scripts, polices, icônes) : la copie gardée, sinon le réseau.

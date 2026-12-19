@@ -58,7 +58,7 @@ export default {
       visual: `<div class="calc">${box}${writtenEq(a, '−', b, '=', '?')}</div>`,
       choices: numberChoices(answer, level >= 3 ? 4 : 3, 0, max, 2).map((v) => ({ value: v, label: String(v) })),
       answer,
-      success: `${a} moins ${b}, il en reste ${answer} !`,
+      success: `${a} moins ${b}, il en reste ${nb(answer, obj.f)} !`,
     }
   },
 }

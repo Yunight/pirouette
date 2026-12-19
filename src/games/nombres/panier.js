@@ -76,8 +76,8 @@ export default {
           if (api.locked()) return
           if (count === n) api.correct(validate)
           else if (count === 0) api.wrong(validate, `Le panier est vide ! Mets ${what(n)}.`)
-          else if (count > n) api.wrong(validate, `Tu en as mis ${count}. C'est trop ! Il en faut ${nb(n, obj.f)}. Enlèves-en.`)
-          else api.wrong(validate, `Tu en as mis ${count}. Il en faut ${nb(n, obj.f)}. Ajoutes-en !`)
+          else if (count > n) api.wrong(validate, `Tu en as mis ${nb(count, obj.f)}. C'est trop ! Il en faut ${nb(n, obj.f)}. Enlèves-en.`)
+          else api.wrong(validate, `Tu en as mis ${nb(count, obj.f)}. Il en faut ${nb(n, obj.f)}. Ajoutes-en !`)
         })
       },
     }

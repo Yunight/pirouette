@@ -42,7 +42,7 @@ export default {
     const n = pickAvoiding(range(min, max), ctx.recent)
     const tens = Math.floor(n / 10)
     const units = n % 10
-    const told = tens ? `${tens === 1 ? 'Une barrette de dix' : `${tens} barrettes de dix`}${units ? `, et ${units === 1 ? 'une perle' : `${units} perles`}` : ''}, ça fait ${n} !` : `Oui, ${n} perle${n > 1 ? 's' : ''} !`
+    const told = tens ? `${tens === 1 ? 'Une barrette de dix' : `${tens} barrettes de dix`}${units ? `, et ${units === 1 ? 'une perle' : `${units} perles`}` : ''}, ça fait ${n} !` : `Oui, ${n > 1 ? `${n} perles` : 'une perle'} !`
 
     if (level === 4) {
       // Les autres images : on échange dizaines et unités, ou on se trompe d'une barrette.
