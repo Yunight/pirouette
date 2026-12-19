@@ -69,11 +69,11 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 
 | Activité | Ce que l'enfant fait |
 | --- | --- |
-| 🖍️ Coloriage | Colorier 24 dessins (chat, dinosaure, château, robot…), la couleur est dite à voix haute |
+| 🖍️ Coloriage | Colorier plus de 100 dessins rangés en 8 familles (ferme, animaux sauvages, mer, véhicules, nature, miam, contes et fêtes, jouets), la couleur est dite à voix haute |
 | 🪄 Coloriage magique | Colorier selon les nombres, puis des additions, des soustractions, « 10 + 3 » et les doubles |
-| 🧩 Puzzle | Reconstituer un dessin, de 4 à 25 pièces, puis avec le dessin pâle ou caché |
+| 🧩 Puzzle | Reconstituer un des 100 dessins, de 4 à 25 pièces, puis avec le dessin pâle ou caché |
 | 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 20 paires |
-| ✏️ Relie les points | 25 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à Z, de a à z, de 11 à 30 |
+| ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à Z, de a à z, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
 
 **Le chinois** (mandarin)
@@ -165,9 +165,11 @@ On peut aussi relancer la mise en ligne à la main depuis l'onglet « Actions »
 3. L'ajouter à la liste dans `src/games/index.js`. Les tests le vérifient automatiquement.
 
 Les activités de l'atelier (sans questions ni score) sont des écrans à part, dans `src/views/studio/`.
-Pour ajouter un dessin à colorier (il sert aussi au puzzle et au coloriage magique), ou une figure
-à relier, compléter `src/data/drawings.js` : les tests vérifient les couleurs, la place des numéros
-et l'écart entre les points.
+Pour ajouter un dessin à colorier (il sert aussi au puzzle et au coloriage magique), le mettre dans
+sa famille, `src/data/dessins/` (les petites formes toutes prêtes sont dans `src/data/drawing-kit.js`).
+Pour une figure à relier, compléter `src/data/drawings.js`. Les tests vérifient les couleurs, la place
+des numéros et l'écart entre les points ; à l'écran, un numéro caché sous une autre forme est déplacé
+là où on le voit (`src/lib/label-fit.js`).
 
 ## Structure
 

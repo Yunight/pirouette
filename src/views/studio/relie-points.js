@@ -15,6 +15,12 @@ export const FIGURE_EMOJI = {
   fusee: '🚀', chat: '🐱', coeur: '❤️', sapin: '🎄', papillon: '🦋', chateau: '🏰',
   'cerf-volant': '🪁', diamant: '💎', tente: '⛺', fleche: '➡️', voiture: '🚗', cadeau: '🎁',
   lune: '🌙', tulipe: '🌷', pomme: '🍎', lapin: '🐰', avion: '✈️', robot: '🤖', dinosaure: '🦕',
+  eclair: '⚡', drapeau: '🚩', chapeau: '🎩', tasse: '☕', cloche: '🔔', crayon: '✏️', goutte: '💧',
+  champignon: '🍄', sucette: '🍭', bonbon: '🍬', feuille: '🍃', tortue: '🐢', baleine: '🐳', oiseau: '🐦',
+  nounours: '🧸', souris: '🐭', hibou: '🦉', pingouin: '🐧', ballon: '🎈', camion: '🚚', train: '🚂',
+  tshirt: '👕', robe: '👗', gateau: '🎂', sablier: '⏳', soleil: '☀️', nuage: '☁️', montagne: '⛰️',
+  igloo: '🛖', bonhomme: '⛄', poire: '🍐', banane: '🍌', carotte: '🥕', chien: '🐶', renard: '🦊',
+  grenouille: '🐸', coccinelle: '🐞',
 }
 
 /**
