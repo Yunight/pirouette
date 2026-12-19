@@ -52,7 +52,7 @@ export default {
           ? `10 et ${n - 10}, ça fait ${n} !`
           : n > 5
             ? `Oui ! 5 et ${n - 5}, ça fait ${n} !`
-            : `Oui, ${n} jetons !`,
+            : `Oui, ${n > 1 ? `${n} jetons` : 'un jeton'} !`,
       afterHtml: flash ? `<div class="frame-zone">${visual}</div>` : undefined,
 
       // Niveau 5 : on peut revoir le cadre un instant en le touchant.

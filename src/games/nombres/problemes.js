@@ -128,7 +128,7 @@ export default {
       choices: numberChoices(answer, level >= 4 ? 4 : 3, 1, level === 4 ? 20 : 10, 2).map((v) => ({ value: v, label: String(v) })),
       answer,
       success: remove
-        ? `${a}, j'en enlève ${b}, il en reste ${answer} !`
+        ? `${a}, j'en enlève ${nb(b, item.f)}, il en reste ${nb(answer, item.f)} !`
         : `${a}, et encore ${b}, ça fait ${answer} !`,
     }
   },

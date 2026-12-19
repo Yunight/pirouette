@@ -245,7 +245,28 @@ describe('règles pédagogiques', () => {
     const friends = [{ n: 'le lapin' }, { n: "l'ours" }]
     const treat = { s: 'bonbon', p: 'bonbons', f: false }
     expect(shareProblem(2, [1, 1], friends, treat)).toMatch(/reste encore 2 bonbons/)
-    expect(shareProblem(0, [3, 1], friends, treat)).toBe("Ce n'est pas juste ! Le lapin en a 3, mais l'ours en a 1.")
+    expect(shareProblem(0, [3, 1], friends, treat)).toBe("Ce n'est pas juste ! Le lapin en a 3, mais l'ours en a un.")
     expect(shareProblem(0, [2, 2], friends, treat)).toBeNull()
+    expect(shareProblem(0, [2, 1], friends, { s: 'fraise', p: 'fraises', f: true })).toMatch(/en a une\.$/)
+  })
+
+  it('la voix ne dit jamais « un perle » : le chiffre 1 est écrit « une » devant un mot féminin', () => {
+    // La voix lit « 1 » comme « un ». Devant un mot féminin ou après « en » (« il en reste 1 »),
+    // il faut écrire « une » ; devant un pluriel (« 1 jetons »), c'est une faute.
+    const feminine = /^(perles?|billes?|pommes?|fraises?|fleurs?|étoiles?|cerises?|carottes?|bougies?|cases?|barrettes?|voitures?|coccinelles?|grenouilles?|poires?|tomates?|bananes?|oranges?|perle)$/
+    for (const g of GAMES.filter((x) => x.makeQuestion)) {
+      for (let level = 1; level <= (g.levels ?? 1); level++) {
+        for (const q of play(g, level, 150)) {
+          for (const t of [q.speech, q.again, q.success]) {
+            if (!t) continue
+            for (const m of String(t).matchAll(/(?:^|[^\d])1 ([a-zà-ÿ]+)/g)) {
+              expect(feminine.test(m[1]), `${g.id} : « ${t} »`).toBe(false)
+              expect(/s$/.test(m[1]) && m[1] !== 'plus', `${g.id} : « ${t} »`).toBe(false)
+            }
+            expect(String(t), g.id).not.toMatch(/\b(en (a|as|reste|enlève)|en as mis) 1\b/)
+          }
+        }
+      }
+    }
   })
 })

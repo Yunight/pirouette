@@ -30,7 +30,7 @@ export function shareProblem(left, counts, friends, treat) {
   const most = counts.indexOf(Math.max(...counts))
   const least = counts.indexOf(Math.min(...counts))
   if (counts[most] === counts[least]) return null
-  return `Ce n'est pas juste ! ${capitalize(friends[most].n)} en a ${counts[most]}, mais ${friends[least].n} en a ${counts[least]}.`
+  return `Ce n'est pas juste ! ${capitalize(friends[most].n)} en a ${nb(counts[most], treat.f)}, mais ${friends[least].n} en a ${nb(counts[least], treat.f)}.`
 }
 
 export default {
@@ -66,7 +66,7 @@ export default {
       prompt: `Partage les <b class="text-primary text-3xl align-middle">${total}</b> ${treat.e} : chacun pareil !`,
       speech: `Partage | ${what(total)} entre ${k} amis. Chacun doit en avoir autant ! Touche un ami pour lui en donner.`,
       again: `${what(total)}, pour ${k} amis.`,
-      success: `Chacun a ${what(per)} ! ${total} partagé en ${k}, ça fait ${per} chacun.`,
+      success: `Chacun a ${what(per)} ! ${total} partagé en ${k}, ça fait ${nb(per, treat.f)} chacun.`,
 
       mount(zones, api) {
         zones.visual.innerHTML = `

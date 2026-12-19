@@ -68,7 +68,7 @@ export default {
       a = rand(2, 7)
       const d = rand(1, Math.min(3, 10 - a))
       answer = a + d
-      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${d} de plus. | Combien de ${t.p} a ${other.n} ?`
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien de ${t.p} a ${other.n} ?`
       again = `Combien de ${t.p} a ${other.n} ?`
       rows =
         barRow(kid, bar([{ n: a, color: 'red', units: true }])) +
@@ -79,12 +79,12 @@ export default {
       b = rand(1, a - 1)
       answer = a - b
       const pr = kid.f ? 'elle' : 'il'
-      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${b}. | Combien ${kid.n} en a-t-${pr} de plus ?`
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(b, t.f)}. | Combien ${kid.n} en a-t-${pr} de plus ?`
       again = `Combien ${kid.n} en a-t-${pr} de plus ?`
       rows =
         barRow(kid, bar([{ n: b, color: 'red', units: true }, { n: answer, color: 'gold', units: true }]), brace(b, answer, '?')) +
         barRow(other, bar([{ n: b, color: 'blue', units: true }]))
-      success = `${kid.n} en a ${answer} de plus : ${b} et encore ${answer}, ça fait ${a} !`
+      success = `${kid.n} en a ${nb(answer, t.f)} de plus : ${b} et encore ${answer}, ça fait ${a} !`
     }
 
     return {
