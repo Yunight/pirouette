@@ -19,19 +19,30 @@ export const FIGURE_EMOJI = {
 
 /**
  * Les figures d'un niveau : jusqu'à 8 points, puis 12, puis 20.
- * Niveau 4 : on compte de 2 en 2 (jusqu'à 32). Niveau 5 : l'alphabet (jusqu'à T).
+ * Niveau 4 : de 2 en 2 (jusqu'à 32). Niveau 5 : l'alphabet (jusqu'à T). Niveau 6 : de 5 en 5.
+ * Niveau 7 : de 10 en 10 (jusqu'à 100). Niveau 8 : à rebours. Niveau 9 : les minuscules.
+ * Niveau 10 : de 11 jusqu'à 30.
  */
 export function figuresFor(level) {
-  const [min, max] = [[1, 8], [9, 12], [13, 20], [9, 16], [8, 20]][level - 1] ?? [1, 8]
+  const [min, max] = [[1, 8], [9, 12], [13, 20], [9, 16], [8, 20], [8, 12], [5, 10], [10, 20], [8, 20], [12, 20]][level - 1] ?? [1, 8]
   return DOT_FIGURES.filter((f) => f.pts.length >= min && f.pts.length <= max)
 }
 
-/** Ce qui est écrit à côté du point k, et ce que dit la voix. */
-export function dotLabel(level, k) {
-  if (level === 4) return { text: String((k + 1) * 2), said: String((k + 1) * 2) }
+/** Ce qui est écrit à côté du point k (sur n points), et ce que dit la voix. */
+export function dotLabel(level, k, n = 0) {
+  const num = (v) => ({ text: String(v), said: String(v) })
+  if (level === 4) return num((k + 1) * 2)
   if (level === 5) return { text: ALPHABET[k], said: LETTER_NAMES[ALPHABET[k]] }
-  return { text: String(k + 1), said: String(k + 1) }
+  if (level === 6) return num((k + 1) * 5)
+  if (level === 7) return num((k + 1) * 10)
+  if (level === 8) return num(n - k)
+  if (level === 9) return { text: ALPHABET[k].toLowerCase(), said: LETTER_NAMES[ALPHABET[k]] }
+  if (level === 10) return num(k + 11)
+  return num(k + 1)
 }
+
+/** Les niveaux où l'on relie des lettres plutôt que des nombres. */
+const LETTER_LEVELS = [5, 9]
 
 /**
  * Où écrire le numéro d'un point : dans l'angle libre, à l'opposé des deux traits
@@ -68,7 +79,8 @@ export function renderDots(app, game) {
     const fig = pickAvoiding(figuresFor(level), [lastFigure], (f) => f.id)
     lastFigure = fig.id
     const n = fig.pts.length
-    const label = (k) => dotLabel(level, k)
+    const label = (k) => dotLabel(level, k, n)
+    const letters = LETTER_LEVELS.includes(level)
     const first = label(0)
     const last = label(n - 1)
     let next = 0
@@ -81,7 +93,7 @@ export function renderDots(app, game) {
       <div class="screen studio dots-screen">
         ${studioTop(game, { right: `<div class="level-chip">${levelStars(level, game.levels)}</div>` })}
         <div class="dots-board">
-          <svg class="dots-svg ${level === 5 ? 'is-letters' : ''}" viewBox="-10 -10 120 120" role="img" aria-label="Relie les points de ${first.text} à ${last.text}">
+          <svg class="dots-svg ${letters ? 'is-letters' : ''}" viewBox="-10 -10 120 120" role="img" aria-label="Relie les points de ${first.text} à ${last.text}">
             <polygon class="dots-fill" points="${ptsAttr(fig.pts)}" fill="${COLORS[fig.color].hex}" />
             <polyline class="dots-line" points="" data-line />
             <line class="dots-rubber" data-rubber x1="0" y1="0" x2="0" y2="0" />
@@ -162,11 +174,16 @@ export function renderDots(app, game) {
           showDone(app, game, life, {
             stars: 2,
             title: 'Bravo !',
-            text:
-              level === 5
-                ? `Tu as suivi l'alphabet jusqu'à ${last.text} et dessiné ${fig.name} !`
+            text: letters
+              ? `Tu as suivi l'alphabet jusqu'à ${last.text} et dessiné ${fig.name} !`
+              : level === 8
+                ? `Tu as compté à rebours, de ${first.text} à 1, et dessiné ${fig.name} !`
                 : `Tu as compté jusqu'à ${last.text} et dessiné ${fig.name} !`,
-            speech: level === 5 ? `Bravo ! Tu connais l'alphabet jusqu'à ${last.said} !` : `Bravo ! Tu as compté jusqu'à ${last.said} !`,
+            speech: letters
+              ? `Bravo ! Tu connais l'alphabet jusqu'à ${last.said} !`
+              : level === 8
+                ? `Bravo ! Tu as compté à rebours, de ${first.said} jusqu'à 1 !`
+                : `Bravo ! Tu as compté jusqu'à ${last.said} !`,
             again: start,
             againLabel: `${icon('replay')} Un autre dessin`,
           }),
@@ -219,13 +236,16 @@ export function renderDots(app, game) {
 
     rubber.style.display = 'none'
     hintLater()
-    say(
-      level === 4
-        ? `On compte de 2 en 2 ! Relie 2, 4, 6… jusqu'au ${last.said}. Qu'est-ce qui va apparaître ?`
-        : level === 5
-          ? `Relie les lettres dans l'ordre de l'alphabet, du ${first.said} jusqu'au ${last.said} !`
-          : `Relie les points dans l'ordre, du 1 jusqu'au ${n}. Qu'est-ce qui va apparaître ?`,
-    )
+    const intro = {
+      4: `On compte de 2 en 2 ! Relie 2, 4, 6… jusqu'au ${last.said}. Qu'est-ce qui va apparaître ?`,
+      5: `Relie les lettres dans l'ordre de l'alphabet, du ${first.said} jusqu'au ${last.said} !`,
+      6: `On compte de 5 en 5 ! Relie 5, 10, 15… jusqu'au ${last.said}. Qu'est-ce qui va apparaître ?`,
+      7: `On compte de 10 en 10 ! Relie 10, 20, 30… jusqu'au ${last.said}. Qu'est-ce qui va apparaître ?`,
+      8: `On compte à rebours ! Relie les points du ${first.said} jusqu'au 1. Qu'est-ce qui va apparaître ?`,
+      9: `Les petites lettres ! Relie-les dans l'ordre de l'alphabet, du ${first.said} jusqu'au ${last.said}.`,
+      10: `On commence au 11 ! Relie les points du 11 jusqu'au ${last.said}. Qu'est-ce qui va apparaître ?`,
+    }
+    say(intro[level] ?? `Relie les points dans l'ordre, du 1 jusqu'au ${n}. Qu'est-ce qui va apparaître ?`)
   }
 
   start()

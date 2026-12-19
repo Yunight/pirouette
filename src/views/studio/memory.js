@@ -24,6 +24,12 @@ export const ANIMALS = [
   ['🐢', 'la tortue'],
   ['🦒', 'la girafe'],
   ['🐧', 'le pingouin'],
+  ['🐴', 'le cheval'],
+  ['🐑', 'le mouton'],
+  ['🐔', 'la poule'],
+  ['🦉', 'le hibou'],
+  ['🐨', 'le koala'],
+  ['🦓', 'le zèbre'],
 ]
 
 export const FOOD = [
@@ -41,6 +47,12 @@ export const FOOD = [
   ['🥕', 'la carotte'],
   ['🥦', 'le brocoli'],
   ['🌽', 'le maïs'],
+  ['🥑', "l'avocat"],
+  ['🍅', 'la tomate'],
+  ['🥔', 'la pomme de terre'],
+  ['🍑', 'la pêche'],
+  ['🥥', 'la noix de coco'],
+  ['🍄', 'le champignon'],
 ]
 
 export const VEHICLES = [
@@ -58,6 +70,12 @@ export const VEHICLES = [
   ['🚁', "l'hélicoptère"],
   ['🏍️', 'la moto'],
   ['🛴', 'la trottinette'],
+  ['🚕', 'le taxi'],
+  ['🛵', 'le scooter'],
+  ['🚛', 'le camion'],
+  ['🛶', 'le canoë'],
+  ['🚠', 'le téléphérique'],
+  ['🛸', 'la soucoupe volante'],
 ]
 
 export const SEA = [
@@ -75,6 +93,12 @@ export const SEA = [
   ['🦭', 'le phoque'],
   ['🐢', 'la tortue'],
   ['🦐', 'la crevette'],
+  ['🦦', 'la loutre'],
+  ['🐧', 'le manchot'],
+  ['⚓', "l'ancre"],
+  ['🌊', 'la vague'],
+  ['🏝️', "l'île"],
+  ['🦪', "l'huître"],
 ]
 
 export const MEMORY_THEMES = [
@@ -85,7 +109,19 @@ export const MEMORY_THEMES = [
 ]
 
 /** Nombre de paires et disposition (colonnes × rangées) selon le niveau. */
-export const MEMORY_LEVELS = { 1: [3, 3, 2], 2: [4, 4, 2], 3: [6, 4, 3], 4: [8, 4, 4], 5: [10, 5, 4] }
+// [paires, colonnes, rangées] pour chaque niveau.
+export const MEMORY_LEVELS = {
+  1: [3, 3, 2],
+  2: [4, 4, 2],
+  3: [6, 4, 3],
+  4: [8, 4, 4],
+  5: [10, 5, 4],
+  6: [12, 6, 4],
+  7: [14, 7, 4],
+  8: [15, 6, 5],
+  9: [18, 6, 6],
+  10: [20, 8, 5],
+}
 
 let lastTheme = null
 

@@ -22,17 +22,41 @@ export function magicNumbers(drawing) {
 }
 
 /**
- * Ce qui est écrit dans une zone du coloriage magique pour le nombre n :
- * niveau 1 le nombre, niveau 2 une addition (2+1), niveau 3 une soustraction (5−2).
+ * Les niveaux du coloriage magique : le premier numéro des pots de peinture, et ce qui est écrit
+ * dans les zones (le nombre, une addition, une soustraction, les deux, 10 + quelque chose, un double).
  */
+export const MAGIC_LEVELS = {
+  1: { first: 1, op: 'num' },
+  2: { first: 2, op: 'add' },
+  3: { first: 1, op: 'sub', most: 3 },
+  4: { first: 4, op: 'add' },
+  5: { first: 3, op: 'sub', most: 5 },
+  6: { first: 2, op: 'mix', most: 3 },
+  7: { first: 11, op: 'ten' },
+  8: { first: 5, op: 'sub', most: 7 },
+  9: { first: 2, op: 'double' },
+  10: { first: 5, op: 'mix', most: 6 },
+}
+
+/** Ce qui est écrit dans une zone du coloriage magique pour le nombre n, au niveau donné. */
 export function magicCalc(n, level) {
-  if (level === 2) {
+  const { op, most = 3 } = MAGIC_LEVELS[level] ?? MAGIC_LEVELS[1]
+  const add = () => {
     const a = n === 1 ? rand(0, 1) : rand(1, n - 1)
     return { text: `${a}+${n - a}`, said: `${a} plus ${n - a}` }
   }
-  if (level === 3) {
-    const b = rand(1, 3)
+  const sub = () => {
+    const b = rand(Math.min(2, most), most)
     return { text: `${n + b}−${b}`, said: `${n + b} moins ${b}` }
+  }
+  if (op === 'add') return add()
+  if (op === 'sub') return sub()
+  if (op === 'mix') return Math.random() < 0.5 ? add() : sub()
+  if (op === 'ten') return { text: `10+${n - 10}`, said: `10 plus ${n - 10}` }
+  if (op === 'double') {
+    // Les doubles (3+3), et les presque doubles (3+4).
+    const a = Math.floor(n / 2)
+    return { text: `${a}+${n - a}`, said: `${a} plus ${n - a}` }
   }
   return { text: String(n), said: '' }
 }
@@ -88,8 +112,8 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
     if (magic && regions.every((r) => fills[r.i] === r.color)) fills = {}
     const numbers = magic ? magicNumbers(drawing) : []
     const level = magic ? store.game(game.id).level : 1
-    // Avec les additions, les pots commencent au 2 : pas de « 1+0 » partout.
-    const first = level === 2 ? 2 : 1
+    // Avec les additions, les pots commencent au 2 au moins : pas de « 1+0 » partout.
+    const first = (MAGIC_LEVELS[level] ?? MAGIC_LEVELS[1]).first
     const potNum = (c) => numbers.indexOf(c) + first
     const numOf = (r) => potNum(r.color)
     const calc = Object.fromEntries(regions.map((r) => [r.i, magicCalc(numOf(r), level)]))

@@ -5,7 +5,7 @@ import { COLOR_THINGS, ZH_COLORS, ZH_NUMBERS, ZH_TEENS, zhNumber } from '../src/
 import { GAMES_BY_ID } from '../src/games/index.js'
 import { fitPieces } from '../src/lib/utils.js'
 import { scoreChineseVoice } from '../src/lib/speech.js'
-import { magicCalc, magicNumbers } from '../src/views/studio/coloriage.js'
+import { MAGIC_LEVELS, magicCalc, magicNumbers } from '../src/views/studio/coloriage.js'
 import { PUZZLE_GRIDS, mixed } from '../src/views/studio/puzzle.js'
 import { MEMORY_LEVELS, MEMORY_THEMES } from '../src/views/studio/memory.js'
 import { FIGURE_EMOJI, dotLabel, figuresFor, labelSpot } from '../src/views/studio/relie-points.js'
@@ -40,17 +40,28 @@ describe('dessins', () => {
 })
 
 describe('coloriage magique', () => {
-  it('chaque calcul donne bien le numéro de la couleur', () => {
-    for (let n = 1; n <= 6; n++) {
-      for (let i = 0; i < 50; i++) {
-        expect(magicCalc(n, 1).text).toBe(String(n))
-        const [a, b] = magicCalc(n, 2).text.split('+').map(Number)
-        expect(a + b).toBe(n)
-        const [c, d] = magicCalc(n, 3).text.split('−').map(Number)
-        expect(c - d).toBe(n)
+  it('chaque calcul donne bien le numéro de la couleur, à chaque niveau', () => {
+    const value = (text) => {
+      if (text.includes('+')) return text.split('+').map(Number).reduce((x, y) => x + y)
+      if (text.includes('−')) {
+        const [c, d] = text.split('−').map(Number)
         expect(d).toBeGreaterThanOrEqual(1)
+        return c - d
+      }
+      return Number(text)
+    }
+    for (let level = 1; level <= GAMES_BY_ID['coloriage-magique'].levels; level++) {
+      const { first } = MAGIC_LEVELS[level]
+      for (let n = first; n < first + 6; n++) {
+        for (let i = 0; i < 50; i++) {
+          const { text, said } = magicCalc(n, level)
+          expect(value(text), `niveau ${level} : ${text}`).toBe(n)
+          expect(text.length).toBeLessThanOrEqual(5)
+          if (level > 1) expect(said).toBeTruthy()
+        }
       }
     }
+    for (let n = 1; n <= 6; n++) expect(magicCalc(n, 1).text).toBe(String(n))
   })
 })
 
@@ -65,6 +76,17 @@ describe('relie les points', () => {
     for (const f of figuresFor(5)) expect(f.pts.length).toBeLessThanOrEqual(26)
     expect(dotLabel(5, 0).text).toBe('A')
     expect(dotLabel(4, 2).text).toBe('6')
+  })
+
+  it('les niveaux défi comptent de 5 en 5, de 10 en 10, à rebours, en minuscules et depuis 11', () => {
+    expect(dotLabel(6, 2).text).toBe('15')
+    expect(dotLabel(7, 9).text).toBe('100')
+    expect(dotLabel(8, 0, 14).text).toBe('14')
+    expect(dotLabel(8, 13, 14).text).toBe('1')
+    expect(dotLabel(9, 1).text).toBe('b')
+    expect(dotLabel(10, 0).text).toBe('11')
+    for (const f of figuresFor(7)) expect(f.pts.length * 10).toBeLessThanOrEqual(100)
+    for (const f of figuresFor(10)) expect(f.pts.length + 10).toBeLessThanOrEqual(30)
   })
 
   for (const f of DOT_FIGURES) {
@@ -89,14 +111,15 @@ describe('relie les points', () => {
 })
 
 describe('puzzle et mémory', () => {
-  it('un niveau par grille de puzzle, de 4 à 16 pièces', () => {
+  it('un niveau par grille de puzzle, de 4 à 25 pièces', () => {
     const levels = GAMES_BY_ID.puzzle.levels
     for (let level = 1; level <= levels; level++) expect(PUZZLE_GRIDS[level]).toBeTruthy()
-    expect(PUZZLE_GRIDS[levels][0] * PUZZLE_GRIDS[levels][1]).toBe(16)
+    expect(PUZZLE_GRIDS[1][0] * PUZZLE_GRIDS[1][1]).toBe(4)
+    expect(PUZZLE_GRIDS[levels][0] * PUZZLE_GRIDS[levels][1]).toBe(25)
   })
 
   it('les pièces sont toujours mélangées', () => {
-    for (const n of [4, 6, 9, 12, 16]) {
+    for (const n of [4, 6, 9, 12, 16, 20, 25]) {
       for (let i = 0; i < 100; i++) {
         const m = mixed(n)
         expect([...m].sort((a, b) => a - b)).toEqual([...Array(n).keys()])
@@ -106,7 +129,7 @@ describe('puzzle et mémory', () => {
   })
 
   it('fitPieces range toutes les pièces dans la boîte', () => {
-    for (const n of [4, 6, 9, 12, 16]) {
+    for (const n of [4, 6, 9, 12, 16, 20, 25]) {
       const { w, h, cols } = fitPieces(n, 400, 600, 8, 200, 1)
       const rows = Math.ceil(n / cols)
       expect(cols * w + (cols - 1) * 8).toBeLessThanOrEqual(400.01)

@@ -1,9 +1,11 @@
 import { ALPHABET, LETTER_NAMES, confusableWith } from '../../data/letters.js'
+import { otherSyllables, otherWords, SYLLABLES } from '../../data/syllables.js'
+import { READ_WORDS } from '../../data/words.js'
 import { pickAvoiding, sample, shuffle } from '../../lib/utils.js'
 
 // Nombre de lettres proposées et de lettres « pièges » qui ressemblent à la bonne, par niveau.
-const CHOICES = [3, 4, 4, 5, 6]
-const LOOKALIKES = [0, 2, 2, 3, 3]
+const CHOICES = [3, 4, 4, 5, 6, 6]
+const LOOKALIKES = [0, 2, 2, 3, 3, 4]
 
 export default {
   id: 'trouve-lettre',
@@ -11,18 +13,25 @@ export default {
   title: 'Trouve la lettre',
   icon: '🔍',
   tile: 'tile-sky',
-  levels: 5,
-  skill: "Reconnaître une lettre à partir de son nom : capitales d'imprimerie, puis écriture script.",
+  levels: 10,
+  skill: "Reconnaître une lettre à partir de son nom (capitales, puis script), puis lire des syllabes et de petits mots.",
   levelInfo: [
     '3 capitales bien différentes',
     '4 capitales qui se ressemblent',
     '4 lettres minuscules (script)',
     '5 minuscules qui se ressemblent (b, d, p, q…)',
     '6 lettres, capitales et minuscules mélangées',
+    '6 minuscules, beaucoup de pièges',
+    'Les syllabes : trouve « ma », « lu »…',
+    'Des syllabes qui se ressemblent (ba, da, bo…)',
+    'Petits mots à lire : moto, lune…',
+    'Des mots qui se ressemblent',
   ],
   intro: 'Écoute bien, et touche la bonne lettre !',
 
   makeQuestion(level, ctx) {
+    if (level >= 9) return wordQuestion(level, ctx)
+    if (level >= 7) return syllableQuestion(level, ctx)
     const target = pickAvoiding(ALPHABET, ctx.recent)
     const lower = level >= 3
     const n = CHOICES[level - 1]
@@ -53,4 +62,42 @@ export default {
       success: `C'est la lettre ${name} !`,
     }
   },
+}
+
+// Niveaux 7 et 8 : on entend une syllabe, on la lit parmi d'autres.
+function syllableQuestion(level, ctx) {
+  const s = pickAvoiding(SYLLABLES, ctx.recent)
+  const others = level === 7 ? otherSyllables(s, 4) : otherSyllables(s, 5, 3)
+  return {
+    key: s,
+    kind: 'syllable',
+    listen: true,
+    prompt: 'Trouve la syllabe que tu entends',
+    reveal: `Trouve <b class="font-letter text-3xl">${s}</b>`,
+    speech: `Trouve la syllabe | ${s}.`,
+    again: `${s}.`,
+    choices: shuffle([s, ...others]).map((x) => ({ value: x, label: x, aria: x })),
+    answer: s,
+    afterHtml: `<div class="big-letter pop-in">${s}</div>`,
+    success: `Bravo, tu as lu ${s} !`,
+  }
+}
+
+// Niveaux 9 et 10 : on entend un mot, on le lit parmi d'autres.
+function wordQuestion(level, ctx) {
+  const word = pickAvoiding(READ_WORDS, ctx.recent, (x) => x.w)
+  const others = level === 9 ? otherWords(word, READ_WORDS, 4) : otherWords(word, READ_WORDS, 5, true)
+  return {
+    key: word.w,
+    kind: 'word',
+    listen: true,
+    prompt: 'Trouve le mot que tu entends',
+    reveal: `Trouve <b class="font-letter text-3xl">${word.w}</b>`,
+    speech: `Trouve le mot | ${word.w}.`,
+    again: `${word.w}.`,
+    choices: shuffle([word, ...others]).map((x) => ({ value: x.w, label: x.w, aria: x.w })),
+    answer: word.w,
+    afterHtml: `<div class="picture"><span class="emoji-xl">${word.e}</span><span class="word pop-in">${word.w}</span></div>`,
+    success: `Bravo, tu as lu le mot ${word.w} !`,
+  }
 }

@@ -165,6 +165,16 @@
     width: 1.25rem;
     height: 1.25rem;
   }
+  /* 10 niveaux : deux rangées de 5 étoiles, plus petites. */
+  .lvl-stars-10 {
+    display: inline-grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0.1rem 0.15rem;
+  }
+  .lvl-stars-10 .lvl-star {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
 
   /* ---------- Mascotte ---------- */
   .mascot-wrap {
@@ -343,6 +353,52 @@
     font-size: clamp(3.2rem, 10vw, 6.5rem);
     line-height: 1;
   }
+  /* Syllabes et petits mots à lire (niveaux défi des lettres). */
+  /* Un mot tient toujours sur une ligne (jusqu'à 6 lettres : « pirate », « tomate »). */
+  .kind-word {
+    font-family: var(--font-letter);
+    font-size: clamp(1.7rem, 4.2vw, 2.9rem);
+    line-height: 1.1;
+    min-height: clamp(5rem, 14vh, 8rem);
+    padding-inline: 0.3rem;
+    white-space: nowrap;
+  }
+  .choices-5 .kind-word,
+  .choices-6 .kind-word {
+    font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  }
+  /* Une syllabe (2 lettres) : on peut l'écrire bien plus grand qu'un mot. */
+  .kind-syllable {
+    font-family: var(--font-letter);
+    font-size: clamp(2.4rem, 6.4vw, 4.2rem);
+    line-height: 1.1;
+    min-height: clamp(5rem, 14vh, 8rem);
+    white-space: nowrap;
+  }
+  .choices-6 .kind-syllable {
+    font-size: clamp(2.1rem, 5.4vw, 3.6rem);
+  }
+  .big-letter.big-word {
+    font-size: clamp(3rem, 9vw, 5.5rem);
+    letter-spacing: 0.04em;
+  }
+  /* Caractère chinois d'une couleur, écrit en noir pour ne pas donner la réponse. */
+  .zh-ink {
+    color: var(--color-base-content);
+  }
+  /* « Trois taches rouges » : une rangée de petites taches. */
+  .blob-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.3rem;
+  }
+  .kind-paint .blob-row .paint-blob,
+  .zh-big .blob-row .paint-blob {
+    width: clamp(1.9rem, 4.5vw, 2.6rem);
+    margin: 0;
+  }
   .kind-number {
     aspect-ratio: 1;
     font-size: clamp(3rem, 9vw, 5.5rem);
@@ -353,6 +409,13 @@
     font-size: clamp(2.8rem, 9vw, 5rem);
     line-height: 1;
   }
+  /* « Les deux suivants » : deux images côte à côte, plus petites. */
+  .emoji-pair {
+    display: inline-flex;
+    gap: 0.08em;
+    font-size: 0.6em;
+    white-space: nowrap;
+  }
   .kind-shape {
     aspect-ratio: 1;
     padding: 12%;
@@ -360,6 +423,28 @@
   .kind-shape .shape {
     width: 100%;
     height: 100%;
+    overflow: visible;
+  }
+  /* « Les formes » : une forme seule à observer, ou un dessin plein de formes à compter. */
+  .shape-solo .shape {
+    width: clamp(8rem, 26vh, 13rem);
+    height: auto;
+  }
+  .shape-scene {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    max-width: 34rem;
+    padding: 0.8rem 1rem;
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: 0 6px 0 rgb(59 42 74 / 0.08);
+  }
+  .shape-scene .shape {
+    width: clamp(3.2rem, 9vh, 5rem);
+    height: auto;
     overflow: visible;
   }
   .kind-clap {
@@ -383,14 +468,16 @@
     animation: win 0.6s ease both;
     z-index: 1;
   }
+  /* « !important » : l'animation d'arrivée des réponses peut encore imposer son opacité
+     quand l'enfant répond très vite ; le grisé doit toujours gagner. */
   .choice.is-wrong {
     animation: shake 0.45s ease;
-    opacity: 0.35;
+    opacity: 0.35 !important;
     filter: grayscale(0.7);
     cursor: default;
   }
   .choice.is-dim {
-    opacity: 0.35;
+    opacity: 0.35 !important;
     scale: 0.94;
   }
   .choice.is-hint {
@@ -608,6 +695,25 @@
   .objs-row {
     display: flex;
     gap: 0.35rem;
+  }
+  /* De 20 à 30 : des paquets de dix (deux rangées de 5) côte à côte. */
+  .objs-tens {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+  .objs-ten {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0.15rem;
+    background: #fff;
+    padding: 0.4rem 0.6rem;
+    border-radius: 1.2rem;
+    box-shadow: 0 6px 0 rgb(59 42 74 / 0.08);
+  }
+  .objs-tens .obj {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
   }
   .obj {
     position: relative;
@@ -832,6 +938,22 @@
     font-size: clamp(1.4rem, 4.2vw, 2.3rem);
     border-radius: 0.8rem;
   }
+  /* Une suite qui grandit : chaque case contient un petit tas d'objets. */
+  .pattern-grow .cell {
+    width: auto;
+    min-width: clamp(4rem, 10vw, 5.5rem);
+    aspect-ratio: auto;
+    min-height: clamp(4rem, 10vw, 5.5rem);
+    padding: 0.3rem;
+  }
+  .cell-grow {
+    max-width: 7.5rem;
+    font-size: clamp(1rem, 2.6vw, 1.5rem);
+    gap: 0.05rem;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
   .cell-missing {
     border: 4px dashed var(--color-primary);
     color: var(--color-primary);
@@ -938,6 +1060,11 @@
     line-height: 1.3;
     color: var(--color-neutral);
     box-shadow: 0 5px 0 rgb(59 42 74 / 0.08);
+  }
+  /* Le calcul seul, sans image : on l'écrit plus grand. */
+  .calc-eq-big {
+    font-size: clamp(2.6rem, 7vw, 4rem);
+    padding: 0.4rem 1.6rem;
   }
   .calc-eq i {
     font-style: normal;
@@ -1539,6 +1666,13 @@
   .frame-flash .frame {
     animation: frame-hide 0.35s ease 2.2s forwards;
   }
+  /* « Combien ? » en un clin d'œil : les objets se cachent après 2 secondes. */
+  .count-zone.frame-flash .objs {
+    animation: frame-hide 0.35s ease 2.2s forwards;
+  }
+  .count-zone.frame-flash .frame-again {
+    animation: frame-show 0.35s ease 2.4s forwards;
+  }
   .frame-again {
     font-weight: 700;
     color: #6b5a7a;
@@ -1613,6 +1747,16 @@
   .bar-who small {
     font-size: 0.95rem;
     font-weight: 700;
+  }
+  /* Jusqu'à 20 : des cases plus petites pour que la barre tienne sur la tablette. */
+  .bars-big {
+    --u: clamp(1.2rem, 3.2vw, 2.25rem);
+  }
+  .bars-big .bar-seg {
+    height: clamp(2.3rem, 6vh, 3rem);
+  }
+  .bars-big .seg-plain b {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
   }
   .bar-track {
     position: relative;
@@ -1770,6 +1914,14 @@
   }
   .rod-ghost {
     opacity: 0.25;
+  }
+  /* Deux barres bout à bout : un petit espace pour voir où l'une s'arrête. */
+  .rod-gap {
+    width: 0.35rem;
+  }
+  /* 10 et encore une barre : jusqu'à 19 morceaux sur une ligne. */
+  .rod-zone-long {
+    --rod-u: clamp(1.4rem, 3.4vw, 2.2rem);
   }
   .rod-ten {
     display: flex;
@@ -2675,6 +2827,25 @@
   }
   .puzzle-board.is-complete .puzzle-ghost {
     opacity: 0;
+  }
+  /* Niveaux défi : le dessin du plateau très pâle, ou caché (un petit modèle en haut). */
+  .puzzle-ghost.ghost-faint {
+    opacity: 0.07;
+  }
+  .puzzle-ghost.ghost-none {
+    opacity: 0;
+  }
+  .puzzle-model {
+    width: clamp(3.6rem, 9vh, 5rem);
+    aspect-ratio: 1;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 0 rgb(59 42 74 / 0.12);
+  }
+  .puzzle-model svg {
+    width: 100%;
+    height: 100%;
   }
   .puzzle-tray {
     align-self: stretch;
