@@ -793,9 +793,6 @@
   .objs-sm .obj-static {
     font-size: clamp(1.2rem, 3.4vw, 1.8rem);
   }
-  .objs-lg .obj-static {
-    font-size: clamp(2.6rem, 7vw, 3.8rem);
-  }
   .story {
     display: flex;
     align-items: center;

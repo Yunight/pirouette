@@ -89,7 +89,7 @@ export default {
   skill: 'Reconnaître et nommer le carré, le rectangle, le triangle et le cercle, même tournés, puis compter leurs côtés.',
   levelInfo: [
     '3 formes bien droites',
-    '4 formes de tailles variées',
+    '4 formes bien droites',
     '4 formes tournées dans tous les sens',
     'Avec le losange et l’ovale (5 formes)',
     'Avec l’hexagone, tout tourné (6 formes)',
@@ -114,12 +114,8 @@ export default {
     // Un carré tourné d'un demi-angle droit ressemble à un losange : avec le losange, on le tourne peu.
     const angles = (s) =>
       s === 'carre' && shapes.includes('losange') ? [10, 15, 20, 70, 75, 80] : [15, 30, 45, 60, 90, 120, 160, 200, 250, 315]
-    const opts = (s) =>
-      level === 1
-        ? {}
-        : !turned
-          ? { scale: rand(70, 100) / 100 }
-          : { rot: pick(angles(s)), scale: rand(70, 92) / 100, squat: true }
+    // Toutes les formes ont la même taille : seule leur forme compte. Aux niveaux 3, 5 et 6, elles sont tournées.
+    const opts = (s) => (turned ? { rot: pick(angles(s)), scale: 0.85, squat: true } : {})
     const name = level > 1 && target === 'cercle' ? 'le cercle' : NAMES[target]
     const riddle = level === 10
     return {
@@ -175,7 +171,7 @@ function oddOneOut(ctx) {
     again: "Quelle forme n'est pas comme les autres ?",
     choices: items.map((it, i) => ({
       value: it.value,
-      label: shapeSvg(it.shape, colors[i], { rot: turn(it.shape), scale: rand(65, 100) / 100, squat: true }),
+      label: shapeSvg(it.shape, colors[i], { rot: turn(it.shape), scale: 0.85, squat: true }),
       aria: NAMES[it.shape],
     })),
     answer: 'intrus',
@@ -197,7 +193,7 @@ function countShapes(ctx) {
     prompt: `Combien ${of} vois-tu ?`,
     speech: `Regarde bien le dessin. | Combien ${of} vois-tu ?`,
     again: `Combien ${of} ?`,
-    visual: `<div class="shape-scene">${scene.map((s) => shapeSvg(s, pick(COLORS), { rot: turn(s), scale: rand(75, 100) / 100, squat: true })).join('')}</div>`,
+    visual: `<div class="shape-scene">${scene.map((s) => shapeSvg(s, pick(COLORS), { rot: turn(s), scale: 0.85, squat: true })).join('')}</div>`,
     choices: shuffle([k - 1, k, k + 1, k + 2]).map((v) => ({ value: v, label: String(v) })),
     answer: k,
     success: `Il y a ${k} ${PLURAL[target]} !`,

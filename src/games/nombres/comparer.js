@@ -8,14 +8,14 @@ export default {
   icon: '⚖️',
   tile: 'tile-teal',
   levels: 10,
-  skill: 'Comparer deux collections (plus que, moins que), sans se laisser tromper par la taille des objets.',
+  skill: 'Comparer deux collections (plus que, moins que), même en vrac, puis des nombres écrits.',
   levelInfo: [
     'Grandes différences, « le plus »',
     '« Le plus » ou « le moins »',
-    'Écart de 1, objets de tailles trompeuses',
-    'Jusqu’à 12, écart de 1 ou 2, tailles trompeuses',
+    'Écart de 1 (jusqu’à 10)',
+    'Jusqu’à 12, écart de 1 ou 2',
     'Jusqu’à 15, écart de 1, objets en vrac',
-    'Jusqu’à 20, écart de 1, en vrac et trompeurs',
+    'Jusqu’à 20, écart de 1, en vrac',
     'Trois groupes : où y en a-t-il le plus ?',
     'Deux nombres écrits jusqu’à 20 : le plus grand ?',
     'Deux nombres écrits jusqu’à 50',
@@ -39,8 +39,8 @@ export default {
     const obj = pick(OBJECTS)
     const hi = Math.max(a, b)
     const lo = Math.min(a, b)
-    // Niveau 3 : le plus petit groupe a les plus gros objets, pour ne pas se fier à la place prise.
-    const size = (k) => (level >= 3 ? (k === lo ? 'objs-lg' : 'objs-sm') : '')
+    // Les deux groupes ont toujours des objets de la même taille : seul leur nombre change.
+    const size = () => (hi > 8 ? 'objs-sm' : '')
     // Niveau 5 : les objets sont posés en vrac (tournés, décalés), plus durs à comparer d'un coup d'œil.
     const messy = () => (level >= 5 ? ` style="rotate:${rand(-30, 30)}deg;translate:0 ${rand(-6, 6)}px"` : '')
     const group = (k) =>

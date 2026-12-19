@@ -47,8 +47,10 @@ export default {
     const obj = pick(OBJECTS)
     const things = (k) => `${nb(k, obj.f)} ${noun(k, obj.s, obj.p)}`
     // Niveau 4 : le premier nombre est écrit, on compte à partir de lui. Niveau 5 : tout est écrit.
-    const left = level >= 4 ? numCard(a, obj.e) : group(obj.e, a)
-    const right = level >= 5 ? numCard(b, obj.e, 'story-new') : group(obj.e, b, 'story-new')
+    // Les deux boîtes ont des objets de la même taille, même si l'une en a plus de 6.
+    const small = Math.max(a, b) > 6
+    const left = level >= 4 ? numCard(a, obj.e) : group(obj.e, a, '', small)
+    const right = level >= 5 ? numCard(b, obj.e, 'story-new') : group(obj.e, b, 'story-new', small)
 
     return {
       key: `${a}+${b}`,

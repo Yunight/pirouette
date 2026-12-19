@@ -9,11 +9,20 @@ export function tenFrame(n, size = 10, color = 'red') {
   ).join('')}</div>`
 }
 
-/** Des objets rangés dans un rond du lien des nombres (x, y : son centre, r : son rayon). */
-function objectsIn(k, e, x, y, r) {
+/** L'écart entre deux objets pour que k objets tiennent dans un rond de rayon r. */
+function stepFor(k, r) {
   const cols = Math.ceil(Math.sqrt(k))
   const rows = Math.ceil(k / cols)
-  const step = Math.min((1.3 * r) / cols, (1.3 * r) / rows)
+  return Math.min((1.3 * r) / cols, (1.3 * r) / rows)
+}
+
+/**
+ * Des objets rangés dans un rond du lien des nombres (x, y : son centre, r : son rayon).
+ * step : l'écart entre deux objets, le même dans tous les ronds pour que les objets aient tous la même taille.
+ */
+function objectsIn(k, e, x, y, r, step = stepFor(k, r)) {
+  const cols = Math.ceil(Math.sqrt(k))
+  const rows = Math.ceil(k / cols)
   const out = []
   for (let i = 0; i < k; i++) {
     const row = Math.floor(i / cols)
@@ -36,9 +45,11 @@ export function numberBond({ whole, parts, missing, e = null }) {
   const xs = parts.length === 3 ? [58, 160, 262] : [80, 240]
   const bottom = parts.map((v, i) => ({ x: xs[i], y: 196, r: parts.length === 3 ? 44 : 50, v }))
   const hidden = (i) => missing === i || missing === 'parts'
+  // Le rond le plus rempli fixe la taille des objets pour tous les ronds.
+  const step = Math.min(stepFor(whole, top.r), ...bottom.map((c) => stepFor(c.v, c.r)))
   const content = (c, v, hidden, extra = '') => {
     if (hidden) return `<text x="${c.x}" y="${c.y}" class="bond-q" dominant-baseline="central" text-anchor="middle">?</text>`
-    if (e) return objectsIn(v, e, c.x, c.y, c.r)
+    if (e) return objectsIn(v, e, c.x, c.y, c.r, step)
     return `<text x="${c.x}" y="${c.y}" class="bond-num ${extra}" dominant-baseline="central" text-anchor="middle">${v}</text>`
   }
   return `<svg class="bond" viewBox="0 0 ${W} 250" role="img" aria-label="Le tout et ses parties">

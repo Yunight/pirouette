@@ -391,3 +391,36 @@ describe('niveaux défi (6 à 10)', () => {
     for (const q of play(GAMES_BY_ID['zh-ecoute-nombre'], 10, 100)) expect(q.answer).toBeLessThanOrEqual(99)
   })
 })
+
+describe('mêmes tailles dans une question', () => {
+  const sizes = (html) => [...html.matchAll(/class="objs [^"]*"/g)].map((m) => m[0].includes('objs-sm'))
+  it('additions et le plus, le moins : les objets ont la même taille dans les deux groupes', () => {
+    for (const level of [1, 2, 3]) {
+      for (const q of play(GAMES_BY_ID.additions, level, 100)) expect(new Set(sizes(q.visual)).size, q.key).toBe(1)
+    }
+    for (const level of [1, 2, 3, 4, 5, 6, 7]) {
+      for (const q of play(GAMES_BY_ID.comparer, level, 100)) {
+        expect(new Set(q.choices.flatMap((c) => sizes(c.label))).size, q.key).toBe(1)
+        expect(q.choices.some((c) => c.label.includes('objs-lg'))).toBe(false)
+      }
+    }
+  })
+
+  it('formes : toutes les formes d’une question ont la même taille', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (const q of play(GAMES_BY_ID.formes, level, 60)) {
+        const html = (q.choices.map((c) => c.label).join('') + (q.visual ?? ''))
+        expect(new Set([...html.matchAll(/scale\(([\d.]+)\)/g)].map((m) => m[1])).size, `niveau ${level}`).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+
+  it('le tout et les parties : les objets ont la même taille dans tous les ronds', () => {
+    for (const level of [1, 2]) {
+      for (const q of play(GAMES_BY_ID['liens-nombres'], level, 100)) {
+        const fonts = new Set([...q.visual.matchAll(/font-size="([\d.]+)"/g)].map((m) => m[1]))
+        expect(fonts.size, q.key).toBe(1)
+      }
+    }
+  })
+})

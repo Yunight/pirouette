@@ -38,7 +38,7 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | --- | --- |
 | 🍎 Combien ? | Dénombrer jusqu'à 30 (par paquets de dix), deux sortes mélangées, en un clin d'œil |
 | 🧺 Le panier | Constituer une collection d'une quantité donnée (jusqu'à 20), puis de deux sortes de fruits |
-| ⚖️ Le plus, le moins | Comparer des collections (sans se fier à la taille), puis des nombres écrits jusqu'à 99 |
+| ⚖️ Le plus, le moins | Comparer des collections (même en vrac), puis des nombres écrits jusqu'à 99 |
 | 🚂 Le train des nombres | La suite des nombres jusqu'à 100, à rebours, de 2 en 2, de 5 en 5, de 10 en 10 |
 | ➕ Les additions | Ajouter deux quantités, puis calculer « 2 + 3 », les doubles, trois nombres, « 5 + ? = 9 », les dizaines |
 | ➖ Les soustractions | Enlever (les objets enlevés sont barrés), puis « 5 − 2 » dans sa tête, « 9 − ? = 5 », les dizaines |
