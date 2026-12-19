@@ -1,6 +1,8 @@
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous.
+// Les activités « studio » (atelier, découverte du chinois) ont leur propre écran,
+// sans série de questions : voir src/views/studio/.
 import trouveLettre from './lettres/trouve-lettre.js'
 import jumelles from './lettres/jumelles.js'
 import premierSon from './lettres/premier-son.js'
@@ -13,6 +15,9 @@ import train from './nombres/train.js'
 import problemes from './nombres/problemes.js'
 import formes from './nombres/formes.js'
 import suites from './nombres/suites.js'
+import ecouteNombre from './chinois/ecoute-nombre.js'
+import ecouteCouleur from './chinois/ecoute-couleur.js'
+import { ZH_HELLO } from '../data/chinese.js'
 
 // Modes « découverte » : pas de score, on explore librement.
 const abecedaire = {
@@ -35,9 +40,96 @@ const fileNombres = {
   skill: 'Dire la suite des nombres jusqu’à 30 et voir comment ils s’écrivent.',
 }
 
+// L'atelier : des activités créatives, sans bonne ou mauvaise réponse à la chaîne.
+const studio = (world, o) => ({ world, studio: true, ...o })
+
+const ATELIER = [
+  studio('atelier', {
+    id: 'coloriage',
+    title: 'Coloriage',
+    icon: '🖍️',
+    tile: 'tile-pink',
+    skill: 'Choisir et nommer les couleurs, colorier une forme précise.',
+  }),
+  studio('atelier', {
+    id: 'coloriage-magique',
+    title: 'Coloriage magique',
+    icon: '🪄',
+    tile: 'tile-violet',
+    levels: 3,
+    levelInfo: ['Les nombres de 1 à 6', 'Des petites additions (2+1…)', 'Des soustractions (5−2…)'],
+    skill: 'Reconnaître les nombres de 1 à 6, puis calculer de petites additions et soustractions.',
+  }),
+  studio('atelier', {
+    id: 'puzzle',
+    title: 'Puzzle',
+    icon: '🧩',
+    tile: 'tile-sky',
+    levels: 5,
+    levelInfo: ['4 pièces', '6 pièces', '9 pièces', '12 pièces', '16 pièces'],
+    skill: 'Reconstituer une image : observer, se repérer dans l’espace.',
+  }),
+  studio('atelier', {
+    id: 'memory',
+    title: 'Mémory',
+    icon: '🃏',
+    tile: 'tile-sun',
+    levels: 5,
+    levelInfo: ['3 paires', '4 paires', '6 paires', '8 paires', '10 paires'],
+    skill: 'Mémoriser des emplacements, nommer des animaux, des fruits, des véhicules…',
+  }),
+  studio('atelier', {
+    id: 'relie-points',
+    title: 'Relie les points',
+    icon: '✏️',
+    tile: 'tile-mint',
+    levels: 5,
+    levelInfo: ['jusqu’à 8', 'jusqu’à 12', 'jusqu’à 20', 'de 2 en 2 (2, 4, 6…)', 'l’alphabet (A, B, C…)'],
+    skill: 'Dire la suite des nombres (et de l’alphabet), reconnaître leur écriture, tenir un tracé.',
+  }),
+  studio('atelier', {
+    id: 'dessin',
+    title: 'Dessin libre',
+    icon: '🖌️',
+    tile: 'tile-coral',
+    skill: 'Dessiner librement avec le doigt, des couleurs et des tampons.',
+  }),
+]
+
+const CHINOIS = [
+  studio('chinois', {
+    id: 'zh-nombres',
+    title: 'Compter en chinois',
+    icon: '一二三',
+    iconIsText: true,
+    tile: 'tile-coral',
+    explore: true,
+    skill: 'Découvrir les nombres de 1 à 20 en chinois (mandarin) : les écouter, les répéter.',
+  }),
+  studio('chinois', {
+    id: 'zh-couleurs',
+    title: 'Les couleurs en chinois',
+    icon: '🌈',
+    tile: 'tile-sun',
+    explore: true,
+    skill: 'Découvrir le nom de dix couleurs en chinois.',
+  }),
+  ecouteNombre,
+  ecouteCouleur,
+  studio('chinois', {
+    id: 'zh-coloriage',
+    title: 'Colorie en chinois',
+    icon: '🖍️',
+    tile: 'tile-pink',
+    skill: 'Colorier en entendant le nom de chaque couleur en chinois.',
+  }),
+]
+
 export const GAMES = [
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, problemes, formes, suites, fileNombres,
+  ...ATELIER,
+  ...CHINOIS,
 ]
 
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
@@ -58,6 +150,23 @@ export const WORLDS = {
     big: '123',
     css: 'world-numbers',
     speech: 'Le monde des nombres ! Choisis un jeu.',
+  },
+  atelier: {
+    id: 'atelier',
+    title: "L'atelier",
+    subtitle: 'coloriage, puzzle…',
+    big: '🎨',
+    css: 'world-atelier',
+    speech: "Bienvenue à l'atelier ! On colorie, on fait des puzzles… Choisis une activité !",
+  },
+  chinois: {
+    id: 'chinois',
+    title: 'Le chinois',
+    subtitle: 'couleurs et nombres',
+    big: '你好',
+    css: 'world-chinese',
+    speech: 'Le monde du chinois ! En chinois, bonjour se dit :',
+    speechZh: ZH_HELLO,
   },
 }
 

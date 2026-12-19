@@ -3,6 +3,8 @@ import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { backButton, levelStars, starsBadge } from '../components/ui.js'
+import { sayZh } from '../lib/zh.js'
+import { approxNote } from './studio/zh-decouverte.js'
 
 export function renderWorld(app, worldId) {
   const world = WORLDS[worldId]
@@ -19,6 +21,7 @@ export function renderWorld(app, worldId) {
         <h1 class="world-heading"><span class="world-pill ${world.css}">${world.big}</span> ${world.title}</h1>
         ${starsBadge(store.state.stars)}
       </header>
+      ${worldId === 'chinois' ? approxNote() : ''}
       <main class="games-grid">
         ${games
           .map(
@@ -29,7 +32,9 @@ export function renderWorld(app, worldId) {
             ${
               g.explore
                 ? '<span class="tile-badge">Découvrir</span>'
-                : `<span class="tile-badge">${levelStars(store.game(g.id).level, g.levels)}</span>`
+                : g.studio && !g.levels
+                  ? '<span class="tile-badge">Créer</span>'
+                  : `<span class="tile-badge">${levelStars(store.game(g.id).level, g.levels)}</span>`
             }
           </a>`,
           )
@@ -38,5 +43,5 @@ export function renderWorld(app, worldId) {
     </div>`
 
   app.querySelectorAll('.game-tile').forEach((a) => a.addEventListener('click', () => sfx.tap()))
-  say(world.speech)
+  say(world.speech).then((ended) => ended && world.speechZh && sayZh(world.speechZh, { interrupt: false }))
 }

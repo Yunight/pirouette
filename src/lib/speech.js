@@ -10,6 +10,7 @@ import { store } from './store.js'
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 let voices = []
 let chosen = null
+let zhVoices = [] // voix chinoises (mandarin), pour le monde « Le chinois »
 const live = new Set() // garde une référence (bug Chrome : onend jamais appelé sinon)
 const talkListeners = new Set()
 let talking = 0
@@ -44,6 +45,22 @@ export function scoreVoice(v) {
   return s
 }
 
+/**
+ * Voix chinoises : le mandarin de Chine d'abord, puis celui de Taïwan.
+ * Le cantonais (Hong Kong) se prononce autrement : on l'écarte.
+ */
+export function scoreChineseVoice(v) {
+  const lang = (v.lang || '').toLowerCase().replace('_', '-')
+  const id = `${v.name} ${v.voiceURI}`
+  if (!/^(zh|cmn)/.test(lang)) return -1
+  if (/hk|yue|mo\b/.test(lang) || /cantonese|粤|粵|香港|sinji|aasing/i.test(id)) return -1
+  let s = /^(zh-cn|cmn|zh-hans|zh$)/.test(lang) ? 50 : 30
+  const quality = voiceQuality(v)
+  if (quality === 'natural') s += /google/i.test(id) ? 25 : 40
+  if (/xiaoxiao|tingting|ting-ting|lili|yaoyao|huihui|xiaoyi/i.test(id)) s += 4
+  return s
+}
+
 function chooseVoice() {
   const pref = store.state.settings.voiceURI
   chosen = (pref && voices.find((v) => v.voiceURI === pref)) || voices[0] || null
@@ -55,6 +72,10 @@ function loadVoices() {
     .getVoices()
     .filter((v) => scoreVoice(v) >= 0)
     .sort((a, b) => scoreVoice(b) - scoreVoice(a))
+  zhVoices = synth
+    .getVoices()
+    .filter((v) => scoreChineseVoice(v) >= 0)
+    .sort((a, b) => scoreChineseVoice(b) - scoreChineseVoice(a))
   chooseVoice()
 }
 
@@ -69,6 +90,9 @@ export const hasFrenchVoice = () => voices.length > 0
 export const frenchVoices = () => voices
 export const currentVoice = () => chosen
 export const hasNaturalVoice = () => voices.some((v) => voiceQuality(v) === 'natural')
+/** La voix chinoise utilisée (la meilleure de l'appareil), ou null. */
+export const chineseVoice = () => zhVoices[0] ?? null
+export const hasChineseVoice = () => zhVoices.length > 0
 
 export function setVoice(uri) {
   store.updateSettings({ voiceURI: uri })
@@ -107,7 +131,7 @@ export function cleanForSpeech(text) {
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée.
  */
-export function say(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary } = {}) {
+export function say(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, lang = 'fr' } = {}) {
   const spoken = cleanForSpeech(text)
   return new Promise((resolve) => {
     if (!canSpeak() || !spoken) return resolve(false)
@@ -115,15 +139,18 @@ export function say(text, { rate, pitch = 1, interrupt = true, onStart, onBounda
     if (interrupt && busy) epoch++
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
-    u.lang = chosen?.lang || 'fr-FR'
-    if (chosen) u.voice = chosen
+    const voice = lang === 'zh' ? chineseVoice() : chosen
+    u.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'fr-FR')
+    if (voice) u.voice = voice
     u.rate = rate ?? store.state.settings.rate
     u.pitch = pitch
     live.add(u)
 
     let done = false
     let started = false
-    const duration = () => 2000 + (spoken.length * 120) / (u.rate || 1)
+    // Un caractère chinois se dit beaucoup plus lentement qu'une lettre.
+    const perChar = lang === 'zh' ? 450 : 120
+    const duration = () => 2000 + (spoken.length * perChar) / (u.rate || 1)
     // Secours si le navigateur oublie de prévenir la fin de la phrase.
     let fallback = setTimeout(() => finish(true), 3000 + duration())
     const startGuard = onStart ? setTimeout(() => begin(), 1500) : null

@@ -1,8 +1,9 @@
 # Pirouette 🦉
 
 Des jeux pour apprendre les lettres et les nombres en **grande section de maternelle** (5 ans),
-avec Pirouette la petite chouette. Toutes les consignes sont dites à voix haute : l'enfant
-n'a pas besoin de savoir lire.
+avec Pirouette la petite chouette, un atelier créatif (coloriage, puzzle, mémory…) et un monde pour
+découvrir le chinois. Toutes les consignes sont dites à voix haute : l'enfant n'a pas besoin de
+savoir lire.
 
 Fait avec **Vite**, **Tailwind CSS 4** et **DaisyUI 5**, en JavaScript sans framework.
 
@@ -24,32 +25,55 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 
 | Jeu | Ce que l'enfant travaille |
 | --- | --- |
-| 🔍 Trouve la lettre | Reconnaître une lettre à partir de son nom (capitales, puis script) |
-| Aa Les jumelles | Associer majuscule et minuscule (b, d, p, q au niveau 3) |
-| 👂 Le premier son | Trouver la lettre du début d'un mot |
-| 🧩 La lettre cachée | L'ordre de l'alphabet |
-| 👏 Tape les syllabes | Découper un mot en syllabes orales |
+| 🔍 Trouve la lettre | Reconnaître une lettre à partir de son nom (capitales, script, puis les deux mélangées) |
+| Aa Les jumelles | Associer majuscule et minuscule (b, d, p, q aux derniers niveaux) |
+| 👂 Le premier son | Trouver la lettre du début d'un mot (au niveau 5, sans l'image : à l'oreille) |
+| 🧩 La lettre cachée | L'ordre de l'alphabet (au niveau 5, à l'envers) |
+| 👏 Tape les syllabes | Découper un mot en syllabes orales (jusqu'à « hip-po-po-ta-me ») |
 | 📖 L'abécédaire | Découverte libre : nom des lettres, un mot par lettre, comptine |
 
 **Les nombres et les formes**
 
 | Jeu | Ce que l'enfant travaille |
 | --- | --- |
-| 🍎 Combien ? | Dénombrer jusqu'à 10 (on peut toucher les objets pour compter) |
-| 🧺 Le panier | Constituer une collection d'une quantité donnée |
-| ⚖️ Le plus, le moins | Comparer deux collections, sans se fier à la taille |
-| 🚂 Le train des nombres | La suite des nombres jusqu'à 30 |
-| 🎈 Petits problèmes | Ajouter et enlever jusqu'à 10 |
-| 🔺 Les formes | Carré, rectangle, triangle, cercle, même tournés |
-| 🎨 Les suites logiques | Continuer un algorithme |
+| 🍎 Combien ? | Dénombrer jusqu'à 20 (on peut toucher les objets pour compter) |
+| 🧺 Le panier | Constituer une collection d'une quantité donnée (jusqu'à 15) |
+| ⚖️ Le plus, le moins | Comparer deux collections, sans se fier à la taille ni au désordre |
+| 🚂 Le train des nombres | La suite des nombres jusqu'à 50, puis à rebours |
+| 🎈 Petits problèmes | Ajouter et enlever, jusqu'à calculer « dans sa tête » |
+| 🔺 Les formes | Carré, rectangle, triangle, cercle, puis losange, ovale, hexagone, même tournés |
+| 🎨 Les suites logiques | Continuer un algorithme (jusqu'à AABBCC, ABCCBA) |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
+
+**L'atelier**
+
+| Activité | Ce que l'enfant fait |
+| --- | --- |
+| 🖍️ Coloriage | Colorier 24 dessins (chat, dinosaure, château, robot…), la couleur est dite à voix haute |
+| 🪄 Coloriage magique | Colorier selon les nombres, puis selon de petites additions et soustractions |
+| 🧩 Puzzle | Reconstituer un dessin, de 4 à 16 pièces |
+| 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 10 paires |
+| ✏️ Relie les points | 25 figures : jusqu'à 8, 12, 20, puis de 2 en 2, puis de A à Z |
+| 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
+
+**Le chinois** (mandarin)
+
+| Activité | Ce que l'enfant fait |
+| --- | --- |
+| 一二三 Compter en chinois | Écouter et répéter les nombres de 1 à 20 |
+| 🌈 Les couleurs en chinois | Écouter et répéter dix couleurs |
+| 👂 Écoute le nombre | Retrouver le nombre entendu (puis son caractère chinois, puis de 11 à 20) |
+| 🎨 Écoute la couleur | Retrouver la couleur entendue (puis un objet de cette couleur) |
+| 🖍️ Colorie en chinois | Colorier en entendant le nom des couleurs en chinois |
 
 ## Comment ça marche
 
 - Une partie = **5 questions**. Une étoile pour chaque réponse trouvée du premier coup,
   et **un autocollant** à chaque partie terminée (40 à collectionner).
-- Chaque jeu a **3 niveaux**. Le niveau monte après 4 bonnes réponses sur 5 du premier coup,
-  et redescend discrètement si l'enfant peine.
+- Chaque jeu a **5 niveaux** (les deux derniers sont des défis). Le niveau monte après
+  4 bonnes réponses sur 5 du premier coup, et redescend discrètement si l'enfant peine.
+  Dans l'atelier, il monte toutes les deux activités terminées (le coloriage magique a 3 niveaux).
+  Les parents peuvent aussi choisir le niveau de chaque jeu.
 - Pas d'échec : après deux erreurs, la bonne réponse se met à clignoter.
 - **Espace parents** : rester appuyé 2 secondes sur ⚙️ (accueil). On y trouve la réussite
   par compétence, le choix du niveau, la voix, la vitesse de parole et la remise à zéro.
@@ -70,6 +94,11 @@ Les meilleures voix dépendent du navigateur :
 
 L'espace parents classe les voix (✨ = naturelle), permet d'en choisir une et donne ce conseil
 quand l'appareil n'a que des voix standard.
+
+Pour le monde du chinois, Pirouette cherche une voix **mandarin** (jamais cantonaise). Microsoft
+Edge en propose une naturelle (Xiaoxiao) ; sur iPad ou Android, on peut ajouter une voix chinoise
+dans les réglages de synthèse vocale. Sans voix chinoise, Pirouette lit une prononciation approchée
+avec la voix française, et l'espace parents l'indique.
 
 ## Sur une tablette
 
@@ -99,12 +128,17 @@ On peut aussi relancer la mise en ligne à la main depuis l'onglet « Actions »
 
 ## Ajouter un jeu
 
-1. Créer un fichier dans `src/games/lettres/` ou `src/games/nombres/` qui exporte
+1. Créer un fichier dans `src/games/lettres/`, `src/games/nombres/` ou `src/games/chinois/` qui exporte
    `{ id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }`.
 2. `makeQuestion` renvoie `{ prompt, speech, choices: [{ value, label }], answer, success }`
    (voir `src/games/lettres/trouve-lettre.js` pour un exemple simple,
    `src/games/nombres/panier.js` pour une interaction sur mesure).
 3. L'ajouter à la liste dans `src/games/index.js`. Les tests le vérifient automatiquement.
+
+Les activités de l'atelier (sans questions ni score) sont des écrans à part, dans `src/views/studio/`.
+Pour ajouter un dessin à colorier (il sert aussi au puzzle et au coloriage magique), ou une figure
+à relier, compléter `src/data/drawings.js` : les tests vérifient les couleurs, la place des numéros
+et l'écart entre les points.
 
 ## Structure
 
@@ -114,9 +148,10 @@ src/
   style.css          thème DaisyUI « pirouette » et animations
   games/             un fichier par jeu + registre
   views/             accueil, monde, moteur de jeu, album, parents…
-  lib/               voix, sons, sauvegarde, navigation, réglages tablette
-  data/              lettres, mots illustrés, objets, autocollants
+    studio/          activités de l'atelier et découverte du chinois
+  lib/               voix (dont le chinois), sons, sauvegarde, navigation, réglages tablette
+  data/              lettres, mots illustrés, objets, autocollants, dessins, chinois
 public/              icônes de l'écran d'accueil, manifeste d'installation
 scripts/             fabrication des icônes, copie hors ligne (sw.js)
-tests/               questions de chaque jeu à chaque niveau, choix de la voix
+tests/               questions de chaque jeu à chaque niveau, dessins, figures, choix des voix
 ```

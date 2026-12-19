@@ -7,20 +7,22 @@ export default {
   title: 'La lettre cachée',
   icon: '🧩',
   tile: 'tile-mint',
-  levels: 3,
+  levels: 5,
   skill: "Connaître l'ordre des lettres de l'alphabet (la comptine de l'alphabet).",
-  levelInfo: ['De A à J', 'De A à T', 'Tout l’alphabet, parfois en minuscules'],
+  levelInfo: ['De A à J', 'De A à T', 'Tout l’alphabet, parfois en minuscules', 'Tout l’alphabet en minuscules, 6 lettres', 'L’alphabet à l’envers (Z, Y, X…)'],
   intro: "Une lettre s'est cachée dans l'alphabet. Trouve-la !",
 
   makeQuestion(level) {
+    const backwards = level === 5
     const span = level === 1 ? 10 : level === 2 ? 20 : 26
-    const len = level === 1 ? 4 : 5
+    const len = level === 1 ? 4 : level === 4 ? 6 : 5
     const start = rand(0, span - len)
     const seq = ALPHABET.slice(start, start + len)
+    if (backwards) seq.reverse()
     const miss = level === 1 ? rand(1, len - 2) : rand(0, len - 1)
     const target = seq[miss]
-    const lower = level === 3 && Math.random() < 0.5
-    const n = level === 1 ? 3 : 4
+    const lower = level === 4 || (level === 3 && Math.random() < 0.5)
+    const n = level === 1 ? 3 : level <= 3 ? 4 : 5
 
     // Distracteurs : des lettres proches dans l'alphabet, mais absentes de la suite.
     const idx = ALPHABET.indexOf(target)
@@ -46,8 +48,8 @@ export default {
     return {
       key: target,
       kind: 'letter',
-      prompt: 'Quelle lettre se cache dans la suite ?',
-      speech: `Quelle lettre se cache ? ${names.map((x, i) => (i === miss ? 'hum hum' : x)).join(', ')}.`,
+      prompt: backwards ? 'L’alphabet à l’envers ! Quelle lettre se cache ?' : 'Quelle lettre se cache dans la suite ?',
+      speech: `${backwards ? "Attention, l'alphabet est à l'envers ! " : ''}Quelle lettre se cache ? ${names.map((x, i) => (i === miss ? 'hum hum' : x)).join(', ')}.`,
       visual: strip(false),
       afterHtml: strip(true),
       choices: shuffle([target, ...others]).map((l) => ({ value: l, label: show(l), aria: `lettre ${l}` })),

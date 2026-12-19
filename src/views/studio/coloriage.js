@@ -1,0 +1,310 @@
+// Coloriage : on choisit un pot de peinture, on touche une zone du dessin.
+// - libre : toutes les couleurs, le fond aussi se colorie ;
+// - magique : chaque zone porte un numéro, et chaque numéro a sa couleur ;
+// - zh : comme le libre, mais chaque couleur est dite en chinois.
+import { COLORS, DRAWINGS, DRAWINGS_BY_ID, PALETTE, drawingSvg, labelPoint, regionsOf } from '../../data/drawings.js'
+import { ZH_COLORS_BY_KEY } from '../../data/chinese.js'
+import { store } from '../../lib/store.js'
+import { say } from '../../lib/speech.js'
+import { sfx } from '../../lib/sound.js'
+import { burst } from '../../lib/fx.js'
+import { sayFrZh } from '../../lib/zh.js'
+import { rand } from '../../lib/utils.js'
+import { levelStars, restartAnim } from '../../components/ui.js'
+import { backHere, lifecycle, showDone, studioTop } from './common.js'
+
+/** Les couleurs d'un coloriage magique, dans l'ordre : la 1re couleur rencontrée porte le numéro 1… */
+export function magicNumbers(drawing) {
+  const order = []
+  for (const r of regionsOf(drawing)) if (!order.includes(r.color)) order.push(r.color)
+  return order
+}
+
+/**
+ * Ce qui est écrit dans une zone du coloriage magique pour le nombre n :
+ * niveau 1 le nombre, niveau 2 une addition (2+1), niveau 3 une soustraction (5−2).
+ */
+export function magicCalc(n, level) {
+  if (level === 2) {
+    const a = n === 1 ? rand(0, 1) : rand(1, n - 1)
+    return { text: `${a}+${n - a}`, said: `${a} plus ${n - a}` }
+  }
+  if (level === 3) {
+    const b = rand(1, 3)
+    return { text: `${n + b}−${b}`, said: `${n + b} moins ${b}` }
+  }
+  return { text: String(n), said: '' }
+}
+
+const saveKey = (mode, id) => (mode === 'magique' ? `magique:${id}` : id)
+
+export function renderColoring(app, game, { mode = 'libre' } = {}) {
+  const life = lifecycle()
+  const magic = mode === 'magique'
+  const zh = mode === 'zh'
+
+  // ---------- Choix du dessin ----------
+  function gallery() {
+    const done = (d) => {
+      const fills = store.state.coloring[saveKey(mode, d.id)] ?? {}
+      return magic && regionsOf(d).every((r) => fills[r.i] === r.color)
+    }
+    app.innerHTML = `
+      <div class="screen studio">
+        ${studioTop(game)}
+        <p class="studio-hint">Choisis un dessin !</p>
+        <main class="gallery-grid">
+          ${DRAWINGS.map((d, i) => {
+            const fills = store.state.coloring[saveKey(mode, d.id)] ?? {}
+            return `<button type="button" class="gallery-item" data-d="${d.id}" style="--i:${i}" aria-label="${d.name}">
+              ${drawingSvg(d, { fills, bg: fills.bg ? COLORS[fills.bg].hex : null })}
+              ${done(d) ? '<span class="gallery-done" aria-hidden="true">⭐</span>' : ''}
+            </button>`
+          }).join('')}
+        </main>
+      </div>`
+    app.querySelectorAll('[data-d]').forEach((b) =>
+      b.addEventListener('click', () => {
+        sfx.tap()
+        open(DRAWINGS_BY_ID[b.dataset.d])
+      }),
+    )
+    say(
+      magic
+        ? 'Le coloriage magique ! Chaque numéro a sa couleur. Choisis un dessin.'
+        : zh
+          ? 'On colorie en chinois ! Choisis un dessin.'
+          : 'Choisis un dessin à colorier !',
+    )
+  }
+
+  // ---------- Colorier ----------
+  function open(drawing) {
+    const key = saveKey(mode, drawing.id)
+    let fills = { ...(store.state.coloring[key] ?? {}) }
+    const regions = regionsOf(drawing)
+    // Un coloriage magique déjà fini repart à zéro : on peut le refaire.
+    if (magic && regions.every((r) => fills[r.i] === r.color)) fills = {}
+    const numbers = magic ? magicNumbers(drawing) : []
+    const level = magic ? store.game(game.id).level : 1
+    // Avec les additions, les pots commencent au 2 : pas de « 1+0 » partout.
+    const first = level === 2 ? 2 : 1
+    const potNum = (c) => numbers.indexOf(c) + first
+    const numOf = (r) => potNum(r.color)
+    const calc = Object.fromEntries(regions.map((r) => [r.i, magicCalc(numOf(r), level)]))
+    const pots = magic ? numbers : PALETTE
+    let color = pots[0]
+    let eraser = false
+    const undo = []
+    let finished = false
+
+    const labels = magic
+      ? `<g class="num-labels ${level > 1 ? 'is-calc' : ''}" aria-hidden="true">${regions
+          .filter((r) => fills[r.i] !== r.color)
+          .map((r) => {
+            const [x, y] = labelPoint(r)
+            return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" data-label="${r.i}">${calc[r.i].text}</text>`
+          })
+          .join('')}</g>`
+      : ''
+
+    app.innerHTML = `
+      <div class="screen studio coloring-screen">
+        ${studioTop(game, {
+          back: backHere('Revenir aux dessins'),
+          title: `<span class="capitalize">${drawing.name.replace(/^(la|le|l') ?/, '')}</span>`,
+          right: magic
+            ? `<div class="level-chip">${levelStars(level, game.levels)}</div>`
+            : `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" data-undo aria-label="Annuler">↩️</button>`,
+        })}
+        <div class="coloring-layout">
+          <div class="coloring-board" data-board>
+            ${drawingSvg(drawing, { fills, bg: magic ? '#ffffff' : fills.bg ? COLORS[fills.bg].hex : '#ffffff', extra: labels, cls: magic ? 'is-magic' : 'is-free' })}
+          </div>
+          <div class="palette ${magic ? 'palette-magic' : ''}" role="radiogroup" aria-label="Couleurs">
+            ${zh ? '<div class="zh-chip" data-zh><span class="text-base">Touche une couleur</span></div>' : ''}
+            ${pots
+              .map(
+                (c) =>
+                  `<button type="button" class="pot ${c === 'blanc' ? 'is-white' : ''}" data-color="${c}" style="--c:${COLORS[c].hex}" role="radio" aria-label="${magic ? `${potNum(c)}, ${COLORS[c].name}` : COLORS[c].name}">${
+                    magic ? `<span class="pot-num">${potNum(c)}</span>` : ''
+                  }</button>`,
+              )
+              .join('')}
+            ${
+              magic
+                ? ''
+                : `<button type="button" class="pot pot-tool" data-eraser aria-label="Gomme">🧽</button>
+                   <button type="button" class="pot pot-tool" data-clear aria-label="Page blanche">🗑️</button>`
+            }
+            <button type="button" class="btn btn-success btn-lg rounded-full shadow-pop palette-done ${magic ? 'hidden' : ''}" data-finish>✅ J'ai fini</button>
+          </div>
+        </div>
+      </div>`
+
+    const svg = app.querySelector('svg.drawing')
+    const bgRect = svg.querySelector('[data-bg]')
+    const shapeOf = (i) => svg.querySelector(`[data-r="${i}"]`)
+    const zhChip = app.querySelector('[data-zh]')
+
+    function selectPot(c, speak = true) {
+      color = c
+      eraser = false
+      app.querySelectorAll('.pot').forEach((p) => {
+        const on = p.dataset.color === c
+        p.classList.toggle('is-on', on)
+        p.setAttribute('aria-checked', on)
+      })
+      if (!speak) return
+      if (magic) say(`Le ${potNum(c)}, c'est le ${COLORS[c].name}.`)
+      else if (zh) {
+        const z = ZH_COLORS_BY_KEY[c]
+        zhChip.innerHTML = `<span class="pot-mini" style="--c:${COLORS[c].hex}"></span><span lang="zh-CN" class="zh-char">${z.zh}</span><span class="zh-py">${z.py}</span>`
+        restartAnim(zhChip, 'pop-in')
+        sayFrZh(`${COLORS[c].name} :`, z)
+      } else say(COLORS[c].name)
+    }
+
+    function paint(i, c) {
+      if (i === 'bg') {
+        bgRect.setAttribute('fill', c ? COLORS[c].hex : '#ffffff')
+      } else {
+        const el = shapeOf(i)
+        el.setAttribute('fill', c ? COLORS[c].hex : '#ffffff')
+        el.classList.remove('just-filled')
+        void el.getBoundingClientRect()
+        el.classList.add('just-filled')
+      }
+      if (c) fills[i] = c
+      else delete fills[i]
+    }
+
+    const save = () => store.saveColoring(key, { ...fills })
+
+    function onShape(target) {
+      if (finished) return
+      const isBg = target.hasAttribute('data-bg')
+      if (isBg && magic) return
+      const i = isBg ? 'bg' : Number(target.dataset.r)
+      if (magic) return onMagic(i)
+      const next = eraser ? undefined : color
+      if (fills[i] === next) return
+      undo.push([[i, fills[i]]])
+      if (undo.length > 60) undo.shift()
+      paint(i, next)
+      eraser ? sfx.unpop() : sfx.pop()
+      save()
+    }
+
+    function onMagic(i) {
+      const region = regions.find((r) => r.i === i)
+      if (fills[i] === region.color) return
+      if (region.color !== color) {
+        const n = numOf(region)
+        const { said } = calc[i]
+        sfx.wrong()
+        say(
+          said
+            ? `Oups ! Ici, c'est ${said}. Ça fait ${n}. Le ${n}, c'est le ${COLORS[region.color].name}.`
+            : `Oups ! Ici, c'est le ${n}. Le ${n}, c'est le ${COLORS[region.color].name}.`,
+        )
+        const pot = app.querySelector(`.pot[data-color="${region.color}"]`)
+        restartAnim(pot, 'is-hint')
+        return
+      }
+      paint(i, color)
+      svg.querySelector(`[data-label="${i}"]`)?.remove()
+      sfx.pop()
+      save()
+      if (regions.every((r) => fills[r.i] === r.color)) magicDone()
+    }
+
+    function magicDone() {
+      finished = true
+      bgRect.setAttribute('fill', drawing.bg)
+      bgRect.classList.add('just-filled')
+      sfx.magic()
+      burst(svg)
+      life.later(
+        () =>
+          showDone(app, game, life, {
+            stars: 3,
+            title: 'Magique !',
+            text: level > 1 ? `Tu as calculé et colorié ${drawing.name} !` : `Tu as colorié ${drawing.name} !`,
+            speech: `Magique ! Tu as colorié ${drawing.name} avec les bonnes couleurs !`,
+            again: gallery,
+            againLabel: '🪄 Un autre dessin',
+          }),
+        1100,
+      )
+    }
+
+    svg.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-r], [data-bg]')
+      if (t) onShape(t)
+    })
+    app.querySelectorAll('[data-color]').forEach((p) =>
+      p.addEventListener('click', () => {
+        sfx.tap()
+        selectPot(p.dataset.color)
+      }),
+    )
+    app.querySelector('[data-back]').addEventListener('click', () => {
+      sfx.tap()
+      gallery()
+    })
+    app.querySelector('[data-eraser]')?.addEventListener('click', (e) => {
+      sfx.tap()
+      eraser = true
+      app.querySelectorAll('.pot').forEach((p) => {
+        p.classList.toggle('is-on', p === e.currentTarget)
+        p.setAttribute('aria-checked', p === e.currentTarget)
+      })
+      say('La gomme : touche une zone pour l’effacer.')
+    })
+    app.querySelector('[data-clear]')?.addEventListener('click', () => {
+      const all = Object.keys(fills)
+      if (!all.length) return
+      sfx.unpop()
+      undo.push(all.map((i) => [i === 'bg' ? 'bg' : Number(i), fills[i]]))
+      all.forEach((i) => paint(i === 'bg' ? 'bg' : Number(i), undefined))
+      save()
+      say('Page blanche ! Tu peux tout recommencer. La flèche te rend ton coloriage.')
+    })
+    app.querySelector('[data-undo]')?.addEventListener('click', () => {
+      const step = undo.pop()
+      if (!step) return
+      sfx.unpop()
+      step.forEach(([i, c]) => paint(i, c))
+      save()
+    })
+    app.querySelector('[data-finish]')?.addEventListener('click', () => {
+      sfx.tap()
+      const colored = regions.filter((r) => fills[r.i]).length
+      if (colored < Math.ceil(regions.length / 2)) {
+        say("Colorie encore un peu ton dessin, puis touche « J'ai fini ».")
+        return
+      }
+      showDone(app, game, life, {
+        stars: 2,
+        title: 'Magnifique !',
+        text: 'Ton coloriage est rangé avec tes dessins.',
+        speech: 'Magnifique ! Quel beau coloriage !',
+        again: gallery,
+        againLabel: '🖍️ Un autre dessin',
+      })
+    })
+
+    selectPot(color, false)
+    if (magic) {
+      say('Touche une couleur, puis les zones qui ont son numéro. Le 1, c’est le ' + COLORS[numbers[0]].name + '.')
+    } else if (zh) {
+      say('Touche une couleur : je te dis son nom en chinois. Puis touche le dessin !')
+    } else {
+      say('Choisis une couleur, puis touche le dessin !')
+    }
+  }
+
+  gallery()
+  return () => life.end()
+}

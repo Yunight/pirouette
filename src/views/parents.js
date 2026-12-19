@@ -2,7 +2,9 @@
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { store } from '../lib/store.js'
-import { currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { sayZh } from '../lib/zh.js'
+import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
 import { lockParents, parentsUnlocked } from '../lib/gate.js'
 import { avatarGrid, bindAvatarGrid } from './welcome.js'
@@ -15,13 +17,29 @@ function ago(ts) {
   return `il y a ${days} jours`
 }
 
+function levelSelect(g, s) {
+  return `<select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau de ${g.title}">
+    ${g.levelInfo.map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`).join('')}
+  </select>`
+}
+
 function gameRows(worldId) {
   return gamesOf(worldId)
     .map((g) => {
+      if (g.studio && !g.explore) {
+        const s = store.game(g.id)
+        return `<tr>
+          <td><div class="font-bold">${g.icon} ${g.title}</div><div class="text-sm opacity-70">${g.skill}</div></td>
+          <td>${g.levels ? levelSelect(g, s) : '<span class="text-sm opacity-70">Activité libre</span>'}</td>
+          <td class="text-sm">${s.rounds ? `Terminée ${s.rounds} fois` : '<span class="opacity-60">Pas encore terminée</span>'}</td>
+          <td class="text-sm whitespace-nowrap">${ago(s.last)}</td>
+        </tr>`
+      }
       if (g.explore) {
         return `<tr>
           <td><div class="font-bold">${g.icon} ${g.title}</div><div class="text-sm opacity-70">${g.skill}</div></td>
-          <td colspan="3" class="text-sm opacity-70">Mode découverte, sans score</td>
+          <td colspan="2" class="text-sm opacity-70">Mode découverte, sans score</td>
+          <td class="text-sm whitespace-nowrap">${ago(store.game(g.id).last)}</td>
         </tr>`
       }
       const s = store.game(g.id)
@@ -31,13 +49,7 @@ function gameRows(worldId) {
           <div class="font-bold">${g.iconIsText ? '' : g.icon} ${g.title}</div>
           <div class="text-sm opacity-70">${g.skill}</div>
         </td>
-        <td>
-          <select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau de ${g.title}">
-            ${g.levelInfo
-              .map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`)
-              .join('')}
-          </select>
-        </td>
+        <td>${levelSelect(g, s)}</td>
         <td class="min-w-36">
           ${
             rate === null
@@ -59,6 +71,17 @@ function voiceLabel(v) {
   return q === 'natural' ? `✨ ${name} (naturelle)` : q === 'robotic' ? `${name} (robotique)` : name
 }
 
+// Où trouver une voix chinoise (mandarin), selon l'appareil.
+function chineseVoiceTip() {
+  const ua = navigator.userAgent
+  if (/iPhone|iPad|Macintosh/.test(ua) && !/Windows/.test(ua))
+    return 'Réglages › Accessibilité › Contenu énoncé › Voix › Chinois (Chine continentale), puis téléchargez une voix (par exemple Tingting). Rouvrez ensuite Pirouette.'
+  if (/Android/.test(ua)) return 'Paramètres › Synthèse vocale › moteur Google › Installer les données vocales › Chinois (mandarin).'
+  if (/Windows/.test(ua) && !/Edg\//.test(ua))
+    return 'Ouvrez Pirouette dans Microsoft Edge : il propose une voix chinoise naturelle (Xiaoxiao), avec internet. Ou : Paramètres › Heure et langue › Voix › Ajouter des voix › Chinois.'
+  return "Ajoutez une voix chinoise (mandarin) dans les réglages de synthèse vocale de l'appareil."
+}
+
 // Où trouver une voix plus fluide, selon l'appareil.
 function naturalVoiceTip() {
   const ua = navigator.userAgent
@@ -78,7 +101,7 @@ export function renderParents(app) {
     return
   }
   const st = store.state
-  const scored = GAMES.filter((g) => !g.explore)
+  const scored = GAMES.filter((g) => !g.explore && !g.studio)
   const totals = scored.reduce(
     (acc, g) => {
       const s = store.game(g.id)
@@ -92,6 +115,7 @@ export function renderParents(app) {
   const globalRate = totals.played ? Math.round((totals.firstTry / totals.played) * 100) : 0
   const voices = frenchVoices()
   const chosen = currentVoice()
+  const zhVoice = chineseVoice()
 
   app.innerHTML = `
     <div class="screen parents gap-5">
@@ -108,6 +132,8 @@ export function renderParents(app) {
           <p class="text-sm">Toutes les consignes sont dites à voix haute : votre enfant n'a pas besoin de savoir lire.
           Le niveau de chaque jeu s'adapte tout seul (il monte après 4 bonnes réponses sur 5 du premier coup).
           Conseil : de courtes séances de 10 à 15 minutes, si possible à côté de lui. Redites les lettres, comptez sur vos doigts, félicitez ses efforts.</p>
+          <p class="text-sm mt-1">🎨 L'atelier (coloriage, puzzle, mémory, relie les points, dessin) travaille la motricité fine, l'observation et la suite des nombres.
+          🏮 Le monde du chinois fait découvrir une langue étrangère par l'oreille : compter jusqu'à 10 et dix couleurs en mandarin.</p>
           <p class="text-sm mt-1">📱 Sur tablette : ajoutez Pirouette à l'écran d'accueil (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application).
           Elle s'ouvre alors en plein écran et marche même sans internet. Sur iPad, l'Accès guidé (Réglages › Accessibilité) garde votre enfant dans l'appli.</p>
         </div>
@@ -166,6 +192,15 @@ export function renderParents(app) {
                   </div>`
             }
             <button type="button" class="btn btn-secondary" data-test>▶ Tester la voix</button>
+            <div class="divider my-0"></div>
+            <p class="text-base-content"><span class="font-semibold">Voix chinoise</span> (monde du chinois) :
+              ${zhVoice ? `${escapeHtml(zhVoice.name.replace(/^Microsoft /, ''))} ${voiceQuality(zhVoice) === 'natural' ? '✨' : ''}` : '<span class="text-warning-content font-semibold">aucune sur cet appareil</span>'}</p>
+            ${
+              zhVoice
+                ? ''
+                : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start"><span>🏮</span><span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
+            }
+            <button type="button" class="btn btn-outline btn-secondary" data-test-zh>▶ Tester le chinois (你好)</button>
           </div>
         </section>
       </div>
@@ -178,7 +213,7 @@ export function renderParents(app) {
             <h2 class="card-title"><span class="world-pill ${w.css}">${w.big}</span> ${w.title} ${w.subtitle}</h2>
             <div class="overflow-x-auto">
               <table class="table">
-                <thead><tr><th>Jeu et compétence travaillée</th><th>Niveau</th><th>Réussite du 1er coup</th><th>Dernière partie</th></tr></thead>
+                <thead><tr><th>${w.id === 'atelier' ? 'Activité' : 'Jeu'} et compétence travaillée</th><th>Niveau</th><th>${w.id === 'atelier' ? 'Activités terminées' : 'Réussite du 1er coup'}</th><th>Dernière fois</th></tr></thead>
                 <tbody>${gameRows(w.id)}</tbody>
               </table>
             </div>
@@ -229,6 +264,7 @@ export function renderParents(app) {
     say('Bonjour ! Je suis Pirouette.')
   })
   $('[data-test]').addEventListener('click', () => say('Bonjour ! Je suis Pirouette, la petite chouette. On apprend en s’amusant !'))
+  $('[data-test-zh]').addEventListener('click', () => sayZh(ZH_HELLO))
 
   app.querySelectorAll('[data-level]').forEach((sel) =>
     sel.addEventListener('change', () => store.setLevel(sel.dataset.level, Number(sel.value))),
