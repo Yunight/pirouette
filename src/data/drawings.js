@@ -3,6 +3,17 @@
 //   [balise SVG, attributs, couleur prévue, options]
 // options : fixed (déjà coloriée, on ne la touche pas), deco (simple trait),
 //           l: [x, y] (où écrire le numéro du coloriage magique).
+// Les dessins sont rangés en familles (src/data/dessins/), choisies par des onglets.
+
+import { DECO, FIXED, arcBand, cloud, cream, petals, pts, sea, starPoints } from './drawing-kit.js'
+import { FERME } from './dessins/ferme.js'
+import { SAUVAGES } from './dessins/sauvages.js'
+import { MER } from './dessins/mer.js'
+import { VEHICULES } from './dessins/vehicules.js'
+import { NATURE } from './dessins/nature.js'
+import { MIAM } from './dessins/miam.js'
+import { FETES } from './dessins/fetes.js'
+import { JOUETS } from './dessins/jouets.js'
 
 export const COLORS = {
   rouge: { hex: '#ff5d5d', name: 'rouge' },
@@ -20,59 +31,9 @@ export const COLORS = {
 /** Les pots de peinture du coloriage libre, dans l'ordre de l'arc-en-ciel. */
 export const PALETTE = ['rouge', 'orange', 'jaune', 'vert', 'bleu', 'violet', 'rose', 'marron', 'noir', 'blanc']
 
-/** Les 10 sommets d'une étoile à 5 branches. */
-function starPoints(cx, cy, r, inner = r * 0.45) {
-  return Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const rr = i % 2 ? inner : r
-    return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]
-  })
-}
-const pts = (list) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 
-/** Un nuage dont le coin bas-gauche est en (x, y) ; s = taille. */
-const cloud = (x, y, s = 1) =>
-  `M${x} ${y} a${12 * s} ${12 * s} 0 0 1 ${20 * s} ${-12 * s} a${15 * s} ${15 * s} 0 0 1 ${27 * s} ${2 * s} a${11 * s} ${11 * s} 0 0 1 ${6 * s} ${20 * s} h${-46 * s} a${9 * s} ${9 * s} 0 0 1 ${-7 * s} ${-10 * s} Z`
-
-/** La mer : des vagues à partir de la hauteur y, jusqu'en bas du dessin. */
-const sea = (y, amp = 8) => {
-  let d = `M0 ${y}`
-  for (let x = 0; x < 200; x += 50) d += ` Q${x + 25} ${y - amp} ${x + 50} ${y}`
-  return `${d} V200 H0 Z`
-}
-
-/** Une bande d'arc-en-ciel : demi-anneau de centre (cx, cy), de rayon r et d'épaisseur w. */
-const arcBand = (cx, cy, r, w) =>
-  `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} L${cx + r - w} ${cy} A${r - w} ${r - w} 0 0 0 ${cx - r + w} ${cy} Z`
-
-/** Une couche de crème qui coule : un bord droit en haut, des festons en bas. */
-const cream = (x, y, w, h, n) => {
-  const step = w / n
-  let d = `M${x} ${y} h${w} v${h}`
-  for (let i = 0; i < n; i++) d += ` q${-step / 2} ${h} ${-step} 0`
-  return `${d} Z`
-}
-
-/**
- * Cinq pétales autour de (cx, cy), en une seule zone à colorier
- * (de toutes petites zones seraient trop dures à toucher, et à numéroter).
- */
-const petals = (cx, cy, r, color, size = r * 0.6) => {
-  const d = [0, 72, 144, 216, 288]
-    .map((a) => {
-      const rad = (a * Math.PI) / 180
-      const x = cx + r * Math.sin(rad)
-      const y = cy - r * Math.cos(rad)
-      return `M${(x - size).toFixed(1)} ${y.toFixed(1)} a${size} ${size} 0 1 0 ${2 * size} 0 a${size} ${size} 0 1 0 ${-2 * size} 0`
-    })
-    .join(' ')
-  return [['path', { d }, color, { l: [cx, cy - r] }]]
-}
-
-const FIXED = { fixed: true }
-const DECO = { deco: true }
-
-export const DRAWINGS = [
+/** Les premiers dessins de l'atelier ; leur famille est donnée plus bas (FIRST_FAMILY). */
+const FIRST_DRAWINGS = [
   {
     id: 'chouette',
     name: 'la chouette',
@@ -580,10 +541,62 @@ export const DRAWINGS = [
   },
 ]
 
+/** La famille de chacun des premiers dessins. */
+const FIRST_FAMILY = {
+  chat: 'ferme',
+  lapin: 'ferme',
+  escargot: 'ferme',
+  coccinelle: 'ferme',
+  papillon: 'ferme',
+  chouette: 'sauvages',
+  dinosaure: 'sauvages',
+  pingouin: 'sauvages',
+  tortue: 'sauvages',
+  poisson: 'mer',
+  baleine: 'mer',
+  voiture: 'vehicules',
+  fusee: 'vehicules',
+  bateau: 'vehicules',
+  fleur: 'nature',
+  'arc-en-ciel': 'nature',
+  champignon: 'nature',
+  sapin: 'nature',
+  pommier: 'nature',
+  glace: 'miam',
+  gateau: 'miam',
+  chateau: 'fetes',
+  maison: 'jouets',
+  robot: 'jouets',
+}
+
+/**
+ * Les familles de dessins, dans l'ordre des onglets de la galerie.
+ * name : ce que dit la voix quand on touche l'onglet.
+ */
+export const DRAWING_FAMILIES = [
+  { id: 'ferme', name: 'La ferme', emoji: '🐮', more: FERME },
+  { id: 'sauvages', name: 'Les animaux sauvages', emoji: '🦁', more: SAUVAGES },
+  { id: 'mer', name: 'La mer', emoji: '🐠', more: MER },
+  { id: 'vehicules', name: 'Les véhicules', emoji: '🚗', more: VEHICULES },
+  { id: 'nature', name: 'La nature', emoji: '🌻', more: NATURE },
+  { id: 'miam', name: 'Miam !', emoji: '🍓', more: MIAM },
+  { id: 'fetes', name: 'Contes et fêtes', emoji: '🎁', more: FETES },
+  { id: 'jouets', name: 'Les jouets', emoji: '🧸', more: JOUETS },
+].map(({ more, ...family }) => ({
+  ...family,
+  drawings: [...FIRST_DRAWINGS.filter((d) => FIRST_FAMILY[d.id] === family.id), ...more].map((d) => ({ ...d, family: family.id })),
+}))
+
+/** Tous les dessins, famille après famille. */
+export const DRAWINGS = DRAWING_FAMILIES.flatMap((f) => f.drawings)
+
 export const DRAWINGS_BY_ID = Object.fromEntries(DRAWINGS.map((d) => [d.id, d]))
 
-/** Les dessins qui remplissent bien leur carré : de bons puzzles (la glace est trop étroite). */
-export const PUZZLE_DRAWINGS = DRAWINGS.filter((d) => d.id !== 'glace')
+/** Les dessins trop étroits pour faire un bon puzzle : beaucoup de pièces resteraient vides. */
+const NARROW = new Set(['glace', 'guitare'])
+
+/** Les dessins qui remplissent bien leur carré : de bons puzzles. */
+export const PUZZLE_DRAWINGS = DRAWINGS.filter((d) => !NARROW.has(d.id))
 
 /** Les zones qu'on peut colorier, avec leur numéro (leur rang dans le dessin). */
 export function regionsOf(drawing) {
@@ -674,7 +687,8 @@ export const DOT_FIGURES = [
     name: 'un château',
     color: 'violet',
     pts: [[10, 92], [10, 32], [22, 32], [22, 46], [40, 46], [40, 32], [60, 32], [60, 46], [78, 46], [78, 32], [90, 32], [90, 92], [60, 92], [60, 70], [40, 70], [40, 92]],
-  },  { id: 'cerf-volant', name: 'un cerf-volant', color: 'rouge', pts: [[50, 6], [82, 40], [50, 94], [18, 40]] },
+  },
+  { id: 'cerf-volant', name: 'un cerf-volant', color: 'rouge', pts: [[50, 6], [82, 40], [50, 94], [18, 40]] },
   { id: 'diamant', name: 'un diamant', color: 'bleu', pts: [[30, 24], [70, 24], [90, 44], [50, 92], [10, 44]] },
   { id: 'tente', name: 'une tente', color: 'vert', pts: [[8, 86], [50, 12], [92, 86], [64, 86], [50, 58], [36, 86]] },
   { id: 'fleche', name: 'une flèche', color: 'orange', pts: [[8, 38], [52, 38], [52, 14], [92, 50], [52, 86], [52, 62], [8, 62]] },
@@ -702,4 +716,50 @@ export const DOT_FIGURES = [
     color: 'vert',
     pts: [[4, 70], [22, 56], [42, 48], [60, 48], [66, 28], [64, 12], [76, 4], [94, 10], [90, 20], [78, 22], [78, 56], [84, 94], [70, 94], [64, 74], [44, 74], [40, 94], [26, 94], [26, 72]],
   },
+  { id: 'eclair', name: 'un éclair', color: 'jaune', pts: [[56, 4], [18, 60], [44, 60], [36, 96], [84, 36], [58, 36], [76, 4]] },
+  { id: 'drapeau', name: 'un drapeau', color: 'rouge', pts: [[20, 94], [20, 8], [80, 22], [30, 40], [30, 94]] },
+  { id: 'chapeau', name: 'un chapeau', color: 'violet', pts: [[30, 70], [30, 16], [70, 16], [70, 70], [92, 70], [92, 84], [8, 84], [8, 70]] },
+  { id: 'tasse', name: 'une tasse', color: 'marron', pts: [[16, 28], [72, 28], [72, 38], [90, 40], [92, 60], [72, 66], [66, 88], [22, 88]] },
+  { id: 'cloche', name: 'une cloche', color: 'jaune', pts: [[50, 6], [66, 14], [72, 34], [74, 60], [90, 78], [10, 78], [26, 60], [28, 34], [34, 14]] },
+  { id: 'crayon', name: 'un crayon', color: 'orange', pts: [[38, 6], [62, 6], [62, 74], [50, 96], [38, 74]] },
+  { id: 'goutte', name: "une goutte d'eau", color: 'bleu', pts: [[50, 4], [66, 30], [78, 52], [76, 74], [62, 90], [38, 90], [24, 74], [22, 52], [34, 30]] },
+  { id: 'champignon', name: 'un champignon', color: 'rouge', pts: [[50, 8], [74, 14], [90, 32], [94, 52], [64, 52], [66, 90], [34, 90], [36, 52], [6, 52], [10, 32], [26, 14]] },
+  { id: 'sucette', name: 'une sucette', color: 'rose', pts: [[50, 4], [70, 10], [82, 28], [80, 48], [66, 62], [56, 96], [44, 96], [34, 62], [20, 48], [18, 28], [30, 10]] },
+  { id: 'bonbon', name: 'un bonbon', color: 'rose', pts: [[6, 26], [30, 38], [40, 28], [60, 28], [70, 38], [94, 26], [94, 74], [70, 62], [60, 72], [40, 72], [30, 62], [6, 74]] },
+  { id: 'feuille', name: 'une feuille', color: 'vert', pts: [[14, 90], [16, 58], [26, 36], [44, 20], [66, 10], [92, 8], [88, 34], [78, 58], [60, 76], [38, 86]] },
+  { id: 'tortue', name: 'une tortue', color: 'vert', pts: [[6, 68], [16, 42], [36, 28], [60, 28], [78, 40], [94, 40], [96, 56], [82, 60], [80, 70], [68, 84], [56, 70], [40, 70], [28, 84], [18, 70]] },
+  { id: 'baleine', name: 'une baleine', color: 'bleu', pts: [[6, 52], [16, 32], [40, 24], [64, 28], [80, 42], [90, 26], [98, 44], [92, 62], [76, 66], [60, 78], [32, 80], [12, 70]] },
+  { id: 'oiseau', name: 'un oiseau', color: 'bleu', pts: [[8, 54], [28, 38], [44, 36], [56, 20], [70, 14], [84, 22], [96, 30], [84, 36], [80, 52], [66, 66], [44, 72], [24, 68]] },
+  { id: 'nounours', name: 'un nounours', color: 'marron', pts: [[20, 30], [12, 16], [26, 6], [38, 14], [50, 12], [62, 14], [74, 6], [88, 16], [80, 30], [88, 48], [80, 66], [66, 78], [50, 84], [34, 78], [20, 66], [12, 48]] },
+  { id: 'souris', name: 'une souris', color: 'violet', pts: [[50, 94], [30, 82], [22, 62], [10, 50], [6, 28], [18, 12], [34, 14], [42, 30], [58, 30], [66, 14], [82, 12], [94, 28], [90, 50], [78, 62], [70, 82]] },
+  { id: 'hibou', name: 'un hibou', color: 'violet', pts: [[20, 12], [36, 26], [64, 26], [80, 12], [82, 40], [88, 62], [78, 84], [60, 94], [40, 94], [22, 84], [12, 62], [18, 40]] },
+  { id: 'pingouin', name: 'un pingouin', color: 'noir', pts: [[50, 6], [66, 14], [72, 32], [88, 52], [74, 56], [76, 84], [88, 94], [12, 94], [24, 84], [26, 56], [12, 52], [28, 32], [34, 14]] },
+  { id: 'ballon', name: 'un ballon', color: 'rouge', pts: [[50, 4], [70, 10], [82, 28], [80, 50], [66, 66], [60, 86], [40, 86], [34, 66], [20, 50], [18, 28], [30, 10]] },
+  { id: 'camion', name: 'un camion', color: 'bleu', pts: [[4, 76], [4, 28], [60, 28], [60, 44], [80, 44], [96, 60], [96, 76]] },
+  { id: 'train', name: 'un train', color: 'rouge', pts: [[4, 82], [4, 44], [16, 44], [16, 18], [44, 18], [44, 44], [62, 44], [62, 22], [86, 22], [86, 44], [96, 58], [96, 82]] },
+  { id: 'tshirt', name: 'un tee-shirt', color: 'vert', pts: [[30, 8], [42, 16], [58, 16], [70, 8], [94, 28], [82, 46], [72, 40], [72, 92], [28, 92], [28, 40], [18, 46], [6, 28]] },
+  { id: 'robe', name: 'une robe', color: 'rose', pts: [[36, 6], [64, 6], [62, 22], [70, 40], [92, 92], [8, 92], [30, 40], [38, 22]] },
+  { id: 'gateau', name: 'un gâteau', color: 'rose', pts: [[8, 92], [8, 56], [28, 56], [28, 38], [40, 38], [40, 16], [60, 16], [60, 38], [72, 38], [72, 56], [92, 56], [92, 92]] },
+  { id: 'sablier', name: 'un sablier', color: 'orange', pts: [[14, 4], [86, 4], [86, 16], [64, 50], [86, 84], [86, 96], [14, 96], [14, 84], [36, 50], [14, 16]] },
+  {
+    id: 'soleil',
+    name: 'un soleil',
+    color: 'jaune',
+    pts: Array.from({ length: 16 }, (_, k) => {
+      const r = k % 2 ? 30 : 46
+      const a = (k * Math.PI) / 8 - Math.PI / 2
+      return [Math.round(50 + r * Math.cos(a)), Math.round(50 + r * Math.sin(a))]
+    }),
+  },
+  { id: 'nuage', name: 'un nuage', color: 'bleu', pts: [[14, 72], [6, 56], [14, 42], [30, 38], [36, 22], [52, 16], [68, 24], [74, 38], [88, 40], [96, 56], [88, 72]] },
+  { id: 'montagne', name: 'une montagne', color: 'vert', pts: [[4, 90], [30, 40], [42, 54], [60, 12], [96, 90]] },
+  { id: 'igloo', name: 'un igloo', color: 'bleu', pts: [[6, 84], [10, 58], [24, 36], [50, 24], [76, 36], [90, 58], [94, 84], [62, 84], [62, 64], [38, 64], [38, 84]] },
+  { id: 'bonhomme', name: 'un bonhomme de neige', color: 'bleu', pts: [[50, 6], [62, 12], [66, 24], [62, 36], [74, 46], [82, 64], [74, 82], [50, 94], [26, 82], [18, 64], [26, 46], [38, 36], [34, 24], [38, 12]] },
+  { id: 'poire', name: 'une poire', color: 'jaune', pts: [[50, 6], [60, 14], [62, 30], [76, 48], [82, 70], [70, 90], [50, 96], [30, 90], [18, 70], [24, 48], [38, 30], [40, 14]] },
+  { id: 'banane', name: 'une banane', color: 'jaune', pts: [[8, 18], [20, 14], [24, 38], [40, 60], [64, 72], [90, 70], [94, 80], [72, 94], [44, 90], [22, 72], [10, 46]] },
+  { id: 'carotte', name: 'une carotte', color: 'orange', pts: [[50, 96], [26, 40], [30, 12], [50, 30], [70, 12], [74, 40]] },
+  { id: 'chien', name: 'un chien', color: 'marron', pts: [[22, 20], [38, 14], [62, 14], [78, 20], [92, 44], [86, 62], [76, 54], [74, 74], [62, 90], [38, 90], [26, 74], [24, 54], [14, 62], [8, 44]] },
+  { id: 'renard', name: 'un renard', color: 'orange', pts: [[8, 10], [36, 30], [64, 30], [92, 10], [84, 46], [66, 74], [50, 90], [34, 74], [16, 46]] },
+  { id: 'grenouille', name: 'une grenouille', color: 'vert', pts: [[14, 40], [16, 20], [32, 12], [44, 22], [56, 22], [68, 12], [84, 20], [86, 40], [94, 62], [80, 82], [50, 90], [20, 82], [6, 62]] },
+  { id: 'coccinelle', name: 'une coccinelle', color: 'rouge', pts: [[50, 6], [64, 12], [66, 24], [80, 34], [90, 56], [82, 80], [60, 94], [40, 94], [18, 80], [10, 56], [20, 34], [34, 24], [36, 12]] },
 ]

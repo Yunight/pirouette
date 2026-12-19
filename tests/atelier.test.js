@@ -1,6 +1,7 @@
 // L'atelier et le chinois : les dessins, les figures à relier, les niveaux des activités.
 import { describe, expect, it } from 'vitest'
-import { COLORS, DOT_FIGURES, DRAWINGS, PUZZLE_DRAWINGS, labelPoint, regionsOf, drawingSvg } from '../src/data/drawings.js'
+import { COLORS, DOT_FIGURES, DRAWINGS, DRAWING_FAMILIES, PUZZLE_DRAWINGS, labelPoint, regionsOf, drawingSvg } from '../src/data/drawings.js'
+import { clearance } from '../src/lib/label-fit.js'
 import { COLOR_THINGS, ZH_COLORS, ZH_NUMBERS, ZH_TEENS, zhNumber } from '../src/data/chinese.js'
 import { GAMES_BY_ID } from '../src/games/index.js'
 import { fitPieces } from '../src/lib/utils.js'
@@ -13,8 +14,18 @@ import { FIGURE_EMOJI, dotLabel, figuresFor, labelSpot } from '../src/views/stud
 describe('dessins', () => {
   it('ont des identifiants uniques et beaucoup de choix', () => {
     expect(new Set(DRAWINGS.map((d) => d.id)).size).toBe(DRAWINGS.length)
-    expect(DRAWINGS.length).toBeGreaterThanOrEqual(20)
-    expect(PUZZLE_DRAWINGS.length).toBeGreaterThanOrEqual(20)
+    expect(DRAWINGS.length).toBeGreaterThanOrEqual(100)
+    expect(PUZZLE_DRAWINGS.length).toBeGreaterThanOrEqual(100)
+  })
+
+  it('sont rangés en familles bien remplies, chaque dessin dans une seule famille', () => {
+    expect(DRAWING_FAMILIES.length).toBeGreaterThanOrEqual(6)
+    for (const f of DRAWING_FAMILIES) {
+      expect(f.drawings.length, f.id).toBeGreaterThanOrEqual(8)
+      expect(f.emoji).toBeTruthy()
+      for (const d of f.drawings) expect(d.family).toBe(f.id)
+    }
+    expect(DRAWING_FAMILIES.flatMap((f) => f.drawings).length).toBe(DRAWINGS.length)
   })
 
   for (const d of DRAWINGS) {
@@ -87,6 +98,12 @@ describe('relie les points', () => {
     expect(dotLabel(10, 0).text).toBe('11')
     for (const f of figuresFor(7)) expect(f.pts.length * 10).toBeLessThanOrEqual(100)
     for (const f of figuresFor(10)) expect(f.pts.length + 10).toBeLessThanOrEqual(30)
+  })
+
+  it('beaucoup de figures, et assez pour chaque niveau', () => {
+    expect(DOT_FIGURES.length).toBeGreaterThanOrEqual(60)
+    expect(new Set(DOT_FIGURES.map((f) => f.id)).size).toBe(DOT_FIGURES.length)
+    for (let level = 1; level <= 10; level++) expect(figuresFor(level).length, `niveau ${level}`).toBeGreaterThanOrEqual(10)
   })
 
   for (const f of DOT_FIGURES) {
@@ -178,5 +195,27 @@ describe('chinois', () => {
     const cantonese = v('Microsoft HiuGaai Online (Natural) - Chinese (Cantonese Traditional)', 'zh-HK', { localService: false })
     expect(scoreChineseVoice(mandarin)).toBeGreaterThan(scoreChineseVoice(taiwan))
     expect(scoreChineseVoice(cantonese)).toBeLessThan(0)
+  })
+})
+
+describe('place des numéros du coloriage magique', () => {
+  const best = (d, cols) => {
+    const k = d.indexOf(Math.max(...d))
+    return [k % cols, Math.floor(k / cols)]
+  }
+
+  it('la plus grande marge est au milieu d’une zone libre', () => {
+    const d = clearance(Array(5 * 5).fill(true), 5, 5)
+    expect(best(d, 5)).toEqual([2, 2])
+    expect(d[0]).toBe(1)
+  })
+
+  it('une partie cachée repousse le numéro vers la partie visible', () => {
+    // 9 × 5 cases ; les 4 colonnes de gauche sont cachées par une autre forme.
+    const free = Array.from({ length: 9 * 5 }, (_, k) => k % 9 >= 4)
+    const d = clearance(free, 9, 5)
+    const [x] = best(d, 9)
+    expect(x).toBeGreaterThanOrEqual(5)
+    expect(d[2 * 9 + 1]).toBe(0)
   })
 })

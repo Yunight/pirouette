@@ -2,7 +2,8 @@
 // - libre : toutes les couleurs, le fond aussi se colorie ;
 // - magique : chaque zone porte un numéro, et chaque numéro a sa couleur ;
 // - zh : comme le libre, mais chaque couleur est dite en chinois.
-import { COLORS, DRAWINGS, DRAWINGS_BY_ID, PALETTE, drawingSvg, labelPoint, regionsOf } from '../../data/drawings.js'
+import { COLORS, DRAWINGS_BY_ID, DRAWING_FAMILIES, PALETTE, drawingSvg, labelPoint, regionsOf } from '../../data/drawings.js'
+import { fitLabels } from '../../lib/label-fit.js'
 import { ZH_COLORS_BY_KEY } from '../../data/chinese.js'
 import { store } from '../../lib/store.js'
 import { say } from '../../lib/speech.js'
@@ -63,13 +64,19 @@ export function magicCalc(n, level) {
 
 const saveKey = (mode, id) => (mode === 'magique' ? `magique:${id}` : id)
 
+// La famille de dessins ouverte en dernier : on la retrouve en revenant à la galerie.
+let lastFamily = DRAWING_FAMILIES[0].id
+
 export function renderColoring(app, game, { mode = 'libre' } = {}) {
   const life = lifecycle()
   const magic = mode === 'magique'
   const zh = mode === 'zh'
 
   // ---------- Choix du dessin ----------
-  function gallery() {
+  // Plus de 100 dessins : rangés en familles, une famille à la fois (onglets en haut).
+  function gallery({ family = lastFamily, firstVisit = true } = {}) {
+    const fam = DRAWING_FAMILIES.find((f) => f.id === family) ?? DRAWING_FAMILIES[0]
+    lastFamily = fam.id
     const done = (d) => {
       const fills = store.state.coloring[saveKey(mode, d.id)] ?? {}
       return magic && regionsOf(d).every((r) => fills[r.i] === r.color)
@@ -77,9 +84,15 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
     app.innerHTML = `
       <div class="screen studio">
         ${studioTop(game)}
-        <p class="studio-hint">Choisis un dessin !</p>
+        <nav class="gallery-tabs" aria-label="Familles de dessins">
+          ${DRAWING_FAMILIES.map(
+            (f) => `<button type="button" class="gallery-tab ${f.id === fam.id ? 'is-on' : ''}" data-family="${f.id}"
+              aria-label="${f.name}" aria-pressed="${f.id === fam.id}"><span aria-hidden="true">${f.emoji}</span></button>`,
+          ).join('')}
+        </nav>
+        <p class="studio-hint">${fam.name} · choisis un dessin !</p>
         <main class="gallery-grid">
-          ${DRAWINGS.map((d, i) => {
+          ${fam.drawings.map((d, i) => {
             const fills = store.state.coloring[saveKey(mode, d.id)] ?? {}
             return `<button type="button" class="gallery-item" data-d="${d.id}" style="--i:${i}" aria-label="${d.name}">
               ${drawingSvg(d, { fills, bg: fills.bg ? COLORS[fills.bg].hex : null })}
@@ -94,6 +107,18 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
         open(DRAWINGS_BY_ID[b.dataset.d])
       }),
     )
+    app.querySelectorAll('[data-family]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (b.dataset.family === fam.id) return
+        sfx.tap()
+        gallery({ family: b.dataset.family, firstVisit: false })
+        window.scrollTo({ top: 0 })
+      }),
+    )
+    if (!firstVisit) {
+      say(fam.name)
+      return
+    }
     say(
       magic
         ? 'Le coloriage magique ! Chaque numéro a sa couleur. Choisis un dessin.'
@@ -168,6 +193,8 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
       </div>`
 
     const svg = app.querySelector('svg.drawing')
+    // Un numéro caché sous une autre forme, ou collé à un autre, va là où on le voit bien.
+    if (magic) fitLabels(svg)
     const bgRect = svg.querySelector('[data-bg]')
     const shapeOf = (i) => svg.querySelector(`[data-r="${i}"]`)
     const zhChip = app.querySelector('[data-zh]')
