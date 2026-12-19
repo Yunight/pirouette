@@ -79,8 +79,8 @@ pas de « tirer pour rafraîchir », et la voix se tait quand on quitte l'appli.
 
 - **Essayer sur la tablette** (même Wi-Fi que l'ordinateur) : `npm run tablette`, puis ouvrir sur la
   tablette l'adresse « Network » affichée (par exemple `http://192.168.1.20:5173`).
-- **Pour tous les jours** : `npm run build`, puis mettre le dossier `dist/` sur un hébergement
-  statique en HTTPS (Netlify, GitHub Pages, Vercel…). Sur la tablette, l'ajouter à l'écran d'accueil
+- **Pour tous les jours** : ouvrir https://yunight.github.io/pirouette/ sur la tablette et l'ajouter
+  à l'écran d'accueil
   (Safari : Partager › Sur l'écran d'accueil ; Chrome : ⋮ › Installer l'application). Elle s'ouvre
   alors en plein écran, avec l'icône de la chouette, et marche même sans internet (copie gardée par
   `sw.js`, généré à la compilation).
@@ -88,6 +88,14 @@ pas de « tirer pour rafraîchir », et la voix se tait quand on quitte l'appli.
   « Épinglage d'application ».
 
 Les icônes se régénèrent avec `npm run icons`.
+
+## Mise en ligne
+
+Pirouette est en ligne sur GitHub Pages : https://yunight.github.io/pirouette/
+
+Chaque envoi sur la branche `main` la remet en ligne tout seul (action
+`.github/workflows/deploy.yml`) : les tests doivent passer, puis l'appli est compilée et publiée.
+On peut aussi relancer la mise en ligne à la main depuis l'onglet « Actions » du dépôt.
 
 ## Ajouter un jeu
 
