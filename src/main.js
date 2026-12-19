@@ -8,6 +8,8 @@ import { unlockSpeech } from './lib/speech.js'
 import { setupTablet } from './lib/tablet.js'
 import { unlockAudio, sfx } from './lib/sound.js'
 import { defineRoute, startRouter } from './lib/router.js'
+import { installPress } from './lib/motion.js'
+import { icon } from './components/icon.js'
 import { mascotSvg } from './components/mascot.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
@@ -20,10 +22,11 @@ defineRoute(/^#?\/?$/, renderHome)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
 defineRoute(/^#\/jeu\/([\w-]+)$/, renderPlay)
-defineRoute(/^#\/album$/, renderAlbum)
+defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)
 defineRoute(/^#\/parents$/, renderParents)
 
 const app = document.getElementById('app')
+installPress()
 
 // Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).
 function splash() {
@@ -32,11 +35,11 @@ function splash() {
     .map((c) => `<span>${c}</span>`)
     .join('')
   app.innerHTML = `
-    <button type="button" class="splash" data-start aria-label="Commencer à jouer">
+    <button type="button" class="splash" data-start data-no-press aria-label="Commencer à jouer">
       <div class="mascot-wrap splash-mascot">${mascotSvg()}</div>
       <h1 class="splash-title rainbow">${title}</h1>
-      <p class="splash-sub">Les lettres et les nombres en s'amusant</p>
-      <span class="btn btn-primary btn-xl rounded-full shadow-pop splash-go text-2xl px-12">▶ Jouer</span>
+      <p class="splash-sub">Apprendre en s'amusant</p>
+      <span class="btn btn-primary btn-xl rounded-full shadow-pop splash-go text-2xl px-12">${icon('play')} Jouer</span>
     </button>`
   app.querySelector('[data-start]').addEventListener(
     'click',

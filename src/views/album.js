@@ -1,36 +1,96 @@
 import { STICKERS } from '../data/stickers.js'
+import { GENERATIONS, POKEMON, POKEMON_BY_ID } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { capitalize, nb } from '../lib/utils.js'
 import { backButton, restartAnim } from '../components/ui.js'
+import { pokemonImage } from '../components/pokemon.js'
 
-export function renderAlbum(app) {
-  const owned = new Set(store.state.stickers)
-  const n = owned.size
+/** L'album : les autocollants (#/album) et les Pokémon gagnés aux sans-faute (#/album/pokemon). */
+export function renderAlbum(app, tab) {
+  const isPoke = tab === 'pokemon'
+  const stickers = new Set(store.state.stickers)
+  const pokemon = new Set(store.state.pokemon)
+  const total = isPoke ? POKEMON.length : STICKERS.length
+  const n = isPoke ? pokemon.size : stickers.size
 
   app.innerHTML = `
     <div class="screen">
       <header class="topbar">
         ${backButton('#/', 'Accueil')}
-        <h1 class="world-heading">📒 Mes autocollants</h1>
-        <span class="badge badge-xl badge-primary font-bold">${n} / ${STICKERS.length}</span>
+        <h1 class="world-heading">📒 Mon album</h1>
+        <span class="badge badge-xl badge-primary font-bold">${n} / ${total}</span>
       </header>
-      <progress class="progress progress-primary h-4 w-full bg-white" value="${n}" max="${STICKERS.length}"></progress>
-      ${
-        n === 0
-          ? '<div class="alert bg-white border-0 shadow-pop text-lg"><span>🎁</span><span>Termine une partie pour gagner ton premier autocollant !</span></div>'
-          : ''
-      }
-      <main class="album-grid">
-        ${STICKERS.map((s, i) =>
-          owned.has(s.id)
-            ? `<button type="button" class="sticker" data-id="${s.id}" style="--r:${((i * 37) % 15) - 7}deg; --i:${i}" aria-label="${s.n}">${s.e}</button>`
-            : '<div class="sticker sticker-empty" aria-hidden="true">?</div>',
-        ).join('')}
-      </main>
-    </div>`
+      <nav class="album-tabs" aria-label="Pages de l'album">
+        <a href="#/album" class="album-tab ${isPoke ? '' : 'is-on'}" ${isPoke ? '' : 'aria-current="page"'}>
+          <span aria-hidden="true">🦄</span> Autocollants <b>${stickers.size}</b>
+        </a>
+        <a href="#/album/pokemon" class="album-tab ${isPoke ? 'is-on' : ''}" ${isPoke ? 'aria-current="page"' : ''}>
+          <span aria-hidden="true">⚡</span> Pokémon <b>${pokemon.size}</b>
+        </a>
+      </nav>
+      <progress class="progress progress-primary h-4 w-full bg-white" value="${n}" max="${total}"></progress>
+      ${isPoke ? pokemonPage(pokemon) : stickerPage(stickers)}
+    </div>
+    <dialog class="modal" data-poke-dialog>
+      <div class="modal-box poke-detail" data-poke-detail></div>
+      <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+    </dialog>`
 
+  if (isPoke) bindPokemon(app, pokemon)
+  else bindStickers(app)
+
+  say(isPoke ? pokemonIntro(pokemon.size) : stickerIntro(stickers.size))
+}
+
+function stickerPage(owned) {
+  return `
+    ${
+      owned.size === 0
+        ? '<div class="alert bg-white border-0 shadow-pop text-lg"><span>🎁</span><span>Termine une partie pour gagner ton premier autocollant !</span></div>'
+        : ''
+    }
+    <main class="album-grid">
+      ${STICKERS.map((s, i) =>
+        owned.has(s.id)
+          ? `<button type="button" class="sticker" data-id="${s.id}" style="--r:${((i * 37) % 15) - 7}deg; --i:${i}" aria-label="${s.n}">${s.e}</button>`
+          : '<div class="sticker sticker-empty" aria-hidden="true">?</div>',
+      ).join('')}
+    </main>`
+}
+
+function pokemonPage(owned) {
+  return `
+    ${
+      owned.size === 0
+        ? '<div class="alert bg-white border-0 shadow-pop text-lg"><span>⭐</span><span>Fais un sans-faute (les 5 étoiles !) pour gagner ton premier Pokémon.</span></div>'
+        : ''
+    }
+    ${GENERATIONS.map((g) => {
+      const list = POKEMON.filter((p) => p.gen === g.n)
+      const have = list.filter((p) => owned.has(p.id)).length
+      return `
+        <section class="poke-gen">
+          <h2 class="poke-gen-title">${g.title} <span class="badge badge-lg bg-white border-0 font-bold">${have} / ${list.length}</span></h2>
+          <div class="album-grid poke-grid">
+            ${list
+              .map((p) =>
+                owned.has(p.id)
+                  ? `<button type="button" class="poke-card" data-poke="${p.id}" aria-label="${p.name}">
+                       ${pokemonImage(p)}<span class="poke-name">${p.name}</span>
+                     </button>`
+                  : `<button type="button" class="poke-card poke-empty" data-locked aria-label="Pokémon numéro ${p.id}, pas encore gagné">
+                       ${pokemonImage(p, '', false, true)}<span class="poke-name">n° ${p.id}</span>
+                     </button>`,
+              )
+              .join('')}
+          </div>
+        </section>`
+    }).join('')}`
+}
+
+function bindStickers(app) {
   app.querySelectorAll('.sticker[data-id]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const s = STICKERS.find((x) => x.id === btn.dataset.id)
@@ -39,12 +99,52 @@ export function renderAlbum(app) {
       say(`${capitalize(s.n)} !`)
     }),
   )
+}
 
-  say(
-    n === 0
-      ? 'Ton album est encore vide. Joue pour gagner des autocollants !'
-      : n === STICKERS.length
-        ? 'Waouh ! Tu as tous les autocollants ! Tu es trop fort !'
-        : `Tu as ${nb(n)} autocollant${n > 1 ? 's' : ''} ! Touche-les pour les écouter.`,
-  )
+function bindPokemon(app) {
+  const dialog = app.querySelector('[data-poke-dialog]')
+  const detail = app.querySelector('[data-poke-detail]')
+  app.querySelector('.screen').addEventListener('click', (e) => {
+    const card = e.target.closest('.poke-card')
+    if (!card) return
+    if (card.hasAttribute('data-locked')) {
+      sfx.tap()
+      restartAnim(card, 'shake')
+      say('Ce Pokémon se cache encore ! Fais un sans faute pour le découvrir.')
+      return
+    }
+    const p = POKEMON_BY_ID[card.dataset.poke]
+    sfx.pop()
+    detail.innerHTML = `
+      ${pokemonImage(p, 'poke-big', true)}
+      <p class="poke-detail-name">${p.name}</p>
+      <p class="poke-detail-num">n° ${p.id}</p>
+      <button type="button" class="btn btn-secondary btn-lg rounded-full shadow-pop" data-say-again>🔊 Encore</button>`
+    detail.querySelector('[data-say-again]').addEventListener('click', () => say(p.say))
+    dialog.showModal()
+    say(p.say)
+  })
+  // Toucher la grande image redit aussi le nom.
+  detail.addEventListener('click', (e) => {
+    if (!e.target.closest('.poke-img')) return
+    const p = POKEMON_BY_ID[e.target.closest('.poke-img').dataset.n]
+    restartAnim(e.target.closest('.poke-img'), 'wiggle')
+    say(p.say)
+  })
+}
+
+function stickerIntro(n) {
+  return n === 0
+    ? 'Ton album est encore vide. Joue pour gagner des autocollants !'
+    : n === STICKERS.length
+      ? 'Waouh ! Tu as tous les autocollants ! Tu es trop fort !'
+      : `Tu as ${nb(n)} autocollant${n > 1 ? 's' : ''} ! Touche-les pour les écouter.`
+}
+
+function pokemonIntro(n) {
+  return n === 0
+    ? 'Pour gagner un Pokémon, il faut faire un sans faute : toutes les étoiles !'
+    : n === POKEMON.length
+      ? 'Incroyable ! Tu as tous les Pokémon !'
+      : `Tu as ${nb(n)} Pokémon ! Touche-les pour entendre leur nom.`
 }

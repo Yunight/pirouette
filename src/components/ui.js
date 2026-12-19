@@ -1,4 +1,5 @@
 // Petits morceaux d'interface réutilisés par plusieurs écrans.
+import { icon } from './icon.js'
 
 export function levelStars(level, max = 3) {
   const stars = Array.from(
@@ -9,7 +10,7 @@ export function levelStars(level, max = 3) {
 }
 
 export function backButton(href, label = 'Retour') {
-  return `<a href="${href}" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" aria-label="${label}">⬅️</a>`
+  return `<a href="${href}" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" aria-label="${label}">${icon('back')}</a>`
 }
 
 export function starsBadge(stars) {

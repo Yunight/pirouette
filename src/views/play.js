@@ -1,13 +1,16 @@
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
 import { GAMES_BY_ID } from '../games/index.js'
 import { store } from '../lib/store.js'
-import { say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
 import { nb, palettes, pick, sleep } from '../lib/utils.js'
 import { refresh } from '../lib/router.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, levelStars, restartAnim } from '../components/ui.js'
+import { icon } from '../components/icon.js'
+import { pokemonImage } from '../components/pokemon.js'
+import { enter, pop } from '../lib/motion.js'
 import { renderExplore } from './explore.js'
 import { renderStudio } from './studio/index.js'
 import { sayZh } from '../lib/zh.js'
@@ -51,7 +54,7 @@ export function renderPlay(app, id) {
         </div>
         <div class="chat-bubble bubble bg-white">
           <span data-prompt></span>
-          <button type="button" class="btn btn-circle btn-secondary btn-lg align-middle ml-1 text-xl" data-repeat aria-label="Répéter la consigne">🔊</button>
+          <button type="button" class="btn btn-circle btn-secondary btn-lg align-middle ml-1 text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
         </div>
       </section>
       <section class="visual-zone" data-visual></section>
@@ -67,7 +70,9 @@ export function renderPlay(app, id) {
   const zones = { visual: visualEl, choices: choicesEl }
 
   // Jeux du chinois : la consigne en français, puis le mot en chinois.
-  const speak = (text, q) => say(text).then((ended) => (ended && q?.zh ? sayZh(q.zh, { interrupt: false }) : ended))
+  // Le mot chinois vient après un petit silence : le temps d'écouter la consigne.
+  const speak = (text, q) =>
+    say(text).then(async (ended) => (ended && q?.zh ? (await pause()) && sayZh(q.zh, { interrupt: false }) : ended))
   const speakPrompt = () => current && speak(current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
@@ -110,6 +115,7 @@ export function renderPlay(app, id) {
           }>${c.label}</button>`,
       )
       .join('')}</div>`
+    enter(choicesEl, '.choice')
     choicesEl.querySelectorAll('.choice').forEach((btn) =>
       btn.addEventListener('click', () => {
         if (!current || current.locked || btn.disabled) return
@@ -175,6 +181,7 @@ export function renderPlay(app, id) {
 
     const praise = pick(PRAISES)
     promptEl.innerHTML = `${praise} ${firstTry ? '⭐' : '🎉'}`
+    pop(promptEl.closest('.bubble'), 0.9)
     const said = say(`${praise} ${q.success ?? ''}`).then((ended) => ended && q.zhAfter && sayZh(q.zhAfter, { interrupt: false }))
     await Promise.all([said, sleep(1300)])
     if (!alive || current?.q !== q) return
@@ -210,11 +217,13 @@ export function renderPlay(app, id) {
     const levelUp = change > 0 ? store.game(id).level : 0
     const sticker = store.awardSticker()
     if (!sticker) store.addStars(3)
+    // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
+    const pokemon = stars === TOTAL ? store.awardPokemon() : null
     mascot.destroy()
-    renderReward({ stars, levelUp, sticker })
+    renderReward({ stars, levelUp, sticker, pokemon })
   }
 
-  function renderReward({ stars, levelUp, sticker }) {
+  function renderReward({ stars, levelUp, sticker, pokemon }) {
     const title = stars >= 4 ? 'Bravo !' : stars >= 2 ? 'Bien joué !' : 'Tu as fini !'
     const text =
       stars === TOTAL
@@ -239,19 +248,30 @@ export function renderPlay(app, id) {
           </div>
           <p class="reward-text">${text}</p>
           ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
-          <div data-sticker-zone class="min-h-40 grid place-items-center">
+          <div class="reward-prizes">
+            <div data-sticker-zone class="min-h-40 grid place-items-center">
+              ${
+                sticker
+                  ? `<button type="button" class="pochette" data-pochette aria-label="Ouvrir la pochette surprise">
+                       <span class="pochette-art">🎁</span><span class="pochette-label">Touche la pochette surprise !</span>
+                     </button>`
+                  : '<p class="text-xl font-semibold">🏆 Tu as tous les autocollants ! +3 étoiles</p>'
+              }
+            </div>
             ${
-              sticker
-                ? `<button type="button" class="pochette" data-pochette aria-label="Ouvrir la pochette surprise">
-                     <span class="pochette-art">🎁</span><span class="pochette-label">Touche la pochette surprise !</span>
-                   </button>`
-                : '<p class="text-xl font-semibold">🏆 Tu as tous les autocollants ! +3 étoiles</p>'
+              pokemon
+                ? `<div data-pokemon-zone class="min-h-40 grid place-items-center">
+                     <button type="button" class="pochette pochette-gold" data-pokeball aria-label="Ouvrir la pochette dorée">
+                       <span class="pochette-art">🎁</span><span class="pochette-label">Sans-faute ! Un Pokémon !</span>
+                     </button>
+                   </div>`
+                : ''
             }
           </div>
           <div class="reward-actions">
-            <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>🔁 Rejouer</button>
-            <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">🎮 Autres jeux</a>
-            <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop" aria-label="Accueil">🏠</a>
+            <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${icon('replay')} Rejouer</button>
+            <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${icon('games')} Autres jeux</a>
+            <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>
           </div>
         </div>
       </div>`
@@ -267,6 +287,7 @@ export function renderPlay(app, id) {
       spoken,
       levelUp ? `Tu passes au niveau ${levelUp} ! C'est un peu plus difficile maintenant.` : '',
       sticker ? 'Touche la pochette surprise !' : '',
+      pokemon ? 'Sans faute ! Un Pokémon se cache dans la pochette dorée !' : '',
     ].join(' ')
     later(() => say(message), 400)
 
@@ -278,11 +299,24 @@ export function renderPlay(app, id) {
         <div class="sticker-reveal">
           <span class="sticker-big">${sticker.e}</span>
           <p class="text-xl font-bold">Nouvel autocollant !</p>
-          <a href="#/album" class="btn btn-accent rounded-full shadow-pop">📒 Voir mon album</a>
+          <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
         </div>`
       burst(zone)
       mascot.mood('happy')
       say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
+    })
+    app.querySelector('[data-pokeball]')?.addEventListener('click', () => {
+      const zone = app.querySelector('[data-pokemon-zone]')
+      sfx.magic()
+      zone.innerHTML = `
+        <div class="sticker-reveal">
+          ${pokemonImage(pokemon, 'poke-big', true)}
+          <p class="text-xl font-bold">${pokemon.name}</p>
+          <a href="#/album/pokemon" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Mes Pokémon</a>
+        </div>`
+      burst(zone)
+      mascot.mood('happy')
+      say(`Tu as gagné | ${pokemon.say} !`)
     })
   }
 

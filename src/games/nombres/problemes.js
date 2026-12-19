@@ -122,7 +122,7 @@ export default {
       key: `${a}${remove ? '-' : '+'}${b}`,
       kind: 'number',
       prompt: `${capitalize(story)} ${question}`,
-      speech: `${story} ${question}`,
+      speech: `${story} | ${question}`,
       again: question,
       visual,
       choices: numberChoices(answer, level >= 4 ? 4 : 3, 1, level === 4 ? 20 : 10, 2).map((v) => ({ value: v, label: String(v) })),

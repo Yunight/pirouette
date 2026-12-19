@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
 import { ALPHABET } from '../src/data/letters.js'
 import { PATTERNS } from '../src/games/nombres/suites.js'
+import { shareProblem } from '../src/games/nombres/partage.js'
 
 const RUNS = 400
 const scored = GAMES.filter((g) => !g.explore && !g.studio)
@@ -23,7 +24,7 @@ describe('registre', () => {
     expect(new Set(GAMES.map((g) => g.id)).size).toBe(GAMES.length)
     for (const g of GAMES) {
       expect(g.title, g.id).toBeTruthy()
-      expect(['lettres', 'nombres', 'atelier', 'chinois'], g.id).toContain(g.world)
+      expect(['lettres', 'nombres', 'singapour', 'montessori', 'atelier', 'chinois'], g.id).toContain(g.world)
       expect(g.skill, g.id).toBeTruthy()
       if (!g.explore && !g.studio) {
         expect(g.levels, g.id).toBeGreaterThanOrEqual(1)
@@ -190,5 +191,61 @@ describe('règles pédagogiques', () => {
       expect(q.choices.map((c) => c.value)).toContain(q.zh.key)
       expect(new Set(q.choices.map((c) => c.value)).size).toBe(q.choices.length)
     }
+  })
+
+  it('additions : la réponse est la somme, le total reste dans la plage du niveau', () => {
+    const max = [5, 7, 10, 10, 15]
+    for (let level = 1; level <= 5; level++) {
+      for (const q of play(GAMES_BY_ID.additions, level)) {
+        const [a, b] = q.key.split('+').map(Number)
+        expect(q.answer).toBe(a + b)
+        expect(q.answer).toBeLessThanOrEqual(max[level - 1])
+        expect(q.speech).toContain('|')
+      }
+    }
+  })
+
+  it('soustractions : il reste toujours au moins un objet, jamais de nombre négatif', () => {
+    for (let level = 1; level <= 5; level++) {
+      for (const q of play(GAMES_BY_ID.soustractions, level)) {
+        const [a, b] = q.key.split('-').map(Number)
+        expect(q.answer).toBe(a - b)
+        expect(q.answer).toBeGreaterThanOrEqual(1)
+        for (const c of q.choices) expect(c.value).toBeGreaterThanOrEqual(0)
+      }
+    }
+    // Jusqu'au niveau 3, ce qu'on enlève est barré ; ensuite il faut l'enlever dans sa tête.
+    expect(play(GAMES_BY_ID.soustractions, 2, 20).every((q) => q.visual.includes('obj-crossed'))).toBe(true)
+    expect(play(GAMES_BY_ID.soustractions, 4, 20).some((q) => q.visual.includes('obj-crossed'))).toBe(false)
+  })
+
+  it('paquets : des paquets tous pareils, écrits comme une addition répétée', () => {
+    for (let level = 1; level <= 5; level++) {
+      for (const q of play(GAMES_BY_ID.paquets, level)) {
+        const [g, k] = q.key.split('x').map(Number)
+        expect(q.answer).toBe(g * k)
+        expect(q.answer).toBeLessThanOrEqual(20)
+        expect(q.visual).toContain(Array(g).fill(k).join(' + '))
+      }
+    }
+  })
+
+  it('partage : chacun peut en avoir autant, sans reste', () => {
+    for (let level = 1; level <= 5; level++) {
+      for (const q of play(GAMES_BY_ID.partage, level)) {
+        const [k, per] = q.key.split(':').map(Number)
+        expect(q.answer).toBe(per)
+        expect(k * per).toBeLessThanOrEqual(20)
+        if (level <= 2) expect(k).toBe(2)
+      }
+    }
+  })
+
+  it('partage : Pirouette dit ce qui ne va pas', () => {
+    const friends = [{ n: 'le lapin' }, { n: "l'ours" }]
+    const treat = { s: 'bonbon', p: 'bonbons', f: false }
+    expect(shareProblem(2, [1, 1], friends, treat)).toMatch(/reste encore 2 bonbons/)
+    expect(shareProblem(0, [3, 1], friends, treat)).toBe("Ce n'est pas juste ! Le lapin en a 3, mais l'ours en a 1.")
+    expect(shareProblem(0, [2, 2], friends, treat)).toBeNull()
   })
 })

@@ -8,6 +8,7 @@ import { sayFrZh, sayZh, zhApproximate } from '../../lib/zh.js'
 import { restartAnim } from '../../components/ui.js'
 import { paintBlob, theColor } from '../../games/chinois/ecoute-couleur.js'
 import { lifecycle, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 // Les points du nombre ; au-delà de 10, deux rangées de 10 (une dizaine pleine, puis le reste).
 const dots = (n) => `<span class="zh-dots ${n > 10 ? 'zh-dots-wide' : ''}" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`
@@ -23,7 +24,7 @@ export function renderZhDiscovery(app, game) {
   // Les nombres ont deux pages : de 1 à 10, puis de 11 à 20.
   const pages = numbers ? [ZH_NUMBERS, ZH_TEENS] : [ZH_COLORS]
   let items = pages[0]
-  const chantLabel = numbers ? '🎵 Compte en chinois' : '🎵 Toutes les couleurs'
+  const chantLabel = `${icon('music')} ${numbers ? 'Compte en chinois' : 'Toutes les couleurs'}`
   let token = 0
 
   const keys = () =>
@@ -110,12 +111,12 @@ export function renderZhDiscovery(app, game) {
 
   function stopChant() {
     token++
-    chantBtn.textContent = chantLabel
+    chantBtn.innerHTML = chantLabel
   }
 
   async function chant() {
     const my = ++token
-    chantBtn.textContent = '⏹ Stop'
+    chantBtn.innerHTML = `${icon('stop')} Stop`
     for (let i = 0; i < items.length; i++) {
       if (!life.alive() || my !== token) return
       show(i)

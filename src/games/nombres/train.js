@@ -38,7 +38,7 @@ export default {
       key: start,
       kind: 'number',
       prompt: backwards ? 'Le train recule ! Quel nombre manque ?' : 'Quel nombre manque dans le train ?',
-      speech: `${backwards ? 'Attention, on compte à rebours ! ' : ''}Quel nombre manque dans le train ? ${seq.map((v, i) => (i === miss ? 'hum hum' : v)).join(', ')}.`,
+      speech: `${backwards ? 'Attention, on compte à rebours ! ' : ''}Quel nombre manque dans le train ? | ${seq.map((v, i) => (i === miss ? '|' : v)).join(', ')}.`,
       visual: train(false),
       afterHtml: train(true),
       choices: numberChoices(answer, level >= 4 ? 4 : 3, 1, max, 3).map((v) => ({ value: v, label: String(v) })),

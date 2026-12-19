@@ -7,6 +7,7 @@ import { burst } from '../../lib/fx.js'
 import { pickAvoiding, sample, shuffle } from '../../lib/utils.js'
 import { levelStars } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
+import { icon } from '../../components/icon.js'
 
 export const ANIMALS = [
   ['🐱', 'le chat'],
@@ -157,7 +158,7 @@ export function renderMemory(app, game) {
                     text: 'Tu as trouvé toutes les paires !',
                     speech: 'Bravo ! Tu as trouvé toutes les paires !',
                     again: start,
-                    againLabel: '🃏 On rejoue',
+                    againLabel: `${icon('replay')} On rejoue`,
                   }),
                 900,
               )

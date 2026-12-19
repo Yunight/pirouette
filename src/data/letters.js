@@ -5,10 +5,11 @@ export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
  * Uniquement des écritures qu'une voix sait lire : de vrais mots qui ont le bon son
  * (« elle » pour L, « aime » pour M…) ou des écritures régulières (« bé », « zède »).
  * Jamais d'écriture inventée comme « èl » : certaines voix l'épellent (« e accent grave, l »).
+ * Q s'écrit « cu » (comme dans « cube ») : « ku » était lu à l'anglaise, « cou ».
  */
 export const LETTER_NAMES = {
   A: 'a', B: 'bé', C: 'cé', D: 'dé', E: 'euh', F: 'effe', G: 'gé', H: 'hache', I: 'i',
-  J: 'ji', K: 'ka', L: 'elle', M: 'aime', N: 'haine', O: 'o', P: 'pé', Q: 'ku', R: 'erre',
+  J: 'ji', K: 'ka', L: 'elle', M: 'aime', N: 'haine', O: 'o', P: 'pé', Q: 'cu', R: 'erre',
   S: 'esse', T: 'thé', U: 'u', V: 'vé', W: 'double vé', X: 'ixe', Y: 'i grec', Z: 'zède',
 }
 

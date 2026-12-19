@@ -5,6 +5,7 @@ import { sfx } from '../../lib/sound.js'
 import { burst, celebrate } from '../../lib/fx.js'
 import { bindMascot, mascotSvg } from '../../components/mascot.js'
 import { backButton } from '../../components/ui.js'
+import { icon } from '../../components/icon.js'
 
 /** Barre du haut : retour, titre, et ce qu'on veut à droite. */
 export function studioTop(game, { right = '', back = '', title = '' } = {}) {
@@ -18,7 +19,7 @@ export function studioTop(game, { right = '', back = '', title = '' } = {}) {
 
 /** Bouton « retour » qui reste sur le même écran (par exemple : revenir aux dessins). */
 export const backHere = (label = 'Retour') =>
-  `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl" data-back aria-label="${label}">⬅️</button>`
+  `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-back aria-label="${label}">${icon('back')}</button>`
 
 /**
  * Minuteries et écouteurs annulés quand on quitte l'écran,
@@ -63,9 +64,9 @@ export function lifecycle() {
  * La fête de fin d'activité : étoiles, niveau débloqué, pochette surprise (une fois sur trois).
  * again() relance l'activité.
  */
-export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text = '', speech = '', again, againLabel = '🔁 Encore' }) {
+export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text = '', speech = '', again, againLabel = `${icon('replay')} Encore` }) {
   const { levelUp, sticker } = store.finishActivity(game.id, { stars, maxLevel: game.levels ?? 0 })
-  const more = game.world === 'atelier' ? '🎨 Autres activités' : '🎮 Autres jeux'
+  const more = `${icon('games')} ${game.world === 'atelier' ? 'Autres activités' : 'Autres jeux'}`
   const overlay = document.createElement('div')
   overlay.className = 'done-overlay'
   overlay.innerHTML = `
@@ -89,7 +90,7 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
       <div class="reward-actions">
         <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${againLabel}</button>
         <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${more}</a>
-        <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop" aria-label="Accueil">🏠</a>
+        <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>
       </div>
     </div>`
   ;(app.querySelector('.screen') ?? app).append(overlay)
@@ -120,7 +121,7 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
       <div class="sticker-reveal">
         <span class="sticker-big">${sticker.e}</span>
         <p class="text-xl font-bold">Nouvel autocollant !</p>
-        <a href="#/album" class="btn btn-accent rounded-full shadow-pop">📒 Voir mon album</a>
+        <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
       </div>`
     burst(zone)
     mascot.mood('happy')

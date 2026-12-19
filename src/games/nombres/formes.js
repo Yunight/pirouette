@@ -80,7 +80,7 @@ export default {
       key: target,
       kind: 'shape',
       prompt: `Touche ${name} !`,
-      speech: `Touche ${name} !`,
+      speech: `Touche | ${name} !`,
       choices: list.map((s, i) => ({ value: s, label: shapeSvg(s, colors[i], opts(s)), aria: NAMES[s] })),
       answer: target,
       success: turned && target === 'carre' ? `Même tourné, c'est toujours un carré ! ${FACTS.carre}` : FACTS[target],

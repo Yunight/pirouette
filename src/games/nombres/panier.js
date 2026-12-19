@@ -1,5 +1,6 @@
 import { BASKET_OBJECTS } from '../../data/objects.js'
 import { nb, noun, pick, pickAvoiding, range } from '../../lib/utils.js'
+import { icon } from '../../components/icon.js'
 
 export default {
   id: 'panier',
@@ -24,8 +25,8 @@ export default {
       answer: n,
       supply,
       prompt: `Mets <b class="text-primary text-3xl align-middle">${n}</b> ${obj.e} dans le panier`,
-      speech: `Mets ${what(n)} dans le panier. Puis, appuie sur le bouton vert !`,
-      again: `Il faut ${what(n)}.`,
+      speech: `Mets | ${what(n)} dans le panier. Puis, appuie sur le bouton vert !`,
+      again: `Il faut | ${what(n)}.`,
       success: `Il y a bien ${what(n)} dans le panier !`,
 
       mount(zones, api) {
@@ -41,7 +42,7 @@ export default {
               <div class="basket-art" aria-hidden="true">🧺</div>
             </div>
           </div>`
-        zones.choices.innerHTML = `<div class="flex justify-center"><button type="button" class="btn btn-success btn-xl rounded-full shadow-pop text-white text-2xl px-10" data-validate>✅ C'est fini !</button></div>`
+        zones.choices.innerHTML = `<div class="flex justify-center"><button type="button" class="btn btn-success btn-xl rounded-full shadow-pop text-white text-2xl px-10" data-validate>${icon('check')} C'est fini !</button></div>`
 
         const supplyEl = zones.visual.querySelector('.supply')
         const basketEl = zones.visual.querySelector('.basket-items')

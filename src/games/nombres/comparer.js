@@ -42,7 +42,7 @@ export default {
       key: `${a}-${b}`,
       kind: 'group',
       prompt: more ? `Où y a-t-il <b>le plus</b> de ${obj.p} ?` : `Où y a-t-il <b>le moins</b> de ${obj.p} ?`,
-      speech: more ? `Où y a-t-il le plus de ${obj.p} ?` : `Où y a-t-il le moins de ${obj.p} ?`,
+      speech: more ? `Où y a-t-il | le plus de ${obj.p} ?` : `Où y a-t-il | le moins de ${obj.p} ?`,
       choices: [
         { value: 'left', label: group(a), aria: 'groupe de gauche' },
         { value: 'right', label: group(b), aria: 'groupe de droite' },

@@ -43,9 +43,9 @@ export default {
       kind: 'letter',
       prompt: reverse ? 'Trouve la même lettre en MAJUSCULE' : 'Trouve sa jumelle en minuscule',
       speech: reverse
-        ? `Voici la lettre ${name}, en minuscule. Trouve la même lettre, en majuscule !`
-        : `Voici la lettre ${name}, en majuscule. Trouve sa jumelle, en minuscule !`,
-      again: `La lettre ${name}.`,
+        ? `Voici la lettre | ${name}, en minuscule. Trouve la même lettre, en majuscule !`
+        : `Voici la lettre | ${name}, en majuscule. Trouve sa jumelle, en minuscule !`,
+      again: `La lettre | ${name}.`,
       visual: `<div class="big-letter">${shown}</div>`,
       afterHtml: `<div class="twins pop-in"><span class="big-letter">${target}</span><span class="twins-heart">💞</span><span class="big-letter">${target.toLowerCase()}</span></div>`,
       choices: shuffle([target, ...others]).map((l) => ({ value: l, label: fmt(l), aria: `lettre ${l}` })),

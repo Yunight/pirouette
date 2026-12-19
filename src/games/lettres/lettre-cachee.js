@@ -49,7 +49,7 @@ export default {
       key: target,
       kind: 'letter',
       prompt: backwards ? 'L’alphabet à l’envers ! Quelle lettre se cache ?' : 'Quelle lettre se cache dans la suite ?',
-      speech: `${backwards ? "Attention, l'alphabet est à l'envers ! " : ''}Quelle lettre se cache ? ${names.map((x, i) => (i === miss ? 'hum hum' : x)).join(', ')}.`,
+      speech: `${backwards ? "Attention, l'alphabet est à l'envers ! " : ''}Quelle lettre se cache ? | ${names.map((x, i) => (i === miss ? '|' : x)).join(', ')}.`,
       visual: strip(false),
       afterHtml: strip(true),
       choices: shuffle([target, ...others]).map((l) => ({ value: l, label: show(l), aria: `lettre ${l}` })),
