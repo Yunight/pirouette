@@ -20,11 +20,18 @@ const ARRIVE = { type: 'spring', visualDuration: 0.45, bounce: 0.3 }
 export const SCREEN_ITEMS = '.world-card, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
 
 // Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
-const settle = (anim, els) =>
-  Promise.resolve(anim).then(
-    () => els.forEach((el) => (el.style.removeProperty('transform'), el.style.removeProperty('opacity'))),
-    () => {},
-  )
+// Au plus tard après 1,5 s : une animation interrompue ne prévient pas toujours qu'elle a fini,
+// et son opacité restait collée sur le bouton (les réponses ne se grisaient pas toutes).
+const settle = (anim, els, wait = 1500) => {
+  let done = false
+  const release = () => {
+    if (done) return
+    done = true
+    els.forEach((el) => (el.style.removeProperty('transform'), el.style.removeProperty('opacity')))
+  }
+  Promise.resolve(anim).then(release, release)
+  setTimeout(release, wait)
+}
 
 /** Fait arriver des éléments l'un après l'autre (cartes d'un écran, réponses d'une question). */
 export function enter(root, selector = SCREEN_ITEMS) {
@@ -33,7 +40,8 @@ export function enter(root, selector = SCREEN_ITEMS) {
   if (!els.length) return
   // Cachés tout de suite : sinon ils clignotent avant leur tour dans la cascade.
   els.forEach((el) => (el.style.opacity = '0'))
-  settle(animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(0.045, { startDelay: 0.04 }) }), els)
+  const anim = animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(0.045, { startDelay: 0.04 }) })
+  settle(anim, els, 1500 + els.length * 45) // le dernier de la cascade part plus tard
 }
 
 /** Petit bond, pour attirer l'œil (bulle de Pirouette qui change de texte…). */

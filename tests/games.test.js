@@ -33,6 +33,13 @@ describe('registre', () => {
       }
     }
   })
+  it('chaque jeu à niveaux monte jusqu’à 10 étoiles', () => {
+    for (const g of GAMES.filter((x) => x.levels)) {
+      expect(g.levels, g.id).toBe(10)
+      expect(g.levelInfo?.length, g.id).toBe(10)
+      expect(new Set(g.levelInfo).size, `${g.id} : deux niveaux décrits pareil`).toBe(10)
+    }
+  })
 })
 
 for (const game of scored) {
@@ -268,5 +275,119 @@ describe('règles pédagogiques', () => {
         }
       }
     }
+  })
+})
+
+describe('niveaux défi (6 à 10)', () => {
+  const evalSum = (key) => key.split(/(?=[+-])/).reduce((t, part) => t + Number(part), 0)
+
+  it('compter : la bonne quantité, même avec deux sortes d’objets mélangés', () => {
+    for (const level of [6, 7, 8, 9, 10]) {
+      for (const q of play(GAMES_BY_ID.compter, level, 100)) {
+        expect(q.answer).toBeLessThanOrEqual(30)
+        const emoji = q.prompt.match(/\p{Extended_Pictographic}/u)?.[0]
+        if (level === 8 || level === 10) expect(q.visual.split(emoji).length - 1, q.prompt).toBe(q.answer)
+        else expect((q.visual.match(/class="obj"/g) || []).length).toBe(q.answer)
+      }
+    }
+  })
+
+  it('panier : assez de fruits de chaque sorte', () => {
+    for (const level of [6, 7, 8, 9, 10]) {
+      for (const q of play(GAMES_BY_ID.panier, level, 100)) {
+        for (const w of q.wants) expect(w.supply).toBeGreaterThanOrEqual(w.n + 2)
+        expect(q.wants.length).toBe(level >= 9 ? 2 : 1)
+        expect(q.answer).toBe(q.wants.reduce((t, w) => t + w.n, 0))
+      }
+    }
+  })
+
+  it('train : de 2 en 2, de 5 en 5, et à rebours jusqu’à 100', () => {
+    for (const level of [6, 7, 8, 9, 10]) {
+      for (const q of play(GAMES_BY_ID.train, level, 100)) {
+        expect(q.answer).toBeLessThanOrEqual(100)
+        for (const c of q.choices) expect(c.value).toBeGreaterThanOrEqual(1)
+        if (level === 8) expect(q.answer % 2).toBe(0)
+        if (level === 9) expect(q.answer % 5).toBe(0)
+      }
+    }
+  })
+
+  it('le plus, le moins : la réponse est bien le plus grand ou le plus petit', () => {
+    for (const level of [7, 8, 9, 10]) {
+      for (const q of play(GAMES_BY_ID.comparer, level, 100)) {
+        const values = q.choices.map((c) => c.value)
+        const more = /le plus grand|<b>le plus<\/b>/.test(q.prompt)
+        expect(q.answer).toBe(more ? Math.max(...values) : Math.min(...values))
+        expect(values.length).toBe(level === 8 || level === 9 ? 2 : 3)
+      }
+    }
+  })
+
+  it('additions et soustractions : le calcul est juste', () => {
+    for (const level of [6, 7, 8, 10]) {
+      for (const q of play(GAMES_BY_ID.additions, level, 100)) expect(evalSum(q.key)).toBe(q.answer)
+    }
+    for (const q of play(GAMES_BY_ID.additions, 9, 100)) expect(q.answer).toBe(Number(q.key.split('+')[1]))
+    for (const level of [6, 7, 9, 10]) {
+      for (const q of play(GAMES_BY_ID.soustractions, level, 100)) expect(evalSum(q.key)).toBe(q.answer)
+    }
+    for (const q of play(GAMES_BY_ID.soustractions, 7, 100)) {
+      const [a, b] = q.key.split('-').map(Number)
+      expect(a).toBe(2 * b)
+    }
+  })
+
+  it('paquets et partage : les nombres vont ensemble', () => {
+    for (const q of play(GAMES_BY_ID.paquets, 8, 100)) expect(q.answer).toBe(Number(q.key.split('x')[1].split('+')[0]))
+    for (const q of play(GAMES_BY_ID.paquets, 9, 100)) expect(q.answer).toBe(Number(q.key.split('x')[0]))
+    for (const q of play(GAMES_BY_ID.paquets, 10, 100)) {
+      const [g, rest] = q.key.split('x10+').map(Number)
+      expect(q.answer).toBe(g * 10 + rest)
+    }
+    for (const level of [7, 8]) {
+      for (const q of play(GAMES_BY_ID.partage, level, 100)) {
+        const [k, per] = q.key.split(':').map(Number)
+        expect(q.answer).toBe(per)
+        expect(k).toBeGreaterThanOrEqual(2)
+      }
+    }
+    const friends = [{ n: 'le lapin' }, { n: "l'ours" }]
+    const treat = { s: 'bonbon', p: 'bonbons', f: false }
+    // 7 bonbons pour 2 : 3 chacun, et il en reste un.
+    expect(shareProblem(1, [3, 3], friends, treat, 1)).toBeNull()
+    expect(shareProblem(3, [2, 2], friends, treat, 1)).toMatch(/reste encore/)
+  })
+
+  it('Singapour : passer par 10, les parties d’un tout', () => {
+    for (const q of play(GAMES_BY_ID['cadre-dix'], 8, 100)) {
+      const [a, b] = q.key.split('+').map(Number)
+      expect(a + b).toBe(q.answer)
+      expect(q.answer).toBeGreaterThan(10)
+    }
+    for (const q of play(GAMES_BY_ID['cadre-dix'], 7, 100)) expect(q.key + q.answer).toBe(20)
+    for (const q of play(GAMES_BY_ID['liens-nombres'], 10, 100)) {
+      const whole = Number(q.key.replace('paires', ''))
+      const [a, b] = q.answer.split('+').map(Number)
+      expect(a + b).toBe(whole)
+      for (const c of q.choices) if (c.value !== q.answer) expect(evalSum(c.value)).not.toBe(whole)
+    }
+  })
+
+  it('formes : les côtés et l’intrus', () => {
+    const sides = { triangle: 3, carre: 4, rectangle: 4, losange: 4, pentagone: 5, hexagone: 6 }
+    for (const q of play(GAMES_BY_ID.formes, 7, 100)) expect(q.answer).toBe(sides[q.key])
+    for (const q of play(GAMES_BY_ID.formes, 8, 100)) {
+      expect(q.choices.filter((c) => c.value === 'intrus')).toHaveLength(1)
+      expect(q.choices.filter((c) => c.aria !== q.choices.find((x) => x.value === 'intrus').aria)).toHaveLength(4)
+    }
+  })
+
+  it('chinois : les nombres jusqu’à 99 se construisent comme « trois-dix-cinq »', async () => {
+    const { zhNumber } = await import('../src/data/chinese.js')
+    expect(zhNumber(35).zh).toBe('三十五')
+    expect(zhNumber(40).zh).toBe('四十')
+    expect(zhNumber(99).py).toBe('jiǔ shí jiǔ')
+    for (const q of play(GAMES_BY_ID['zh-ecoute-nombre'], 10, 100)) expect(q.answer).toBeLessThanOrEqual(99)
   })
 })

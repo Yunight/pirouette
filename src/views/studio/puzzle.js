@@ -10,7 +10,20 @@ import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
 
 /** Colonnes × rangées selon le niveau : 4, 6, 9, 12 puis 16 pièces. */
-export const PUZZLE_GRIDS = { 1: [2, 2], 2: [3, 2], 3: [3, 3], 4: [4, 3], 5: [4, 4] }
+export const PUZZLE_GRIDS = {
+  1: [2, 2],
+  2: [3, 2],
+  3: [3, 3],
+  4: [4, 3],
+  5: [4, 4],
+  6: [5, 4],
+  7: [5, 5],
+  8: [5, 4],
+  9: [5, 5],
+  10: [5, 5],
+}
+/** Le dessin en fond du plateau : très pâle aux niveaux 8 et 9, absent au niveau 10 (un petit modèle à côté). */
+export const PUZZLE_GHOST = { 8: 'faint', 9: 'faint', 10: 'none' }
 
 let lastDrawing = null
 
@@ -31,6 +44,7 @@ export function renderPuzzle(app, game) {
     const level = store.game(game.id).level
     const [cols, rows] = PUZZLE_GRIDS[level] ?? PUZZLE_GRIDS[1]
     const n = cols * rows
+    const ghost = PUZZLE_GHOST[level]
     const drawing = pickAvoiding(PUZZLE_DRAWINGS, [lastDrawing], (d) => d.id)
     lastDrawing = drawing.id
     const pw = 200 / cols
@@ -51,10 +65,12 @@ export function renderPuzzle(app, game) {
 
     app.innerHTML = `
       <div class="screen studio puzzle-screen">
-        ${studioTop(game, { right: `<div class="level-chip">${levelStars(level, game.levels)}</div>` })}
+        ${studioTop(game, {
+          right: `${ghost === 'none' ? `<div class="puzzle-model" aria-label="Le modèle">${drawingSvg(drawing, { colored: true, scenic: true })}</div>` : ''}<div class="level-chip">${levelStars(level, game.levels)}</div>`,
+        })}
         <div class="puzzle-layout">
           <div class="puzzle-board" data-board style="--cols:${cols};--rows:${rows}">
-            <div class="puzzle-ghost" aria-hidden="true">${drawingSvg(drawing, { colored: true, scenic: true })}</div>
+            <div class="puzzle-ghost ${ghost ? `ghost-${ghost}` : ''}" aria-hidden="true">${drawingSvg(drawing, { colored: true, scenic: true })}</div>
             ${range(0, n - 1)
               .map((i) => `<div class="pz-slot" data-slot="${i}"></div>`)
               .join('')}
@@ -199,7 +215,9 @@ export function renderPuzzle(app, game) {
     say(
       level === 1
         ? 'Fais glisser chaque pièce à sa place sur le dessin !'
-        : `Un puzzle de ${n} pièces ! Fais glisser chaque pièce à sa place.`,
+        : ghost === 'none'
+          ? `Un puzzle de ${n} pièces, sans le dessin sur le plateau ! Regarde bien le modèle.`
+          : `Un puzzle de ${n} pièces ! Fais glisser chaque pièce à sa place.`,
     )
   }
 

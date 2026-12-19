@@ -17,7 +17,7 @@ export default {
   title: 'Les soustractions',
   icon: '➖',
   tile: 'tile-violet',
-  levels: 5,
+  levels: 10,
   skill: 'Enlever une petite quantité et trouver ce qui reste, puis lire une soustraction écrite (5 − 2).',
   levelInfo: [
     'Jusqu’à 5, les objets enlevés sont barrés',
@@ -25,10 +25,16 @@ export default {
     'Jusqu’à 10, les objets enlevés sont barrés',
     'Jusqu’à 10 : on enlève dans sa tête',
     'Dans la tête, jusqu’à 15',
+    'Dans la tête, jusqu’à 20',
+    'Les doubles à l’envers : 12 − 6, 14 − 7…',
+    'Le nombre qui manque : 9 − ? = 5',
+    'Les dizaines : 50 − 20, 90 − 30…',
+    'Jusqu’à 30 : 23 − 5…',
   ],
   intro: 'On enlève ! Combien en reste-t-il ?',
 
   makeQuestion(level, ctx) {
+    if (level >= 6) return headSubtraction(level, ctx)
     const [min, max, most] = LEVELS[level - 1]
     let a
     let b
@@ -61,4 +67,38 @@ export default {
       success: `${a} moins ${b}, il en reste ${nb(answer, obj.f)} !`,
     }
   },
+}
+
+// Niveaux 6 à 10 : tout se calcule dans la tête, à partir des nombres écrits.
+function headSubtraction(level, ctx) {
+  const obj = pick(OBJECTS)
+  let a
+  let b
+  let guard = 0
+  do {
+    if (level === 6) [a, b] = [rand(8, 20), rand(2, 9)]
+    else if (level === 7) {
+      const half = rand(2, 10)
+      ;[a, b] = [2 * half, half]
+    }
+    else if (level === 8) [a, b] = [rand(5, 12), rand(1, 6)]
+    else if (level === 9) [a, b] = [10 * rand(3, 9), 10 * rand(1, 5)]
+    else [a, b] = [rand(12, 30), rand(3, 9)]
+  } while ((b >= a || ctx.recent.includes(`${a}-${b}`)) && guard++ < 50)
+  const rest = a - b
+  const missing = level === 8
+  // Niveau 8 : on sait ce qui reste, il faut trouver combien on a enlevé.
+  const answer = missing ? b : rest
+  const right = missing ? '<div class="story-box story-num story-gone"><b>?</b></div>' : numCard(b, obj.e, 'story-gone')
+  return {
+    key: `${a}-${b}`,
+    kind: 'number',
+    prompt: missing ? `<b>${a}</b>, j'en enlève combien pour qu'il en reste <b>${rest}</b> ?` : `Combien font <b>${a} − ${b}</b> ?`,
+    speech: missing ? `${a}, moins combien, ça fait ${rest} ?` : level === 7 ? `On enlève la moitié ! | Combien font | ${a} moins ${b} ?` : `Combien font | ${a} moins ${b} ?`,
+    again: missing ? `${a} moins combien, ça fait ${rest} ?` : `${a} moins ${b}.`,
+    visual: `<div class="calc"><div class="story">${numCard(a, obj.e)}<span class="story-op">−</span>${right}</div>${missing ? writtenEq(a, '−', '?', '=', rest) : writtenEq(a, '−', b, '=', '?')}</div>`,
+    choices: numberChoices(answer, 4, 0, level === 9 ? 90 : 30, level === 9 ? 10 : 2).map((v) => ({ value: v, label: String(v) })),
+    answer,
+    success: `${a} moins ${b}, ça fait ${rest} !`,
+  }
 }

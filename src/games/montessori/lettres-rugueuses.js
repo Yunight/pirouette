@@ -1,4 +1,5 @@
 import { ABC_WORDS, LETTER_NAMES } from '../../data/letters.js'
+import { SYLLABLES } from '../../data/syllables.js'
 import { pickAvoiding } from '../../lib/utils.js'
 
 // Les lettres rugueuses de Montessori : on suit la lettre avec le doigt, on entend son nom.
@@ -9,8 +10,16 @@ const SETS = [
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
   'aeioulmnrst'.split(''),
   '0123456789'.split(''),
+  'bcdfghjkpqvwxyz'.split(''),
+  'bdpqmnuh'.split(''),
+  Array.from({ length: 11 }, (_, i) => String(10 + i)),
+  SYLLABLES.filter((x) => !x.includes('é')),
+  ['sac', 'bol', 'mur', 'fil', 'sel', 'bus', 'lit', 'riz', 'nez', 'roi'],
 ]
 const DIGITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf']
+const TEENS = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt']
+/** Les petits mots du niveau 10, avec leur image. */
+const WORD_PICS = { sac: '👜', bol: '🥣', mur: '🧱', fil: '🧵', sel: '🧂', bus: '🚌', lit: '🛏️', riz: '🍚', nez: '👃', roi: '🤴' }
 
 /**
  * Part de la lettre qu'il faut avoir remplie de doré. On ne valide pas dès qu'un trait est fini :
@@ -26,7 +35,10 @@ export const WAIT_MS = 1200
 
 /** Ce que dit Pirouette pour un signe : le nom de la lettre ou du chiffre. */
 export function glyphName(g) {
+  if (/^\d\d$/.test(g)) return TEENS[Number(g) - 10]
   if (/\d/.test(g)) return DIGITS[Number(g)]
+  // Une syllabe ou un petit mot : on le lit, tout simplement.
+  if (g.length > 1) return g
   return LETTER_NAMES[g.toUpperCase()]
 }
 
@@ -91,7 +103,7 @@ export default {
   title: 'Les lettres rugueuses',
   icon: '✍️',
   tile: 'tile-sun',
-  levels: 5,
+  levels: 10,
   skill: 'Suivre le tracé d’une lettre ou d’un chiffre avec le doigt en disant son nom (lettres rugueuses de Montessori).',
   levelInfo: [
     'Les voyelles : A, E, I, O, U',
@@ -99,28 +111,40 @@ export default {
     'Toutes les lettres capitales',
     'Des lettres minuscules : a, e, l, m…',
     'Les chiffres rugueux : de 0 à 9',
+    'Les autres minuscules : b, c, d, f, g…',
+    'Les lettres qui se ressemblent : b, d, p, q…',
+    'Les nombres de 10 à 20',
+    'Des syllabes : ma, lo, pi…',
+    'Des petits mots : sac, bol, lit…',
   ],
   intro: 'Suis la lettre avec ton doigt, doucement, comme si elle était en papier rugueux.',
 
   makeQuestion(level, ctx) {
     const g = pickAvoiding(SETS[level - 1], ctx.recent)
-    const digit = level === 5
+    const digit = level === 5 || level === 8
     const name = glyphName(g)
-    const word = digit ? null : ABC_WORDS[g.toUpperCase()]
+    const kind = digit ? (g.length > 1 ? 'nombre' : 'chiffre') : level === 9 ? 'syllabe' : level === 10 ? 'mot' : 'lettre'
+    const word = kind === 'lettre' ? ABC_WORDS[g.toUpperCase()] : null
+    const what = { nombre: 'le nombre', chiffre: 'le chiffre', syllabe: 'la syllabe', mot: 'le mot', lettre: 'la lettre' }[kind]
 
     return {
       type: 'custom',
       key: g,
       answer: g,
-      prompt: digit ? 'Suis le chiffre avec ton doigt' : 'Suis la lettre avec ton doigt',
-      speech: digit ? `Suis le chiffre | ${name}, avec ton doigt.` : `Suis la lettre | ${name}, avec ton doigt.`,
-      again: digit ? `Le chiffre | ${name}.` : `La lettre | ${name}.`,
-      success: digit ? `Bravo ! C'est le chiffre ${name} !` : `Bravo ! C'est la lettre ${name}, comme dans ${word[0]} !`,
+      prompt: kind === 'mot' ? `Suis le mot avec ton doigt ${WORD_PICS[g]}` : `Suis ${what} avec ton doigt`,
+      speech: `Suis ${what} | ${name}, avec ton doigt.`,
+      again: `${what.replace(/^./, (c) => c.toUpperCase())} | ${name}.`,
+      success:
+        kind === 'lettre'
+          ? `Bravo ! C'est la lettre ${name}, comme dans ${word[0]} !`
+          : kind === 'mot' || kind === 'syllabe'
+            ? `Bravo ! Tu as écrit | ${name} !`
+            : `Bravo ! C'est ${what} ${name} !`,
 
       mount(zones, api) {
         zones.visual.innerHTML = `
           <div class="rough">
-            <canvas class="rough-canvas" aria-label="${digit ? 'Le chiffre' : 'La lettre'} ${g}, à suivre avec le doigt"></canvas>
+            <canvas class="rough-canvas" aria-label="${what.replace(/^./, (c) => c.toUpperCase())} ${g}, à suivre avec le doigt"></canvas>
             <div class="rough-meter" aria-hidden="true"><i></i></div>
           </div>`
         zones.choices.innerHTML = `<div class="flex justify-center"><button type="button" class="btn btn-xl rounded-full shadow-pop bg-white border-0 text-xl" data-erase>🧽 Effacer</button></div>`
@@ -135,13 +159,25 @@ export default {
         // La forme de la lettre, sur une grille de 64 × 64, pour mesurer ce que le doigt a suivi.
         const GRID = 64
         const font = (px) => `700 ${px}px Andika, "Fredoka Variable", sans-serif`
+        // Une syllabe ou un mot doit tenir en entier : on réduit la taille jusqu'à ce qu'il rentre.
+        // Le résultat est une part de la taille du cadre, la même pour le dessin et pour la mesure.
+        let scale = 0.78
+        function fitScale(c2, box) {
+          scale = 0.78
+          c2.font = font(box * scale)
+          while (scale > 0.25 && c2.measureText(g).width > box * 0.88) {
+            scale *= 0.94
+            c2.font = font(box * scale)
+          }
+          return scale
+        }
         const letterMask = new Uint8Array(GRID * GRID)
         let trace = new Uint8Array(GRID * GRID)
         function measureLetter() {
           const shape = document.createElement('canvas')
           shape.width = shape.height = GRID
           const s2 = shape.getContext('2d')
-          s2.font = font(GRID * 0.78)
+          s2.font = font(GRID * fitScale(s2, GRID))
           s2.textAlign = 'center'
           s2.textBaseline = 'middle'
           s2.fillText(g, GRID / 2, GRID * 0.53)
@@ -151,7 +187,7 @@ export default {
 
         function paintLetter() {
           ctx2.clearRect(0, 0, size, size)
-          ctx2.font = font(size * 0.78)
+          ctx2.font = font(size * fitScale(ctx2, size))
           ctx2.textAlign = 'center'
           ctx2.textBaseline = 'middle'
           // Le « papier de verre » : une lettre grise piquetée de grains.
@@ -174,7 +210,8 @@ export default {
           paintLetter()
         }, () => {})
 
-        const brush = size * 0.05 // rayon du doigt : à peu près l'épaisseur du trait
+        // Rayon du doigt : à peu près l'épaisseur du trait (plus fin pour un mot entier).
+        const brush = () => size * 0.05 * Math.max(0.6, scale / 0.78)
         let last = null
         let done = false
         let wait = null
@@ -186,14 +223,14 @@ export default {
         function mark(p) {
           const cx = (p.x / size) * GRID
           const cy = (p.y / size) * GRID
-          const rad = (brush / size) * GRID
+          const rad = (brush() / size) * GRID
           for (let y = Math.floor(cy - rad); y <= cy + rad; y++)
             for (let x = Math.floor(cx - rad); x <= cx + rad; x++)
               if (x >= 0 && y >= 0 && x < GRID && y < GRID && (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad) trace[y * GRID + x] = 1
         }
         function draw(p) {
           ctx2.strokeStyle = '#f5b700'
-          ctx2.lineWidth = brush * 2
+          ctx2.lineWidth = brush() * 2
           ctx2.lineCap = ctx2.lineJoin = 'round'
           ctx2.beginPath()
           ctx2.moveTo((last ?? p).x, (last ?? p).y)
@@ -201,7 +238,7 @@ export default {
           ctx2.stroke()
           // Marque aussi les points entre deux mouvements du doigt.
           const from = last ?? p
-          const steps = Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / (brush / 2)) || 1
+          const steps = Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / (brush() / 2)) || 1
           for (let i = 1; i <= steps; i++) mark({ x: from.x + ((p.x - from.x) * i) / steps, y: from.y + ((p.y - from.y) * i) / steps })
           last = p
           showProgress()

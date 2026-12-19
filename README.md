@@ -25,55 +25,55 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 
 | Jeu | Ce que l'enfant travaille |
 | --- | --- |
-| 🔍 Trouve la lettre | Reconnaître une lettre à partir de son nom (capitales, script, puis les deux mélangées) |
-| Aa Les jumelles | Associer majuscule et minuscule (b, d, p, q aux derniers niveaux) |
-| 👂 Le premier son | Trouver la lettre du début d'un mot (au niveau 5, sans l'image : à l'oreille) |
-| 🧩 La lettre cachée | L'ordre de l'alphabet (au niveau 5, à l'envers) |
-| 👏 Tape les syllabes | Découper un mot en syllabes orales (jusqu'à « hip-po-po-ta-me ») |
+| 🔍 Trouve la lettre | Reconnaître une lettre à partir de son nom, puis une syllabe (« ma »), puis un petit mot |
+| Aa Les jumelles | Associer majuscule et minuscule (b, d, p, q), puis des mots entiers (MOTO → moto) |
+| 👂 Le premier son | Trouver la lettre du début d'un mot, puis sa première syllabe (sans l'image aux derniers niveaux) |
+| 🧩 La lettre cachée | L'ordre de l'alphabet : à l'envers, « juste avant », « juste après », une lettre sur deux |
+| 👏 Tape les syllabes | Découper un mot en syllabes orales, trouver le mot le plus long, compter deux mots |
 | 📖 L'abécédaire | Découverte libre : nom des lettres, un mot par lettre, comptine |
 
 **Les nombres et les formes**
 
 | Jeu | Ce que l'enfant travaille |
 | --- | --- |
-| 🍎 Combien ? | Dénombrer jusqu'à 20 (on peut toucher les objets pour compter) |
-| 🧺 Le panier | Constituer une collection d'une quantité donnée (jusqu'à 15) |
-| ⚖️ Le plus, le moins | Comparer deux collections, sans se fier à la taille ni au désordre |
-| 🚂 Le train des nombres | La suite des nombres jusqu'à 50, puis à rebours |
-| ➕ Les additions | Ajouter deux petites quantités, puis lire et calculer « 2 + 3 » (jusqu'à 15) |
-| ➖ Les soustractions | Enlever (les objets enlevés sont barrés), puis calculer « 5 − 2 » dans sa tête |
-| 📦 Les paquets | Des paquets pareils : « 3 paquets de 2 », c'est 2 + 2 + 2 (vers la multiplication) |
-| 🍬 Le partage | Distribuer à 2, 3, 4 ou 5 amis pour que chacun en ait autant (vers la division) |
-| 🎈 Petits problèmes | Ajouter et enlever, jusqu'à calculer « dans sa tête » |
-| 🔺 Les formes | Carré, rectangle, triangle, cercle, puis losange, ovale, hexagone, même tournés |
-| 🎨 Les suites logiques | Continuer un algorithme (jusqu'à AABBCC, ABCCBA) |
+| 🍎 Combien ? | Dénombrer jusqu'à 30 (par paquets de dix), deux sortes mélangées, en un clin d'œil |
+| 🧺 Le panier | Constituer une collection d'une quantité donnée (jusqu'à 20), puis de deux sortes de fruits |
+| ⚖️ Le plus, le moins | Comparer des collections (sans se fier à la taille), puis des nombres écrits jusqu'à 99 |
+| 🚂 Le train des nombres | La suite des nombres jusqu'à 100, à rebours, de 2 en 2, de 5 en 5, de 10 en 10 |
+| ➕ Les additions | Ajouter deux quantités, puis calculer « 2 + 3 », les doubles, trois nombres, « 5 + ? = 9 », les dizaines |
+| ➖ Les soustractions | Enlever (les objets enlevés sont barrés), puis « 5 − 2 » dans sa tête, « 9 − ? = 5 », les dizaines |
+| 📦 Les paquets | Des paquets pareils : « 3 paquets de 2 », c'est 2 + 2 + 2, puis les dizaines et les unités |
+| 🍬 Le partage | Distribuer pour que chacun en ait autant, avec un reste, puis deviner la part de chacun |
+| 🎈 Petits problèmes | Ajouter et enlever, comparer (« 3 de plus »), retrouver ce qu'on a donné, deux étapes |
+| 🔺 Les formes | Carré, rectangle, triangle, cercle… jusqu'au pentagone ; compter les côtés, l'intrus, des devinettes |
+| 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
 
 **La méthode de Singapour** (du concret à l'imagé, puis aux nombres)
 
 | Jeu | Ce que l'enfant travaille |
 | --- | --- |
-| 🔴 Le cadre à 10 | Voir une quantité d'un coup d'œil, les compléments à 10, puis jusqu'à 20 |
-| 🔗 Le tout et les parties | Composer et décomposer les nombres : 7, c'est 4 et 3 (le « lien des nombres ») |
-| 📊 Les barres | Le modèle en barres : trouver le tout, une partie, puis comparer (« combien de plus ? ») |
+| 🔴 Le cadre à 10 | Voir une quantité d'un coup d'œil, les compléments à 10 et à 20, passer par 10 (8 + 5) |
+| 🔗 Le tout et les parties | Composer et décomposer les nombres jusqu'à 20 : 7, c'est 4 et 3 (le « lien des nombres ») |
+| 📊 Les barres | Le modèle en barres jusqu'à 20 : le tout, une partie, « de plus », « de moins », deux étapes |
 
 **Montessori** (apprendre avec les mains)
 
 | Activité | Ce que l'enfant fait |
 | --- | --- |
-| ✍️ Les lettres rugueuses | Suivre une lettre (puis un chiffre) avec le doigt en entendant son nom |
-| 📏 Les barres rouges et bleues | Associer un nombre à une longueur, puis deux barres pour faire 10 |
-| 📿 Les perles dorées | Dizaines et unités jusqu'à 30, puis les cartes des nombres (20 et 5 = 25) |
+| ✍️ Les lettres rugueuses | Suivre une lettre, un chiffre, un nombre, une syllabe puis un petit mot avec le doigt |
+| 📏 Les barres rouges et bleues | Associer un nombre à une longueur, comparer, assembler deux barres, de 11 à 19 |
+| 📿 Les perles dorées | Dizaines et unités jusqu'à 99, avec les perles et les cartes des nombres (20 et 5 = 25) |
 
 **L'atelier**
 
 | Activité | Ce que l'enfant fait |
 | --- | --- |
 | 🖍️ Coloriage | Colorier 24 dessins (chat, dinosaure, château, robot…), la couleur est dite à voix haute |
-| 🪄 Coloriage magique | Colorier selon les nombres, puis selon de petites additions et soustractions |
-| 🧩 Puzzle | Reconstituer un dessin, de 4 à 16 pièces |
-| 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 10 paires |
-| ✏️ Relie les points | 25 figures : jusqu'à 8, 12, 20, puis de 2 en 2, puis de A à Z |
+| 🪄 Coloriage magique | Colorier selon les nombres, puis des additions, des soustractions, « 10 + 3 » et les doubles |
+| 🧩 Puzzle | Reconstituer un dessin, de 4 à 25 pièces, puis avec le dessin pâle ou caché |
+| 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 20 paires |
+| ✏️ Relie les points | 25 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à Z, de a à z, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
 
 **Le chinois** (mandarin)
@@ -82,8 +82,8 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | --- | --- |
 | 一二三 Compter en chinois | Écouter et répéter les nombres de 1 à 20 |
 | 🌈 Les couleurs en chinois | Écouter et répéter dix couleurs |
-| 👂 Écoute le nombre | Retrouver le nombre entendu (puis son caractère chinois, puis de 11 à 20) |
-| 🎨 Écoute la couleur | Retrouver la couleur entendue (puis un objet de cette couleur) |
+| 👂 Écoute le nombre | Retrouver le nombre entendu, son caractère chinois, puis les dizaines jusqu'à 99 (三十五) |
+| 🎨 Écoute la couleur | Retrouver la couleur entendue, un objet, son caractère, puis « 三 红色 » (trois taches rouges) |
 | 🖍️ Colorie en chinois | Colorier en entendant le nom des couleurs en chinois |
 
 ## Comment ça marche
@@ -98,9 +98,10 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
   The Pokémon Company : usage familial, non commercial.
 - La voix marque **un petit silence** (1 seconde) avant le mot important : « Par quelle
   lettre commence le mot… tortue ? ».
-- Chaque jeu a **5 niveaux** (les deux derniers sont des défis). Le niveau monte après
-  4 bonnes réponses sur 5 du premier coup, et redescend discrètement si l'enfant peine.
-  Dans l'atelier, il monte toutes les deux activités terminées (le coloriage magique a 3 niveaux).
+- Chaque jeu a **10 niveaux**, affichés en étoiles (deux rangées de 5) : les cinq premiers
+  suivent le programme de grande section, les cinq suivants sont des défis pour aller plus loin.
+  Le niveau monte après 4 bonnes réponses sur 5 du premier coup, et redescend discrètement
+  si l'enfant peine. Dans l'atelier, il monte toutes les deux activités terminées.
   Les parents peuvent aussi choisir le niveau de chaque jeu.
 - Pas d'échec : après deux erreurs, la bonne réponse se met à clignoter.
 - **Espace parents** : rester appuyé 2 secondes sur ⚙️ (accueil). On y trouve la réussite

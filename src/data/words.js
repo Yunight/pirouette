@@ -93,3 +93,31 @@ export const SYLLABLE_WORDS = [
   { w: 'rhinocéros', e: '🦏', s: ['rhi', 'no', 'cé', 'ros'], say: ['ri', 'no', 'sé', 'rosse'] },
   { w: 'tyrannosaure', e: '🦖', s: ['ty', 'ran', 'no', 'saure'], say: ['ti', 'ra', 'no', 'sore'] },
 ]
+
+/**
+ * Petits mots faciles à lire (lettres simples, pas de « ou », « on », « an »…), pour les
+ * niveaux défi : on passe des lettres aux syllabes, puis aux mots.
+ */
+export const READ_WORDS = [
+  { w: 'moto', e: '🏍️' }, { w: 'vélo', e: '🚲' }, { w: 'lama', e: '🦙' }, { w: 'lune', e: '🌙' },
+  { w: 'sac', e: '🎒' }, { w: 'bol', e: '🥣' }, { w: 'mur', e: '🧱' }, { w: 'fil', e: '🧵' },
+  { w: 'robe', e: '👗' }, { w: 'pile', e: '🔋' }, { w: 'tulipe', e: '🌷' }, { w: 'salade', e: '🥗' },
+  { w: 'tomate', e: '🍅' }, { w: 'judo', e: '🥋' }, { w: 'sofa', e: '🛋️' }, { w: 'café', e: '☕' },
+  { w: 'papa', e: '👨' }, { w: 'pomme', e: '🍎' }, { w: 'kiwi', e: '🥝' }, { w: 'sel', e: '🧂' },
+  { w: 'olive', e: '🫒' }, { w: 'pirate', e: '🏴‍☠️' }, { w: 'fusée', e: '🚀' }, { w: 'valise', e: '🧳' },
+  { w: 'dé', e: '🎲' }, { w: 'bus', e: '🚌' }, { w: 'piano', e: '🎹' }, { w: 'koala', e: '🐨' },
+  { w: 'micro', e: '🎤' }, { w: 'pizza', e: '🍕' },
+]
+
+/** Des mots qui commencent par une syllabe simple (consonne + voyelle), pour « Le premier son ». */
+export const FIRST_SYLLABLE_WORDS = [
+  { w: 'lapin', e: '🐰', s: 'la' }, { w: 'lama', e: '🦙', s: 'la' }, { w: 'tomate', e: '🍅', s: 'to' },
+  { w: 'moto', e: '🏍️', s: 'mo' }, { w: 'vélo', e: '🚲', s: 'vé' }, { w: 'pirate', e: '🏴‍☠️', s: 'pi' },
+  { w: 'pizza', e: '🍕', s: 'pi' }, { w: 'banane', e: '🍌', s: 'ba' }, { w: 'bateau', e: '⛵', s: 'ba' },
+  { w: 'balai', e: '🧹', s: 'ba' }, { w: 'robot', e: '🤖', s: 'ro' }, { w: 'raquette', e: '🏸', s: 'ra' },
+  { w: 'salade', e: '🥗', s: 'sa' }, { w: 'sapin', e: '🌲', s: 'sa' }, { w: 'sirène', e: '🧜', s: 'si' },
+  { w: 'tulipe', e: '🌷', s: 'tu' }, { w: 'fusée', e: '🚀', s: 'fu' }, { w: 'café', e: '☕', s: 'ca' },
+  { w: 'canard', e: '🦆', s: 'ca' }, { w: 'cadeau', e: '🎁', s: 'ca' }, { w: 'papillon', e: '🦋', s: 'pa' },
+  { w: 'dinosaure', e: '🦕', s: 'di' }, { w: 'koala', e: '🐨', s: 'ko' }, { w: 'judo', e: '🥋', s: 'ju' },
+  { w: 'micro', e: '🎤', s: 'mi' }, { w: 'bébé', e: '👶', s: 'bé' }, { w: 'kiwi', e: '🥝', s: 'ki' },
+]

@@ -24,7 +24,7 @@ export default {
   title: 'Les barres',
   icon: '📊',
   tile: 'tile-coral',
-  levels: 5,
+  levels: 10,
   skill: 'Représenter un petit problème avec des barres (le « modèle en barres » de Singapour) pour trouver le tout, une partie ou l’écart.',
   levelInfo: [
     'Deux couleurs, combien en tout ? (jusqu’à 5)',
@@ -32,10 +32,18 @@ export default {
     'Le tout est connu : combien dans l’autre partie ?',
     '« Il en a 2 de plus » : combien en a-t-il ?',
     'Combien de plus ? On compare deux barres',
+    'Combien en tout ? (jusqu’à 20, avec les nombres)',
+    'Le tout est connu (jusqu’à 20)',
+    '« Il en a 3 de moins » : combien en a-t-il ?',
+    'Combien de plus ? (jusqu’à 20)',
+    'Deux étapes : combien en ont-ils ensemble ?',
   ],
   intro: 'Avec des barres, on voit le problème !',
 
   makeQuestion(level) {
+    // À partir du niveau 6, les barres portent des nombres : on ne compte plus les cases.
+    const big = level >= 6
+    const seg = (n, c, label) => (big ? { n, color: c, label } : { n, color: c, units: true })
     const t = pick(THINGS)
     const [kid, other] = sample(KIDS, 2)
     let a
@@ -46,23 +54,27 @@ export default {
     let rows
     let success
 
-    if (level <= 2) {
-      const max = level === 1 ? 5 : 10
-      a = rand(1, max - 1)
-      b = rand(1, max - a)
+    if (level <= 2 || level === 6) {
+      const max = level === 1 ? 5 : level === 2 ? 10 : 20
+      a = rand(big ? 4 : 1, big ? 12 : max - 1)
+      b = rand(big ? 3 : 1, max - a)
       answer = a + b
       speech = `${kid.n} a ${count(a, t)} ${color(RED, a, t.f)} et ${nb(b, t.f)} ${color(BLUE, b, t.f)}. | Combien de ${t.p} en tout ?`
       again = `Combien de ${t.p} en tout ?`
-      rows = barRow(kid, bar([{ n: a, color: 'red', units: true }, { n: b, color: 'blue', units: true }]), brace(0, a + b, '?'))
+      rows = barRow(kid, bar([seg(a, 'red'), seg(b, 'blue')]), brace(0, a + b, '?'))
       success = `${a} et ${b}, ça fait ${answer} ${t.p} !`
-    } else if (level === 3) {
-      const whole = rand(4, 10)
-      a = rand(1, whole - 1)
+    } else if (level === 3 || level === 7) {
+      const whole = big ? rand(10, 20) : rand(4, 10)
+      a = big ? rand(3, whole - 3) : rand(1, whole - 1)
       answer = whole - a
       const plural = answer > 1
       speech = `${kid.n} a ${count(whole, t)}. ${a > 1 ? `${a} sont ${RED[t.f ? 'fp' : 'p']}` : `${nb(1, t.f)} est ${RED[t.f ? 'fs' : 's']}`}, les autres sont ${BLUE[t.f ? 'fp' : 'p']}. | Combien sont ${BLUE[t.f ? 'fp' : 'p']} ?`
       again = `Combien sont ${BLUE[t.f ? 'fp' : 'p']} ?`
-      rows = barRow(kid, bar([{ n: a, color: 'red', units: true }, { n: answer, color: 'blue', dashed: true }]), brace(0, whole, whole, 'below') + brace(a, answer, '?'))
+      rows = barRow(
+        kid,
+        bar([seg(a, 'red'), big ? seg(answer, 'blue', '?') : { n: answer, color: 'blue', dashed: true }]),
+        brace(0, whole, whole, 'below') + (big ? '' : brace(a, answer, '?')),
+      )
       success = `${whole}, c'est ${a} et ${answer}. ${plural ? `Il y en a ${answer} ${BLUE[t.f ? 'fp' : 'p']}` : `Il y en a ${nb(1, t.f)} ${BLUE[t.f ? 'fs' : 's']}`} !`
     } else if (level === 4) {
       a = rand(2, 7)
@@ -74,16 +86,38 @@ export default {
         barRow(kid, bar([{ n: a, color: 'red', units: true }])) +
         barRow(other, bar([{ n: a, color: 'blue', units: true }, { n: d, color: 'gold', units: true }]), brace(0, a + d, '?', 'below') + brace(a, d, `+${d}`))
       success = `${a} et encore ${d}, ça fait ${answer} !`
+    } else if (level === 8) {
+      a = rand(6, 15)
+      const d = rand(2, 5)
+      answer = a - d
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de moins. | Combien de ${t.p} a ${other.n} ?`
+      again = `Combien de ${t.p} a ${other.n} ?`
+      rows =
+        barRow(kid, bar([seg(a, 'red')])) +
+        barRow(other, bar([seg(answer, 'blue', '?')]), brace(answer, d, `−${d}`))
+      success = `${a}, moins ${d}, ça fait ${answer} ! ${other.n} a ${count(answer, t)}.`
+    } else if (level === 10) {
+      a = rand(3, 8)
+      const d = rand(1, 4)
+      b = a + d
+      answer = a + b
+      const they = kid.f && other.f ? 'elles' : 'ils'
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien de ${t.p} ont-${they} ensemble ?`
+      again = `Combien de ${t.p} ont-${they} ensemble ?`
+      rows =
+        barRow(kid, bar([seg(a, 'red')])) +
+        barRow(other, bar([seg(a, 'blue'), seg(d, 'gold', `+${d}`)]))
+      success = `${other.n} en a ${a} et encore ${d}, ça fait ${b}. Et ${a} plus ${b}, ça fait ${answer} !`
     } else {
-      a = rand(4, 10)
-      b = rand(1, a - 1)
+      a = big ? rand(10, 20) : rand(4, 10)
+      b = big ? rand(3, a - 2) : rand(1, a - 1)
       answer = a - b
       const pr = kid.f ? 'elle' : 'il'
       speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(b, t.f)}. | Combien ${kid.n} en a-t-${pr} de plus ?`
       again = `Combien ${kid.n} en a-t-${pr} de plus ?`
       rows =
-        barRow(kid, bar([{ n: b, color: 'red', units: true }, { n: answer, color: 'gold', units: true }]), brace(b, answer, '?')) +
-        barRow(other, bar([{ n: b, color: 'blue', units: true }]))
+        barRow(kid, bar([seg(b, 'red'), seg(answer, 'gold', ' ')]), brace(b, answer, '?')) +
+        barRow(other, bar([seg(b, 'blue')]))
       success = `${kid.n} en a ${nb(answer, t.f)} de plus : ${b} et encore ${answer}, ça fait ${a} !`
     }
 
@@ -93,8 +127,8 @@ export default {
       prompt: speech.replace(' | ', ' '),
       speech,
       again,
-      visual: `<div class="bars">${rows}</div>`,
-      choices: numberChoices(answer, level >= 3 ? 4 : 3, 1, 10, 2).map((v) => ({ value: v, label: String(v) })),
+      visual: `<div class="bars ${big ? 'bars-big' : ''}">${rows}</div>`,
+      choices: numberChoices(answer, level >= 3 ? 4 : 3, 1, big ? 30 : 10, 2).map((v) => ({ value: v, label: String(v) })),
       answer,
       success,
     }

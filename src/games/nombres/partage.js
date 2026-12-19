@@ -1,4 +1,5 @@
-import { capitalize, nb, noun, pick, pickAvoiding, sample } from '../../lib/utils.js'
+import { capitalize, nb, noun, numberChoices, pick, pickAvoiding, rand, sample } from '../../lib/utils.js'
+import { group, numCard } from './calcul.js'
 import { icon } from '../../components/icon.js'
 
 // Le partage : la division de la grande section, c'est distribuer pour que chacun en ait autant.
@@ -22,11 +23,16 @@ const LEVELS = [
   [[3], [1, 2, 3, 4]],
   [[2, 3, 4], [2, 3, 4]],
   [[2, 3, 4, 5], [2, 3, 4]],
+  [[3, 4, 5], [3, 4, 5]],
+  [[2], [2, 3, 4, 5]],
+  [[3, 4], [2, 3, 4]],
+  [[2, 3, 4], [2, 3, 4, 5]],
+  [[2, 3, 4, 5], [2, 3, 4, 5]],
 ]
 
 /** Ce que dit Pirouette quand le partage n'est pas encore bon (null si c'est juste). */
-export function shareProblem(left, counts, friends, treat) {
-  if (left > 0) return `Il reste encore ${nb(left, treat.f)} ${noun(left, treat.s, treat.p)} à partager !`
+export function shareProblem(left, counts, friends, treat, rest = 0) {
+  if (left > rest) return `Il reste encore ${nb(left, treat.f)} ${noun(left, treat.s, treat.p)} à partager !`
   const most = counts.indexOf(Math.max(...counts))
   const least = counts.indexOf(Math.min(...counts))
   if (counts[most] === counts[least]) return null
@@ -39,7 +45,7 @@ export default {
   title: 'Le partage',
   icon: '🍬',
   tile: 'tile-teal',
-  levels: 5,
+  levels: 10,
   skill: 'Partager une collection en parts égales en distribuant un par un (premiers pas vers la division).',
   levelInfo: [
     'Pour 2 amis (jusqu’à 6)',
@@ -47,6 +53,11 @@ export default {
     'Pour 3 amis (jusqu’à 12)',
     'Pour 2 à 4 amis (jusqu’à 16)',
     'Pour 2 à 5 amis (jusqu’à 20)',
+    'Pour 3 à 5 amis (jusqu’à 25)',
+    'Il en reste ! Pour 2 amis',
+    'Il en reste ! Pour 3 ou 4 amis',
+    'Combien chacun ? On devine sans distribuer',
+    'Combien chacun ? Juste avec les nombres',
   ],
   intro: 'On partage ! Chaque ami doit en avoir autant.',
 
@@ -54,19 +65,24 @@ export default {
     const [counts, parts] = LEVELS[level - 1]
     const k = pick(counts)
     const per = pickAvoiding(parts, ctx.recent.map((key) => Number(String(key).split(':')[1])))
-    const total = k * per
+    // Niveaux 7 et 8 : une part qu'on ne peut pas partager reste sur la table.
+    const rest = level === 7 || level === 8 ? rand(1, k - 1) : 0
+    const total = k * per + rest
     const treat = pick(TREATS)
     const friends = sample(FRIENDS, k)
     const what = (n) => `${nb(n, treat.f)} ${noun(n, treat.s, treat.p)}`
+    if (level >= 9) return guessShare(level, { k, per, total, treat, friends, what })
 
     return {
       type: 'custom',
       key: `${k}:${per}`,
       answer: per,
       prompt: `Partage les <b class="text-primary text-3xl align-middle">${total}</b> ${treat.e} : chacun pareil !`,
-      speech: `Partage | ${what(total)} entre ${k} amis. Chacun doit en avoir autant ! Touche un ami pour lui en donner.`,
+      speech: `Partage | ${what(total)} entre ${k} amis. Chacun doit en avoir autant ! ${rest ? 'Attention, il en restera peut-être. ' : ''}Touche un ami pour lui en donner.`,
       again: `${what(total)}, pour ${k} amis.`,
-      success: `Chacun a ${what(per)} ! ${total} partagé en ${k}, ça fait ${nb(per, treat.f)} chacun.`,
+      success: rest
+        ? `Chacun a ${what(per)}, et il en reste ${nb(rest, treat.f)} qu'on ne peut pas partager !`
+        : `Chacun a ${what(per)} ! ${total} partagé en ${k}, ça fait ${nb(per, treat.f)} chacun.`,
 
       mount(zones, api) {
         zones.visual.innerHTML = `
@@ -123,11 +139,27 @@ export default {
 
         validate.addEventListener('click', () => {
           if (api.locked()) return
-          const problem = shareProblem(left, count, friends, treat)
+          const problem = shareProblem(left, count, friends, treat, rest)
           if (problem) api.wrong(validate, problem)
           else api.correct(validate)
         })
       },
     }
   },
+}
+
+// Niveaux 9 et 10 : on devine la part de chacun, sans distribuer.
+function guessShare(level, { k, per, total, treat, friends, what }) {
+  const pile = level === 9 ? group(treat.e, total) : numCard(total, treat.e)
+  return {
+    key: `${k}:${per}`,
+    kind: 'number',
+    prompt: `${total} ${treat.e} pour ${k} amis : combien chacun ?`,
+    speech: `On partage | ${what(total)} entre ${k} amis. | Combien chacun en aura-t-il ?`,
+    again: `${what(total)}, pour ${k} amis.`,
+    visual: `<div class="calc"><div class="story">${pile}<span class="story-op">→</span><div class="story-box story-num story-new"><b>${k}</b><span>${friends.map((f) => f.e).join('')}</span></div></div></div>`,
+    choices: numberChoices(per, 4, 1, 10, 2).map((v) => ({ value: v, label: String(v) })),
+    answer: per,
+    success: `${total} partagé en ${k}, ça fait ${what(per)} chacun !`,
+  }
 }

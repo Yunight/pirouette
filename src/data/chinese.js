@@ -30,8 +30,21 @@ export const ZH_TEENS = [
   { n: 20, zh: '二十', py: 'èr shí', approx: 'eur cheu' },
 ]
 
-/** Un nombre de 1 à 20 en chinois. */
-export const zhNumber = (n) => (n <= 10 ? ZH_NUMBERS[n - 1] : ZH_TEENS[n - 11])
+/**
+ * Un nombre de 1 à 99 en chinois. Au-delà de 20, c'est toujours la même recette :
+ * 35, c'est « trois-dix-cinq » (三十五), 40 c'est « quatre-dix » (四十).
+ */
+export function zhNumber(n) {
+  if (n <= 10) return ZH_NUMBERS[n - 1]
+  if (n <= 20) return ZH_TEENS[n - 11]
+  const parts = [ZH_NUMBERS[Math.floor(n / 10) - 1], ZH_NUMBERS[9], n % 10 ? ZH_NUMBERS[(n % 10) - 1] : null].filter(Boolean)
+  return {
+    n,
+    zh: parts.map((x) => x.zh).join(''),
+    py: parts.map((x) => x.py).join(' '),
+    approx: parts.map((x) => x.approx).join(' '),
+  }
+}
 
 // key : la couleur de l'atelier (src/data/drawings.js) ; fr : le nom en français.
 export const ZH_COLORS = [

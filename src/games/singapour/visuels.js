@@ -27,7 +27,7 @@ function objectsIn(k, e, x, y, r) {
 
 /**
  * Le lien des nombres : le tout en haut, ses parties en dessous.
- * whole, parts : des nombres ; missing : 'whole' ou l'indice de la partie cachée (« ? »).
+ * whole, parts : des nombres ; missing : 'whole', l'indice de la partie cachée (« ? »), ou 'parts' (toutes les parties).
  * e : l'objet à dessiner dans les ronds (sinon, on écrit les nombres).
  */
 export function numberBond({ whole, parts, missing, e = null }) {
@@ -35,6 +35,7 @@ export function numberBond({ whole, parts, missing, e = null }) {
   const top = { x: W / 2, y: 62, r: 54 }
   const xs = parts.length === 3 ? [58, 160, 262] : [80, 240]
   const bottom = parts.map((v, i) => ({ x: xs[i], y: 196, r: parts.length === 3 ? 44 : 50, v }))
+  const hidden = (i) => missing === i || missing === 'parts'
   const content = (c, v, hidden, extra = '') => {
     if (hidden) return `<text x="${c.x}" y="${c.y}" class="bond-q" dominant-baseline="central" text-anchor="middle">?</text>`
     if (e) return objectsIn(v, e, c.x, c.y, c.r)
@@ -43,9 +44,9 @@ export function numberBond({ whole, parts, missing, e = null }) {
   return `<svg class="bond" viewBox="0 0 ${W} 250" role="img" aria-label="Le tout et ses parties">
     ${bottom.map((c) => `<line x1="${top.x}" y1="${top.y}" x2="${c.x}" y2="${c.y}" class="bond-line"/>`).join('')}
     <circle cx="${top.x}" cy="${top.y}" r="${top.r}" class="bond-whole ${missing === 'whole' ? 'bond-missing' : ''}"/>
-    ${bottom.map((c, i) => `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" class="bond-part ${missing === i ? 'bond-missing' : ''}"/>`).join('')}
+    ${bottom.map((c, i) => `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" class="bond-part ${hidden(i) ? 'bond-missing' : ''}"/>`).join('')}
     ${content(top, whole, missing === 'whole')}
-    ${bottom.map((c, i) => content(c, c.v, missing === i)).join('')}
+    ${bottom.map((c, i) => content(c, c.v, hidden(i))).join('')}
   </svg>`
 }
 

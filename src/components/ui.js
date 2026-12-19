@@ -6,7 +6,7 @@ export function levelStars(level, max = 3) {
     { length: max },
     (_, i) => `<span class="mask mask-star-2 lvl-star ${i < level ? 'bg-accent' : 'bg-base-300'}" aria-hidden="true"></span>`,
   ).join('')
-  return `<span class="lvl-stars" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
+  return `<span class="lvl-stars ${max > 5 ? 'lvl-stars-10' : ''}" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
 }
 
 export function backButton(href, label = 'Retour') {
