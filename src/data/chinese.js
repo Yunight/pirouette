@@ -6,7 +6,7 @@
 export const ZH_NUMBERS = [
   { n: 1, zh: '一', py: 'yī', approx: 'i' },
   { n: 2, zh: '二', py: 'èr', approx: 'eur' },
-  { n: 3, zh: '三', py: 'sān', approx: 'sanne' },
+  { n: 3, zh: '三', py: 'sān', approx: 'sane' },
   { n: 4, zh: '四', py: 'sì', approx: 'seu' },
   { n: 5, zh: '五', py: 'wǔ', approx: 'wou' },
   { n: 6, zh: '六', py: 'liù', approx: 'lio' },

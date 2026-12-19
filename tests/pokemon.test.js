@@ -14,7 +14,11 @@ describe('Pokémon', () => {
 
   it('la voix ne lit ni symbole ni abréviation', () => {
     for (const name of Object.keys(POKEMON_SAY)) expect(POKEMON_NAMES, name).toContain(name)
-    for (const p of POKEMON) expect(p.say, p.name).not.toMatch(/[♀♂.0-9]/)
+    for (const p of POKEMON) {
+      expect(p.say, p.name).not.toMatch(/[♀♂.0-9]/)
+      // « -anne », « -onne » en fin de mot : certaines voix les lisent « -annet ».
+      expect(p.say, p.name).not.toMatch(/nne\b/)
+    }
   })
 
   it('on finit la génération 1 avant de passer à la 2', () => {
