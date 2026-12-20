@@ -46,6 +46,7 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🍬 Le partage | Distribuer pour que chacun en ait autant, avec un reste, puis deviner la part de chacun |
 | 🎈 Petits problèmes | Ajouter et enlever, comparer (« 3 de plus »), retrouver ce qu'on a donné, deux étapes |
 | 🔺 Les formes | Carré, rectangle, triangle, cercle… jusqu'au pentagone ; compter les côtés, l'intrus, des devinettes |
+| 🎲 Les solides | Cube, boule, cylindre, pyramide, puis pavé et cône ; ce qui roule, le carré n'est pas un cube, les objets du quotidien, compter les faces, tracer le tour d'une face |
 | 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
 

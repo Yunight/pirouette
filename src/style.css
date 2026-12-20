@@ -447,6 +447,29 @@
     height: auto;
     overflow: visible;
   }
+  /* « Les solides » : le solide, une flèche, puis le même solide déplié. */
+  .solid-unfold {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.2rem;
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: 0 6px 0 rgb(59 42 74 / 0.08);
+  }
+  .solid-unfold .shape {
+    width: clamp(5.5rem, 17vh, 9rem);
+    height: auto;
+  }
+  .solid-unfold .net {
+    width: clamp(8rem, 27vh, 14rem);
+    height: auto;
+  }
+  .solid-unfold .unfold-arrow {
+    width: clamp(2.2rem, 6vh, 3.2rem);
+    height: auto;
+  }
   .kind-clap {
     aspect-ratio: 1;
   }
