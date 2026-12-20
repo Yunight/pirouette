@@ -18,6 +18,7 @@ import soustractions from './nombres/soustractions.js'
 import paquets from './nombres/paquets.js'
 import partage from './nombres/partage.js'
 import formes from './nombres/formes.js'
+import solides from './nombres/solides.js'
 import suites from './nombres/suites.js'
 import cadreDix from './singapour/cadre-dix.js'
 import liensNombres from './singapour/liens-nombres.js'
@@ -184,7 +185,7 @@ const CHINOIS = [
 
 export const GAMES = [
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
-  compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, suites, fileNombres,
+  compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
   cadreDix, liensNombres, barres,
   lettresRugueuses, barresNumeriques, perles,
   kumonPlus, kumonMoins, tableauNombres,
