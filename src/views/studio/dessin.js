@@ -6,6 +6,7 @@ import { say } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
+import { emojiImage } from '../../lib/emoji.js'
 
 const SAVE_KEY = 'pirouette:dessin'
 const SIZES = [0.012, 0.025, 0.05] // épaisseur, en part du plus petit côté
@@ -87,8 +88,14 @@ export function renderDrawing(app, game) {
     ctx.stroke()
   }
 
+  // Les dessins des tampons se préparent tout de suite : ils sont prêts au premier toucher.
+  STAMPS.forEach((e) => emojiImage(e, redraw))
+
   function drawStamp(s) {
     const px = s.w * unit()
+    // Le même dessin que sur le bouton du tampon (sinon, l'émoji de la tablette).
+    const img = emojiImage(s.e, redraw)
+    if (img) return ctx.drawImage(img, s.x * W - px / 2, s.y * H - px / 2, px, px)
     ctx.font = `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'

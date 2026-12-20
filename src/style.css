@@ -4089,11 +4089,13 @@ html[data-nav='back']::view-transition-new(screen) {
   .pr-lower {
     letter-spacing: 0.05em;
   }
-  .pr-hide span:last-child {
+  .pr-hide .pr-word {
     animation: frame-hide 0.35s ease 3s forwards;
   }
-  .pr-hide::after {
-    content: '👀';
+  .pr-eye {
+    display: none;
+  }
+  .pr-hide .pr-eye {
     position: absolute;
     inset: 0;
     display: grid;
@@ -4632,4 +4634,16 @@ html[data-nav='back']::view-transition-new(screen) {
     aspect-ratio: auto;
     height: clamp(5.5rem, 20vh, 10rem);
   }
+}
+
+/* Les émojis dessinés (Fluent Emoji, voir src/lib/emoji.js) : à la taille du texte, comme un émoji. */
+/* 1,2 em : le dessin a une petite marge, il paraît alors aussi grand qu'un émoji de la tablette.
+   Les marges négatives lui font prendre la place d'une ligne de texte (1 em), comme un émoji. */
+.emo {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-block: -0.1em;
+  vertical-align: -0.12em;
+  overflow: visible;
 }
