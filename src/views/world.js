@@ -17,7 +17,7 @@ export function renderWorld(app, worldId) {
   app.innerHTML = `
     <div class="screen">
       <header class="topbar">
-        ${backButton('#/', 'Accueil')}
+        ${world.method ? backButton('#/methodes', 'Les méthodes') : backButton('#/', 'Accueil')}
         <h1 class="world-heading"><span class="world-pill ${world.css}">${world.big}</span> ${world.title}</h1>
         ${starsBadge(store.state.stars)}
       </header>

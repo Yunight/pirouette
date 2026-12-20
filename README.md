@@ -49,6 +49,13 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
 
+**Les méthodes**
+
+Sur l'accueil, une seule carte « Les méthodes » ouvre sept mondes. Chacun reprend l'esprit d'une
+pédagogie (ce sont des jeux *inspirés de* ces méthodes, pas leur matériel officiel) et suit le
+programme de grande section de 2026 (BO n°19 du 7 mai 2026) : niveaux 1 à 5 pour l'attendu de GS,
+niveaux 6 à 10 pour aller plus loin.
+
 **La méthode de Singapour** (du concret à l'imagé, puis aux nombres)
 
 | Jeu | Ce que l'enfant travaille |
@@ -64,6 +71,46 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | ✍️ Les lettres rugueuses | Suivre une lettre, un chiffre, un nombre, une syllabe puis un petit mot avec le doigt |
 | 📏 Les barres rouges et bleues | Associer un nombre à une longueur, comparer, assembler deux barres, de 11 à 19 |
 | 📿 Les perles dorées | Dizaines et unités jusqu'à 99, avec les perles et les cartes des nombres (20 et 5 = 25) |
+
+**Kumon** (de petits pas, une seule nouveauté à la fois)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| ➕ Plus 1, plus 2 | Surcompter : garder le grand nombre dans sa tête et compter encore, +1, +2, +3, les doubles, jusqu'à 20 |
+| ➖ Moins 1, moins 2 | Reculer sur la bande : −1, −2, −3, les doubles à l'envers, 10 − 4, jusqu'à 20 |
+| 🔢 Le tableau des nombres | Le nombre qui manque sur la bande, à rebours, de 2 en 2, puis les tableaux de 30, 50 et 100 |
+
+**Cuisenaire** (des réglettes de couleur : chaque longueur est un nombre)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🟨 Les réglettes de couleur | Associer une couleur, une longueur et un nombre, comparer, ranger de la plus courte à la plus longue |
+| 🚃 Les trains de réglettes | Composer un nombre avec deux ou trois wagons (5, c'est 2 et 3), les doubles, les amis de 10 |
+| 🪜 L'escalier | La réglette qui manque, un cube de plus ou de moins, la 3e réglette du train, l'escalier de 2 en 2 |
+
+**Numicon** (des plaques à trous : on voit le nombre par paires)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🟠 Les plaques à trous | Reconnaître une plaque d'un coup d'œil, un de plus, un de moins, 10 et encore |
+| 🧩 Deux plaques ensemble | Deux plaques font une plaque : additions jusqu'à 10, compléter une forme, les doubles, faire 10 |
+| 👝 Le sac à toucher | Reconnaître une plaque grise, tournée, sans trous : la forme suffit à dire le nombre |
+
+**Freinet** (le tâtonnement, l'imprimerie, l'expression de l'enfant)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🔤 L'imprimerie | Composer un mot avec les lettres de l'imprimerie : copier, son prénom, de mémoire, puis un mot entendu |
+| ⚖️ La balance | Comparer des masses : le plus lourd, le plus léger, pareil, puis ranger trois ou quatre boules en raisonnant |
+| 🎞️ Raconte l'histoire | Remettre 3 à 5 images dans l'ordre du temps : d'abord, ensuite, puis, enfin |
+
+**MHM** (la méthode heuristique de maths : manipuler, représenter, raisonner)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 📅 Le nombre du jour | Un nombre sous plusieurs formes : dés, dominos, doigts, cadre à 10 ; la boîte cachée, l'intrus |
+| 🖐️ Les doigts | Montrer un nombre avec ses doigts, les doigts baissés pour faire 10, les doubles, jusqu'à 20 |
+| 🎲 La piste | Avancer et reculer sur une piste : la case d'arrivée, de départ, de combien on a avancé, une course |
 
 **L'atelier**
 
@@ -96,7 +143,7 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
   les récupère) ; les images sont chargées depuis le dépôt d'images de PokéAPI, puis gardées
   pour jouer sans internet. Pokémon et leurs images appartiennent à Nintendo, Game Freak et
   The Pokémon Company : usage familial, non commercial.
-- La voix marque **un petit silence** (1 seconde) avant le mot important : « Par quelle
+- La voix marque **un petit silence** (0,6 seconde) avant le mot important : « Par quelle
   lettre commence le mot… tortue ? ».
 - Chaque jeu a **10 niveaux**, affichés en étoiles (deux rangées de 5) : les cinq premiers
   suivent le programme de grande section, les cinq suivants sont des défis pour aller plus loin.
@@ -177,8 +224,8 @@ là où on le voit (`src/lib/label-fit.js`).
 src/
   main.js            écran de démarrage et routes
   style.css          thème DaisyUI « pirouette » et animations
-  games/             un fichier par jeu + registre
-  views/             accueil, monde, moteur de jeu, album, parents…
+  games/             un fichier par jeu + registre (un dossier par méthode)
+  views/             accueil, méthodes, monde, moteur de jeu, album, parents…
     studio/          activités de l'atelier et découverte du chinois
   lib/               voix (dont le chinois), sons, sauvegarde, navigation, réglages tablette
   data/              lettres, mots illustrés, objets, autocollants, dessins, chinois

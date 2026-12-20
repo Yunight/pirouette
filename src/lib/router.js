@@ -7,9 +7,9 @@ let cleanup = null
 let app = null
 let shown = null
 
-// Profondeur d'un écran : accueil (0), un monde, l'album ou les parents (1), un jeu (2).
+// Profondeur d'un écran : accueil (0), les méthodes, l'album ou les parents (1), un monde (2), un jeu (3).
 // On glisse vers la gauche en avançant, vers la droite en revenant.
-const depth = (hash) => (hash.startsWith('#/jeu/') ? 2 : hash === '#/' ? 0 : 1)
+const depth = (hash) => (hash.startsWith('#/jeu/') ? 3 : hash.startsWith('#/monde/') ? 2 : hash === '#/' ? 0 : 1)
 
 export function defineRoute(pattern, view) {
   routes.push([pattern, view])

@@ -42,7 +42,7 @@ export function renderPlay(app, id) {
   let current = null
 
   app.innerHTML = `
-    <div class="screen play-screen">
+    <div class="screen play-screen in-${game.world}">
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <div class="dots" data-dots aria-label="Progression"></div>

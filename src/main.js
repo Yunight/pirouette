@@ -13,6 +13,7 @@ import { icon } from './components/icon.js'
 import { mascotSvg } from './components/mascot.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
+import { renderMethodes } from './views/methodes.js'
 import { renderPlay } from './views/play.js'
 import { renderAlbum } from './views/album.js'
 import { renderParents } from './views/parents.js'
@@ -20,6 +21,7 @@ import { renderWelcome } from './views/welcome.js'
 
 defineRoute(/^#?\/?$/, renderHome)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
+defineRoute(/^#\/methodes$/, renderMethodes)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
 defineRoute(/^#\/jeu\/([\w-]+)$/, renderPlay)
 defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)
