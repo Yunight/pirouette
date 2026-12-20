@@ -1,6 +1,6 @@
 // Vérifie que chaque jeu fabrique des questions valides à tous les niveaux.
 import { describe, expect, it } from 'vitest'
-import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
+import { GAMES, GAMES_BY_ID, WORLDS } from '../src/games/index.js'
 import { ALPHABET } from '../src/data/letters.js'
 import { PATTERNS } from '../src/games/nombres/suites.js'
 import { shareProblem } from '../src/games/nombres/partage.js'
@@ -24,7 +24,7 @@ describe('registre', () => {
     expect(new Set(GAMES.map((g) => g.id)).size).toBe(GAMES.length)
     for (const g of GAMES) {
       expect(g.title, g.id).toBeTruthy()
-      expect(['lettres', 'nombres', 'singapour', 'montessori', 'atelier', 'chinois'], g.id).toContain(g.world)
+      expect(Object.keys(WORLDS), g.id).toContain(g.world)
       expect(g.skill, g.id).toBeTruthy()
       if (!g.explore && !g.studio) {
         expect(g.levels, g.id).toBeGreaterThanOrEqual(1)

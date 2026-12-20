@@ -1,6 +1,13 @@
 // Méthode de Singapour, Montessori, et le bonjour de Pirouette.
 import { describe, expect, it } from 'vitest'
-import { GAMES_BY_ID, gamesOf } from '../src/games/index.js'
+import { GAMES_BY_ID, METHODS, gamesOf } from '../src/games/index.js'
+import { counting, hops } from '../src/games/kumon/echelle.js'
+import { plate } from '../src/games/numicon/kit.js'
+import { distractors, letterName } from '../src/games/freinet/imprimerie.js'
+import { tiltOf } from '../src/games/freinet/balance.js'
+import { STORIES, LONG_STORIES, tell } from '../src/games/freinet/histoire.js'
+import { hand } from '../src/games/mhm/kit.js'
+import { PAUSE_MS } from '../src/lib/speech.js'
 import { coverage, FILLED, glyphName, holes, isFilled, MAX_SCRIBBLE, scribble } from '../src/games/montessori/lettres-rugueuses.js'
 import { GREET_EVERY, shouldGreet } from '../src/views/home.js'
 
@@ -19,6 +26,216 @@ describe('les mondes des méthodes', () => {
   it('Singapour et Montessori ont chacun trois jeux', () => {
     expect(gamesOf('singapour').map((g) => g.id)).toEqual(['cadre-dix', 'liens-nombres', 'barres'])
     expect(gamesOf('montessori').map((g) => g.id)).toEqual(['lettres-rugueuses', 'barres-numeriques', 'perles'])
+  })
+
+  it('sept méthodes, rangées derrière une carte, trois jeux chacune', () => {
+    expect(METHODS.map((w) => w.id)).toEqual(['singapour', 'montessori', 'kumon', 'cuisenaire', 'numicon', 'freinet', 'mhm'])
+    for (const w of METHODS) expect(gamesOf(w.id), w.id).toHaveLength(3)
+    expect(gamesOf('kumon').map((g) => g.id)).toEqual(['kumon-plus', 'kumon-moins', 'tableau-nombres'])
+    expect(gamesOf('cuisenaire').map((g) => g.id)).toEqual(['reglettes', 'trains-reglettes', 'escalier'])
+    expect(gamesOf('numicon').map((g) => g.id)).toEqual(['plaques', 'plaques-ensemble', 'sac-a-toucher'])
+    expect(gamesOf('freinet').map((g) => g.id)).toEqual(['imprimerie', 'balance', 'histoire'])
+    expect(gamesOf('mhm').map((g) => g.id)).toEqual(['nombre-du-jour', 'doigts', 'piste'])
+  })
+})
+
+describe('la voix', () => {
+  it('un petit silence de 0,6 seconde', () => {
+    expect(PAUSE_MS).toBe(600)
+  })
+})
+
+const sumOf = (key) => key.split('+').map(Number).reduce((a, b) => a + b, 0)
+
+describe('Kumon', () => {
+  it('plus 1, plus 2 : la bonne somme, un seul pas qui change à chaque niveau', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (const q of play(GAMES_BY_ID['kumon-plus'], level)) {
+        const [x, y] = q.key.split('+').map(Number)
+        expect(q.answer, q.key).toBe(x + y)
+        if (level === 1) expect(Math.min(x, y)).toBe(1)
+        if (level === 1) expect(q.answer).toBeLessThanOrEqual(5)
+        if (level === 3) expect(y).toBe(2)
+        if (level === 4) expect(x).toBeLessThan(y) // le petit nombre d'abord : on part du plus grand
+        if (level === 5) expect(x).toBe(y)
+        if (level <= 8) expect(q.answer).toBeLessThanOrEqual(10)
+        if (level >= 9) expect(q.answer).toBeLessThanOrEqual(20)
+      }
+    }
+  })
+
+  it('moins 1, moins 2 : on recule, jamais en dessous de zéro', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (const q of play(GAMES_BY_ID['kumon-moins'], level)) {
+        const [a, k] = q.key.split('-').map(Number)
+        expect(q.answer).toBe(a - k)
+        expect(q.answer).toBeGreaterThanOrEqual(1)
+        if (level === 5) expect(a).toBe(2 * k)
+        if (level === 8) expect(a).toBe(10)
+      }
+    }
+  })
+
+  it('on dit la suite en comptant, et la bande montre les sauts', () => {
+    expect(counting(7, 9)).toBe('7… 8, 9 !')
+    expect(counting(7, 5)).toBe('7… 6, 5 !')
+    const strip = hops(8, 13)
+    expect(strip).toContain('>0<') // la bande commence à 0 pour montrer 8
+    expect((strip.match(/is-hop/g) || []).length).toBe(4)
+  })
+
+  it('le tableau : de 2 en 2, puis par colonnes (les voisins sont cachés)', () => {
+    for (const q of play(GAMES_BY_ID['tableau-nombres'], 6)) expect(q.answer % 2).toBe(0)
+    for (const q of play(GAMES_BY_ID['tableau-nombres'], 9)) {
+      expect(q.visual).not.toContain(`>${q.answer - 1}<`)
+      expect(q.visual).not.toContain(`>${q.answer + 1}<`)
+      expect(q.visual).toContain(`>${q.answer - 10}<`)
+    }
+  })
+})
+
+describe('Cuisenaire', () => {
+  it('les trains : les wagons font le modèle, la réglette qui manque est la réponse', () => {
+    for (const level of [1, 2, 3, 5, 6, 9, 10]) {
+      for (const q of play(GAMES_BY_ID['trains-reglettes'], level)) {
+        const [whole, parts] = q.key.split(':')
+        const ps = parts.split('-').map(Number)
+        expect(ps.reduce((a, b) => a + b, 0)).toBe(Number(whole))
+        expect(ps.every((p) => p >= 1)).toBe(true)
+        expect(q.answer).toBe(ps.at(-1))
+        if (level === 1) expect(Number(whole)).toBe(5)
+        if (level === 9) expect(Number(whole)).toBe(10)
+        if (level === 5 || level === 10) expect(ps).toHaveLength(3)
+      }
+    }
+    for (const q of play(GAMES_BY_ID['trains-reglettes'], 4)) expect(2 * q.answer).toBe(Number(q.key.slice(1)))
+    for (const q of play(GAMES_BY_ID['trains-reglettes'], 7)) expect(q.answer).toBe(sumOf(q.key))
+  })
+
+  it('ranger les réglettes : de la plus courte à la plus longue (ou l’inverse au niveau 10)', () => {
+    for (const q of play(GAMES_BY_ID.reglettes, 9)) {
+      const ns = q.answer.split('-').map(Number)
+      expect(ns).toHaveLength(5)
+      expect(ns).toEqual([...ns].sort((a, b) => a - b))
+    }
+    for (const q of play(GAMES_BY_ID.reglettes, 10)) {
+      const ns = q.answer.split('-').map(Number)
+      expect(ns).toEqual([...ns].sort((a, b) => b - a))
+    }
+  })
+
+  it('l’escalier : un cube de plus, un cube de moins, de 2 en 2', () => {
+    for (const q of play(GAMES_BY_ID.escalier, 3)) expect(q.answer).toBe(q.key + 1)
+    for (const q of play(GAMES_BY_ID.escalier, 4)) expect(q.answer).toBe(q.key - 1)
+    for (const q of play(GAMES_BY_ID.escalier, 8)) expect(q.answer % 2).toBe(0)
+  })
+})
+
+describe('Numicon', () => {
+  const holes = (svg) => (svg.match(/np-hole/g) || []).length
+
+  it('une plaque a autant de trous que son nombre, rangés par deux', () => {
+    for (let n = 1; n <= 10; n++) {
+      const svg = plate(n)
+      expect(holes(svg)).toBe(n)
+      expect(svg).toContain(`--cols:${Math.ceil(n / 2)}`)
+    }
+    expect(holes(plate([3, 5]))).toBe(8)
+    expect(plate(7, { turn: 90 })).toContain('--cols:2; --rows:4')
+    expect(holes(plate(6, { holes: false }))).toBe(0)
+  })
+
+  it('deux plaques ensemble : la plaque qui complète, les doubles, 10 et encore', () => {
+    for (const level of [3, 5, 8]) {
+      for (const q of play(GAMES_BY_ID['plaques-ensemble'], level)) {
+        const [total, a] = q.key.split('-').map(Number)
+        expect(q.answer).toBe(total - a)
+        if (level === 5) expect(total).toBe(10)
+      }
+    }
+    for (const q of play(GAMES_BY_ID['plaques-ensemble'], 4)) expect(q.answer).toBe(2 * Number(q.key.slice(1)))
+    for (const q of play(GAMES_BY_ID['plaques-ensemble'], 7)) {
+      expect(q.key.split('+')).toHaveLength(3)
+      expect(q.answer).toBe(sumOf(q.key))
+      expect(q.answer).toBeLessThanOrEqual(10)
+    }
+  })
+
+  it('le sac à toucher : la plaque est grise, et sans trous aux niveaux 6 et 7', () => {
+    for (const q of play(GAMES_BY_ID['sac-a-toucher'], 6)) {
+      expect(q.visual).toContain('#a59eb0')
+      expect(holes(q.visual)).toBe(0)
+    }
+  })
+})
+
+describe('Freinet', () => {
+  it('l’imprimerie : des lettres pièges qui ne sont pas dans le mot', () => {
+    for (let i = 0; i < 100; i++) for (const l of distractors('MOTO', 3)) expect('MOTO').not.toContain(l)
+    expect(letterName('M')).toBe('aime')
+    expect(letterName('É')).toBe('é')
+    for (let level = 1; level <= 10; level++) {
+      for (const q of play(GAMES_BY_ID.imprimerie, level, 60)) {
+        expect(q.type).toBe('custom')
+        if (level === 6) expect(q.answer).toMatch(/^[A-Z]{2}$/)
+      }
+    }
+  })
+
+  it('la balance penche du côté le plus lourd', () => {
+    expect(tiltOf({ w: 5 }, { w: 2 })).toBe(-1)
+    expect(tiltOf({ w: 2 }, { w: 5 })).toBe(1)
+    expect(tiltOf({ w: 3 }, { w: 3 })).toBe(0)
+    expect(tiltOf(null, { w: 1 })).toBe(1)
+  })
+
+  it('les histoires : des images toutes différentes dans une histoire, racontées dans l’ordre', () => {
+    for (const st of [...STORIES, ...LONG_STORIES]) {
+      const pics = st.steps.map(([e]) => e)
+      expect(new Set(pics).size, st.id).toBe(pics.length)
+    }
+    for (const st of LONG_STORIES) expect(st.steps).toHaveLength(5)
+    expect(tell(STORIES[0].steps)).toMatch(/^D'abord, l'œuf\. Ensuite, .* Enfin, c'est une poule\.$/)
+    // « Juste après » : la bonne image vient juste après celle qu'on voit.
+    for (const q of play(GAMES_BY_ID.histoire, 5)) expect(q.choices.some((c) => c.value === q.answer)).toBe(true)
+  })
+})
+
+describe('MHM', () => {
+  it('une main montre autant de doigts levés que demandé', () => {
+    for (let k = 0; k <= 5; k++) expect((hand(k).match(/f-up/g) || []).length).toBe(k)
+  })
+
+  it('les doigts : il faut autant de doigts baissés pour faire 10', () => {
+    for (const q of play(GAMES_BY_ID.doigts, 5)) expect(q.key + q.answer).toBe(10)
+    for (const q of play(GAMES_BY_ID.doigts, 9)) expect(q.answer).toBeGreaterThan(10)
+  })
+
+  it('la piste : l’arrivée, le départ et l’avance sont justes', () => {
+    for (let level = 1; level <= 9; level++) {
+      for (const q of play(GAMES_BY_ID.piste, level)) {
+        const [start, d, d2] = q.key.split(':').map(Number)
+        const end = start + d + d2
+        expect(end).toBeGreaterThanOrEqual(1)
+        if (level === 5) expect(q.answer).toBe(start)
+        else if (level === 6) expect(q.answer).toBe(Math.abs(d))
+        else expect(q.answer).toBe(end)
+        if (level === 1) expect(start).toBe(0)
+        if (level === 4) expect(d).toBeLessThan(0)
+      }
+    }
+    for (const q of play(GAMES_BY_ID.piste, 10)) {
+      const [a, b] = q.key.split('-').map(Number)
+      expect(q.answer).toBe(b - a)
+    }
+  })
+
+  it('le nombre du jour : la boîte cache ce qui manque', () => {
+    for (const q of play(GAMES_BY_ID['nombre-du-jour'], 4)) {
+      expect(q.answer).toBeGreaterThanOrEqual(1)
+      expect(q.answer).toBeLessThan(q.key)
+    }
+    for (const q of play(GAMES_BY_ID['nombre-du-jour'], 9)) expect(q.answer).toBe(q.key - 10)
   })
 })
 

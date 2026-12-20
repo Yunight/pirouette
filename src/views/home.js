@@ -13,6 +13,7 @@ const FUN = [
   'Je suis Pirouette, la petite chouette !',
   'Hou hou ! Tu veux jouer avec les lettres, ou avec les nombres ?',
   "À l'atelier, tu peux colorier, faire des puzzles et dessiner !",
+  'Dans les méthodes, il y a des réglettes de couleur, une balance et une imprimerie !',
   'Tu sais dire bonjour en chinois ? Va voir le monde du chinois !',
   'Chaque partie terminée te donne un autocollant !',
   "J'adore apprendre avec toi !",
@@ -49,7 +50,7 @@ export function renderHome(app) {
         <div class="chat-bubble bubble bg-white" data-bubble>À quoi on joue aujourd'hui ?</div>
       </section>
 
-      <main class="worlds">
+      <main class="worlds home-worlds">
         <a href="#/monde/lettres" class="world-card world-letters" data-world="lettres">
           <span class="deco" aria-hidden="true">✏️</span>
           <span class="big">ABC</span>
@@ -62,17 +63,11 @@ export function renderHome(app) {
           <span class="world-title">Les nombres</span>
           <span class="world-sub">et les formes</span>
         </a>
-        <a href="#/monde/singapour" class="world-card world-singapore" data-world="singapour">
-          <span class="deco" aria-hidden="true">🔴</span>
-          <span class="big big-emoji">🧮</span>
-          <span class="world-title">Singapour</span>
-          <span class="world-sub">voir, puis calculer</span>
-        </a>
-        <a href="#/monde/montessori" class="world-card world-montessori" data-world="montessori">
-          <span class="deco" aria-hidden="true">📿</span>
-          <span class="big big-emoji">✋</span>
-          <span class="world-title">Montessori</span>
-          <span class="world-sub">toucher pour apprendre</span>
+        <a href="#/methodes" class="world-card world-methods" data-world="methodes">
+          <span class="deco" aria-hidden="true">🧮</span>
+          <span class="big big-emoji">🧭</span>
+          <span class="world-title">Les méthodes</span>
+          <span class="world-sub">Singapour, Montessori, Kumon…</span>
         </a>
         <a href="#/monde/atelier" class="world-card world-atelier" data-world="atelier">
           <span class="deco" aria-hidden="true">🧩</span>

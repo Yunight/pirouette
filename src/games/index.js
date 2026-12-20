@@ -25,6 +25,20 @@ import barres from './singapour/barres.js'
 import lettresRugueuses from './montessori/lettres-rugueuses.js'
 import barresNumeriques from './montessori/barres-numeriques.js'
 import perles from './montessori/perles.js'
+import { plus as kumonPlus, moins as kumonMoins } from './kumon/echelle.js'
+import tableauNombres from './kumon/tableau.js'
+import reglettes from './cuisenaire/reglettes.js'
+import trainsReglettes from './cuisenaire/trains.js'
+import escalier from './cuisenaire/escalier.js'
+import plaques from './numicon/plaques.js'
+import plaquesEnsemble from './numicon/ensemble.js'
+import sacAToucher from './numicon/sac.js'
+import imprimerie from './freinet/imprimerie.js'
+import balance from './freinet/balance.js'
+import histoire from './freinet/histoire.js'
+import nombreDuJour from './mhm/nombre-du-jour.js'
+import doigts from './mhm/doigts.js'
+import piste from './mhm/piste.js'
 import ecouteNombre from './chinois/ecoute-nombre.js'
 import ecouteCouleur from './chinois/ecoute-couleur.js'
 import { ZH_HELLO } from '../data/chinese.js'
@@ -173,6 +187,11 @@ export const GAMES = [
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, suites, fileNombres,
   cadreDix, liensNombres, barres,
   lettresRugueuses, barresNumeriques, perles,
+  kumonPlus, kumonMoins, tableauNombres,
+  reglettes, trainsReglettes, escalier,
+  plaques, plaquesEnsemble, sacAToucher,
+  imprimerie, balance, histoire,
+  nombreDuJour, doigts, piste,
   ...ATELIER,
   ...CHINOIS,
 ]
@@ -198,19 +217,75 @@ export const WORLDS = {
   },
   singapour: {
     id: 'singapour',
+    method: true,
     title: 'Singapour',
     subtitle: 'voir, puis calculer',
     big: '🧮',
+    deco: '🔴',
     css: 'world-singapore',
     speech: 'La méthode de Singapour ! On regarde, on touche, puis on calcule. Choisis un jeu.',
   },
   montessori: {
     id: 'montessori',
+    method: true,
     title: 'Montessori',
     subtitle: 'toucher pour apprendre',
     big: '✋',
+    deco: '📿',
     css: 'world-montessori',
     speech: 'Le coin Montessori ! On apprend avec ses mains. Choisis une activité.',
+  },
+  kumon: {
+    id: 'kumon',
+    method: true,
+    title: 'Kumon',
+    subtitle: 'un petit pas à la fois',
+    big: '📝',
+    deco: '✏️',
+    css: 'world-kumon',
+    speech: 'La méthode Kumon ! Un tout petit pas après l’autre, et un peu chaque jour. Choisis ta fiche.',
+  },
+  cuisenaire: {
+    id: 'cuisenaire',
+    method: true,
+    title: 'Cuisenaire',
+    subtitle: 'les réglettes de couleur',
+    big: '<span class="mini-rods" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+    bigHtml: true,
+    deco: '🚃',
+    css: 'world-cuisenaire',
+    speech: 'Les réglettes Cuisenaire ! Chaque couleur a sa longueur. Choisis un jeu.',
+  },
+  numicon: {
+    id: 'numicon',
+    method: true,
+    title: 'Numicon',
+    subtitle: 'les plaques à trous',
+    big: '<span class="mini-plate" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+    bigHtml: true,
+    deco: '👝',
+    css: 'world-numicon',
+    speech: 'Les plaques à trous, comme avec Numicon ! Chaque nombre a sa forme. Choisis un jeu.',
+  },
+  freinet: {
+    id: 'freinet',
+    method: true,
+    title: 'Freinet',
+    subtitle: 'chercher, essayer, créer',
+    big: '📰',
+    deco: '✉️',
+    css: 'world-freinet',
+    speech: 'La classe Freinet ! Ici, on cherche, on essaie, et on fabrique ses propres textes. Choisis un atelier.',
+  },
+  mhm: {
+    id: 'mhm',
+    method: true,
+    title: 'MHM',
+    subtitle: 'manipuler, dire, calculer',
+    big: '💡',
+    deco: '🎲',
+    css: 'world-mhm',
+    speech: 'La méthode heuristique ! On manipule, on le dit avec des mots, puis on calcule dans sa tête. Choisis un jeu.',
   },
   atelier: {
     id: 'atelier',
@@ -232,3 +307,6 @@ export const WORLDS = {
 }
 
 export const gamesOf = (world) => GAMES.filter((g) => g.world === world)
+
+/** Les méthodes, rangées derrière une seule carte de l'accueil. */
+export const METHODS = Object.values(WORLDS).filter((w) => w.method)

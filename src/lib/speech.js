@@ -139,7 +139,7 @@ export function cleanForSpeech(text) {
  * à la place d'une lettre ou d'un nombre caché (« a, bé, |, dé »).
  */
 export const PAUSE = '|'
-export const PAUSE_MS = 1000
+export const PAUSE_MS = 600
 
 /** Les morceaux d'une phrase, entre les silences (un morceau vide = un silence de plus). */
 export function splitPauses(text) {
@@ -159,7 +159,7 @@ export function pause(ms = PAUSE_MS) {
 /**
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée.
- * Chaque « | » du texte devient un silence d'une seconde.
+ * Chaque « | » du texte devient un petit silence (PAUSE_MS).
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
