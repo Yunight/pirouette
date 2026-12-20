@@ -116,7 +116,7 @@ export default {
       mount(zones, api) {
         const hide = cfg.model === 'hide'
         zones.visual.innerHTML = `<div class="pr-zone">
-          ${heard ? `<button type="button" class="pr-listen" data-listen-word aria-label="Écouter encore">🔊 ${e ? `<span aria-hidden="true">${e}</span>` : ''}</button>` : `<button type="button" class="pr-model ${hide ? 'pr-hide' : ''} ${cfg.lower ? 'pr-lower' : ''}" data-model aria-label="Revoir le mot">${e && !hide ? `<span aria-hidden="true">${e}</span>` : ''}<span>${model}</span></button>`}
+          ${heard ? `<button type="button" class="pr-listen" data-listen-word aria-label="Écouter encore">🔊 ${e ? `<span aria-hidden="true">${e}</span>` : ''}</button>` : `<button type="button" class="pr-model ${hide ? 'pr-hide' : ''} ${cfg.lower ? 'pr-lower' : ''}" data-model aria-label="Revoir le mot">${e && !hide ? `<span aria-hidden="true">${e}</span>` : ''}<span class="pr-word">${model}</span>${hide ? '<span class="pr-eye" aria-hidden="true">👀</span>' : ''}</button>`}
           <div class="pr-stick" aria-label="Le composteur">${slots(letters.length, { cls: 'pr-slot' })}</div>
         </div>`
         zones.visual.querySelector('[data-listen-word]')?.addEventListener('click', () => {

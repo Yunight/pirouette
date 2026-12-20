@@ -9,6 +9,7 @@ import { setupTablet } from './lib/tablet.js'
 import { unlockAudio, sfx } from './lib/sound.js'
 import { defineRoute, startRouter } from './lib/router.js'
 import { installPress } from './lib/motion.js'
+import { startEmoji } from './lib/emoji.js'
 import { icon } from './components/icon.js'
 import { mascotSvg } from './components/mascot.js'
 import { renderHome } from './views/home.js'
@@ -29,6 +30,8 @@ defineRoute(/^#\/parents$/, renderParents)
 
 const app = document.getElementById('app')
 installPress()
+// Les émojis deviennent des dessins Fluent, les mêmes sur toutes les tablettes.
+startEmoji(document.body)
 
 // Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).
 function splash() {

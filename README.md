@@ -227,9 +227,18 @@ src/
   games/             un fichier par jeu + registre (un dossier par méthode)
   views/             accueil, méthodes, monde, moteur de jeu, album, parents…
     studio/          activités de l'atelier et découverte du chinois
-  lib/               voix (dont le chinois), sons, sauvegarde, navigation, réglages tablette
+  lib/               voix (dont le chinois), sons, sauvegarde, navigation, réglages tablette, émojis dessinés
   data/              lettres, mots illustrés, objets, autocollants, dessins, chinois
 public/              icônes de l'écran d'accueil, manifeste d'installation
 scripts/             fabrication des icônes, copie hors ligne (sw.js)
 tests/               questions de chaque jeu à chaque niveau, dessins, figures, choix des voix
 ```
+
+## Images et icônes
+
+- Les images (animaux, fruits, objets…) sont les **Fluent Emoji** de Microsoft, version « plate »
+  (licence MIT, https://github.com/microsoft/fluentui-emoji) : les mêmes sur un iPad, une tablette
+  Android ou un ordinateur. Les jeux écrivent des émojis ordinaires ; `src/lib/emoji.js` les remplace
+  à l'écran par leur dessin, et `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés.
+  Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
+- Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
