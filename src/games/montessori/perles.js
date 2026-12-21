@@ -1,4 +1,4 @@
-import { numberChoices, pickAvoiding, range, sample } from '../../lib/utils.js'
+import { nb, numberChoices, pickAvoiding, range, sample } from '../../lib/utils.js'
 
 // Les perles dorées de Montessori : une perle pour l'unité, une barrette de 10 perles pour la dizaine.
 // Puis les cartes des nombres : 20 et 5, posées l'une sur l'autre, ça fait 25.
@@ -76,8 +76,8 @@ export default {
         key: n,
         kind: 'beads',
         prompt: `Où y a-t-il <b class="text-primary">${n}</b> perles ?`,
-        speech: `Où y a-t-il | ${n} perles ?`,
-        again: `${n} perles.`,
+        speech: `Où y a-t-il | ${nb(n, true)} perles ?`,
+        again: `${nb(n, true)} perles.`,
         visual: '',
         choices: sample([n, ...others], 3).map((v) => ({ value: v, label: beads(v), aria: `${v} perles` })),
         answer: n,

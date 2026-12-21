@@ -1,5 +1,5 @@
 import { OBJECTS } from '../../data/objects.js'
-import { nb, pick, rand, shuffle } from '../../lib/utils.js'
+import { de, nb, pick, rand, shuffle } from '../../lib/utils.js'
 
 export default {
   id: 'comparer',
@@ -48,8 +48,8 @@ export default {
     return {
       key: `${a}-${b}`,
       kind: 'group',
-      prompt: more ? `Où y a-t-il <b>le plus</b> de ${obj.p} ?` : `Où y a-t-il <b>le moins</b> de ${obj.p} ?`,
-      speech: more ? `Où y a-t-il | le plus de ${obj.p} ?` : `Où y a-t-il | le moins de ${obj.p} ?`,
+      prompt: more ? `Où y a-t-il <b>le plus</b> ${de(obj.p)} ?` : `Où y a-t-il <b>le moins</b> ${de(obj.p)} ?`,
+      speech: more ? `Où y a-t-il | le plus ${de(obj.p)} ?` : `Où y a-t-il | le moins ${de(obj.p)} ?`,
       choices: [
         { value: 'left', label: group(a), aria: 'groupe de gauche' },
         { value: 'right', label: group(b), aria: 'groupe de droite' },
@@ -74,8 +74,8 @@ function threeGroups() {
   return {
     key: counts.join('-'),
     kind: 'group',
-    prompt: more ? `Où y a-t-il <b>le plus</b> de ${obj.p} ?` : `Où y a-t-il <b>le moins</b> de ${obj.p} ?`,
-    speech: more ? `Trois groupes ! Où y a-t-il | le plus de ${obj.p} ?` : `Trois groupes ! Où y a-t-il | le moins de ${obj.p} ?`,
+    prompt: more ? `Où y a-t-il <b>le plus</b> ${de(obj.p)} ?` : `Où y a-t-il <b>le moins</b> ${de(obj.p)} ?`,
+    speech: more ? `Trois groupes ! Où y a-t-il | le plus ${de(obj.p)} ?` : `Trois groupes ! Où y a-t-il | le moins ${de(obj.p)} ?`,
     choices: counts.map((k, i) => ({ value: k, label: group(k), aria: `groupe ${i + 1}` })),
     answer: target,
     success: `Il y en a ${nb(target, obj.f)} : c'est ${more ? 'le plus' : 'le moins'} !`,

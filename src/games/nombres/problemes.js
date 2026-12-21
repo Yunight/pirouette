@@ -1,4 +1,4 @@
-import { capitalize, nb, noun, numberChoices, pick, rand } from '../../lib/utils.js'
+import { capitalize, de, nb, noun, numberChoices, pick, rand } from '../../lib/utils.js'
 
 const PEOPLE = [
   { n: 'Léo', f: false, e: '👦' }, { n: 'Noah', f: false, e: '👦' }, { n: 'Tom', f: false, e: '👦' },
@@ -104,8 +104,8 @@ export default {
     const things = (k) => `${nb(k, item.f)} ${noun(k, item.s, item.p)}`
     const story = `${person.n} a ${things(a)}. ${remove ? item.rem(b, pr) : item.add(b, pr)}`
     const question = remove
-      ? `Combien de ${item.p} lui reste-t-il ?`
-      : `Combien de ${item.p} a-t-${pr.toLowerCase()} maintenant ?`
+      ? `Combien ${de(item.p)} lui reste-t-il ?`
+      : `Combien ${de(item.p)} a-t-${pr.toLowerCase()} maintenant ?`
 
     const objs = (k, cls = '', delay = 0) =>
       Array.from({ length: k }, (_, i) => `<span class="obj-static ${cls}" style="--d:${delay + i * 0.15}s">${item.e}</span>`).join('')
@@ -131,7 +131,7 @@ export default {
     return {
       key: `${a}${remove ? '-' : '+'}${b}`,
       kind: 'number',
-      prompt: earOnly ? `Écoute bien l'histoire de ${person.n} !` : `${capitalize(story)} ${question}`,
+      prompt: earOnly ? `Écoute bien l'histoire ${de(person.n)} !` : `${capitalize(story)} ${question}`,
       reveal: earOnly ? `${capitalize(story)} ${question}` : undefined,
       listen: earOnly,
       speech: `${story} | ${question}`,
@@ -163,7 +163,7 @@ function trickyStory(level) {
     const a = rand(3, 9)
     const b = rand(2, 5)
     const answer = a + b
-    const question = `Combien de ${item.p} a ${other.n} ?`
+    const question = `Combien ${de(item.p)} a ${other.n} ?`
     const story = `${person.n} a ${things(a)}. ${other.n} en a ${nb(b, item.f)} de plus.`
     return {
       key: `${a}+${b}`,
@@ -184,7 +184,7 @@ function trickyStory(level) {
     const b = rand(2, 6)
     const total = a + b
     const story = `${person.n} a ${things(a)}. On lui en donne d'autres. Maintenant, ${pr.toLowerCase()} en a ${nb(total, item.f)}.`
-    const ask = `Combien de ${item.p} lui a-t-on ${item.f ? 'données' : 'donnés'} ?`
+    const ask = `Combien ${de(item.p)} lui a-t-on ${item.f ? 'données' : 'donnés'} ?`
     return {
       key: `${a}+${b}`,
       kind: 'number',
@@ -203,7 +203,7 @@ function trickyStory(level) {
   const b = rand(2, 5)
   const c = rand(1, Math.min(6, a + b - 1))
   const answer = a + b - c
-  const question = `Combien de ${item.p} lui reste-t-il ?`
+  const question = `Combien ${de(item.p)} lui reste-t-il ?`
   const story = `${person.n} a ${things(a)}. ${item.add(b, pr)} Puis, ${item.rem(c, pr.toLowerCase()).replace(/^Oh non ! /, '').replace(/^./, (x) => x.toLowerCase())}`
   return {
     key: `${a}+${b}-${c}`,

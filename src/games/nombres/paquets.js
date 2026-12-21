@@ -1,4 +1,4 @@
-import { nb, noun, numberChoices, pick, rand, shuffle } from '../../lib/utils.js'
+import { de, nb, noun, numberChoices, pick, rand, shuffle } from '../../lib/utils.js'
 import { group, numCard } from './calcul.js'
 
 // Des paquets pareils : la multiplication de la grande section, c'est « 3 fois 2 », 2 + 2 + 2.
@@ -69,7 +69,7 @@ export default {
       key: `${g}x${k}`,
       kind: 'number',
       prompt: `${g} ${cp} de ${k} ${pack.e} : combien en tout ?`,
-      speech: `Il y a ${nb(g, cf)} ${noun(g, cs, cp)}. ${pack.on}, il y a ${things(k)}. | Combien de ${pack.p} en tout ?`,
+      speech: `Il y a ${nb(g, cf)} ${noun(g, cs, cp)}. ${pack.on}, il y a ${things(k)}. | Combien ${de(pack.p)} en tout ?`,
       again: `${g} fois ${k}.`,
       visual: `<div class="calc">
           <div class="calc-packs">${boxes}</div>
@@ -123,8 +123,8 @@ function reversePacks(level, ctx) {
     return {
       key: `${g}x${k}+0`,
       kind: 'number',
-      prompt: `${total} ${pack.e}, ${k} par ${cs} : combien de ${cp} ?`,
-      speech: `J'ai ${things(total)}. ${pack.on}, j'en mets ${nb(k, pack.f)}. | Combien de ${cp} me faut-il ?`,
+      prompt: `${total} ${pack.e}, ${k} par ${cs} : combien ${de(cp)} ?`,
+      speech: `J'ai ${things(total)}. ${pack.on}, j'en mets ${nb(k, pack.f)}. | Combien ${de(cp)} me faut-il ?`,
       again: `${total}, ${k} par ${cs}.`,
       visual: `<div class="calc">
           <div class="story">${numCard(total, pack.e)}<span class="story-op">→</span>${wrap(group(pack.e, k, 'calc-pack'))}<span class="story-op">× ?</span></div>
@@ -140,7 +140,7 @@ function reversePacks(level, ctx) {
     key: `${g}x10+${u}`,
     kind: 'number',
     prompt: `${g} ${cp} de 10 ${pack.e} et ${u} tout seuls : combien en tout ?`,
-    speech: `Il y a ${nb(g, cf)} ${noun(g, cs, cp)} de 10 ${pack.p}, et encore ${things(u)}. | Combien de ${pack.p} en tout ?`,
+    speech: `Il y a ${nb(g, cf)} ${noun(g, cs, cp)} de 10 ${pack.p}, et encore ${things(u)}. | Combien ${de(pack.p)} en tout ?`,
     again: `${g} paquets de 10, et ${u}.`,
     visual: `<div class="calc">
         <div class="calc-packs">${Array.from({ length: g }, () => wrap(numCard(10, pack.e, 'calc-pack'))).join('')}${group(pack.e, u, 'story-new')}</div>

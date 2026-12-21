@@ -1,5 +1,5 @@
 import { OBJECTS } from '../../data/objects.js'
-import { nb, noun, numberChoices, pick, pickAvoiding, rand, range, sample, shuffle } from '../../lib/utils.js'
+import { de, nb, noun, numberChoices, pick, pickAvoiding, rand, range, sample, shuffle } from '../../lib/utils.js'
 
 /** Objets alignés par rangées de 5 (comme une boîte de dix). */
 export function rowsHtml(n, emoji) {
@@ -112,7 +112,7 @@ export default {
     return {
       key: n,
       kind: 'number',
-      prompt: mixed ? `Compte seulement les ${obj.p} ${obj.e}` : flash ? `Regarde vite : combien de ${obj.p} ?` : `Combien y a-t-il de ${obj.p} ?`,
+      prompt: mixed ? `Compte seulement les ${obj.p} ${obj.e}` : flash ? `Regarde vite : combien ${de(obj.p)} ?` : `Combien y a-t-il ${de(obj.p)} ?`,
       speech: mixed
         ? `Attention, il y a aussi des ${other.p} ! | Combien y a-t-il de | ${obj.p} ?`
         : flash

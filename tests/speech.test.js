@@ -102,6 +102,33 @@ describe('mots difficiles', () => {
     expect(cleanForSpeech('Tu as 3 Pokémon !')).toBe('Tu as 3 Pokémone !')
     expect(cleanForSpeech('Mes pokémons')).toBe('Mes Pokémone')
   })
+
+  it('« plus » se dit « plusse » quand on ajoute', () => {
+    expect(cleanForSpeech('2 plus 3 ?')).toBe('2 plusse 3 ?')
+    expect(cleanForSpeech('3 pommes, plus une pomme.')).toBe('3 pommes, plusse une pomme.')
+    expect(cleanForSpeech('5 plus combien, ça fait 9 ?')).toBe('5 plusse combien, ça fait 9 ?')
+    expect(cleanForSpeech('Il en a 3 de plus.')).toBe('Il en a 3 de plusse.')
+    expect(cleanForSpeech('Combien de morceaux de plus a la grande barre ?')).toBe('Combien de morceaux de plusse a la grande barre ?')
+    expect(cleanForSpeech('Où y a-t-il le plus de pommes ?')).toBe('Où y a-t-il le plusse de pommes ?')
+    expect(cleanForSpeech("Où y a-t-il le plus d'étoiles ?")).toBe("Où y a-t-il le plusse d'étoiles ?")
+    expect(cleanForSpeech("C'est le plus !")).toBe("C'est le plusse !")
+    expect(cleanForSpeech("7, c'est plus que 5 !")).toBe("7, c'est plusse que 5 !")
+    expect(cleanForSpeech('Plus 2 !')).toBe('Plusse 2 !')
+    expect(cleanForSpeech('Et en plus !')).toBe('Et en plusse !')
+  })
+
+  it('« plus » reste « plu » devant un adjectif et dans « il n’y a plus »', () => {
+    for (const s of [
+      "C'est le plus grand !",
+      'Laquelle est la plus lourde ?',
+      'Elle est plus légère que la bleue.',
+      'Pars du plus grand nombre.',
+      "Il n'y a plus les trous.",
+      "Il n'y en a plus que 3.",
+      'On ne le voit plus.',
+      'Il grandit de plus en plus.',
+    ]) expect(cleanForSpeech(s), s).not.toMatch(/plusse/)
+  })
 })
 
 describe('silences dans les phrases', () => {

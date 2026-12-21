@@ -17,8 +17,8 @@ export const CZ = [
   { n: 'orange', p: 'orange', c: '#ff8a00' },
 ]
 
-/** « la rouge », « la vert clair »… */
-export const theRod = (n) => `la ${CZ[n].n}`
+/** « la rouge », « la vert clair »… et « l'orange » (on élide devant une voyelle). */
+export const theRod = (n) => (/^[aeiou]/.test(CZ[n].n) ? `l'${CZ[n].n}` : `la ${CZ[n].n}`)
 
 /** « la rouge, la blanche et la rose » ; marche aussi pour des nombres : « 2, 1 et 4 ». */
 export const listOf = (items) => (items.length < 2 ? String(items[0] ?? '') : `${items.slice(0, -1).join(', ')} et ${items.at(-1)}`)

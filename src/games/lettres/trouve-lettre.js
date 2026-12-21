@@ -79,7 +79,7 @@ function syllableQuestion(level, ctx) {
     choices: shuffle([s, ...others]).map((x) => ({ value: x, label: x, aria: x })),
     answer: s,
     afterHtml: `<div class="big-letter pop-in">${s}</div>`,
-    success: `Bravo, tu as lu ${s} !`,
+    success: `Bravo, c'est la syllabe | ${s} !`,
   }
 }
 

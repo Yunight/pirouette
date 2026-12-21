@@ -1,4 +1,4 @@
-import { nb, numberChoices, pick, rand, sample } from '../../lib/utils.js'
+import { de, nb, numberChoices, pick, rand, sample } from '../../lib/utils.js'
 import { bar, barRow, brace } from './visuels.js'
 
 const KIDS = [
@@ -59,8 +59,8 @@ export default {
       a = rand(big ? 4 : 1, big ? 12 : max - 1)
       b = rand(big ? 3 : 1, max - a)
       answer = a + b
-      speech = `${kid.n} a ${count(a, t)} ${color(RED, a, t.f)} et ${nb(b, t.f)} ${color(BLUE, b, t.f)}. | Combien de ${t.p} en tout ?`
-      again = `Combien de ${t.p} en tout ?`
+      speech = `${kid.n} a ${count(a, t)} ${color(RED, a, t.f)} et ${nb(b, t.f)} ${color(BLUE, b, t.f)}. | Combien ${de(t.p)} en tout ?`
+      again = `Combien ${de(t.p)} en tout ?`
       rows = barRow(kid, bar([seg(a, 'red'), seg(b, 'blue')]), brace(0, a + b, '?'))
       success = `${a} et ${b}, ça fait ${answer} ${t.p} !`
     } else if (level === 3 || level === 7) {
@@ -80,8 +80,8 @@ export default {
       a = rand(2, 7)
       const d = rand(1, Math.min(3, 10 - a))
       answer = a + d
-      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien de ${t.p} a ${other.n} ?`
-      again = `Combien de ${t.p} a ${other.n} ?`
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien ${de(t.p)} a ${other.n} ?`
+      again = `Combien ${de(t.p)} a ${other.n} ?`
       rows =
         barRow(kid, bar([{ n: a, color: 'red', units: true }])) +
         barRow(other, bar([{ n: a, color: 'blue', units: true }, { n: d, color: 'gold', units: true }]), brace(0, a + d, '?', 'below') + brace(a, d, `+${d}`))
@@ -90,8 +90,8 @@ export default {
       a = rand(6, 15)
       const d = rand(2, 5)
       answer = a - d
-      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de moins. | Combien de ${t.p} a ${other.n} ?`
-      again = `Combien de ${t.p} a ${other.n} ?`
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de moins. | Combien ${de(t.p)} a ${other.n} ?`
+      again = `Combien ${de(t.p)} a ${other.n} ?`
       rows =
         barRow(kid, bar([seg(a, 'red')])) +
         barRow(other, bar([seg(answer, 'blue', '?')]), brace(answer, d, `−${d}`))
@@ -102,8 +102,8 @@ export default {
       b = a + d
       answer = a + b
       const they = kid.f && other.f ? 'elles' : 'ils'
-      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien de ${t.p} ont-${they} ensemble ?`
-      again = `Combien de ${t.p} ont-${they} ensemble ?`
+      speech = `${kid.n} a ${count(a, t)}. ${other.n} en a ${nb(d, t.f)} de plus. | Combien ${de(t.p)} ont-${they} ensemble ?`
+      again = `Combien ${de(t.p)} ont-${they} ensemble ?`
       rows =
         barRow(kid, bar([seg(a, 'red')])) +
         barRow(other, bar([seg(a, 'blue'), seg(d, 'gold', `+${d}`)]))
