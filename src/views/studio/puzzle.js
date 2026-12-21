@@ -4,7 +4,7 @@ import { store } from '../../lib/store.js'
 import { say } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { burst } from '../../lib/fx.js'
-import { fitPieces, pickAvoiding, range, shuffle } from '../../lib/utils.js'
+import { de, fitPieces, pickAvoiding, range, shuffle } from '../../lib/utils.js'
 import { levelStars, restartAnim } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
@@ -139,7 +139,7 @@ export function renderPuzzle(app, game) {
           showDone(app, game, life, {
             stars: 2,
             title: 'Bravo !',
-            text: `Tu as fini le puzzle de ${drawing.name} !`,
+            text: `Tu as fini le puzzle ${de(drawing.name)} !`,
             speech: `Bravo ! Tu as fini le puzzle !`,
             again: start,
             againLabel: `${icon('replay')} Un autre puzzle`,

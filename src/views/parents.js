@@ -20,7 +20,7 @@ function ago(ts) {
 }
 
 function levelSelect(g, s) {
-  return `<select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau de ${g.title}">
+  return `<select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau : ${g.title}">
     ${g.levelInfo.map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`).join('')}
   </select>`
 }

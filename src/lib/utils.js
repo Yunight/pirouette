@@ -34,8 +34,29 @@ export function escapeHtml(s) {
 
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** "un"/"une" pour 1, sinon le chiffre (lu correctement par la synthèse vocale). */
-export const nb = (n, feminine = false) => (n === 1 ? (feminine ? 'une' : 'un') : String(n))
+// Devant un nom féminin, la voix lirait « vingt-et-un perles » : on écrit le nombre en lettres.
+const FEMININE_ONES = {
+  21: 'vingt-et-une',
+  31: 'trente-et-une',
+  41: 'quarante-et-une',
+  51: 'cinquante-et-une',
+  61: 'soixante-et-une',
+  81: 'quatre-vingt-une',
+}
+
+/** "un"/"une" pour 1 (et « vingt-et-une »…), sinon le chiffre (lu correctement par la synthèse vocale). */
+export const nb = (n, feminine = false) =>
+  n === 1 ? (feminine ? 'une' : 'un') : feminine && FEMININE_ONES[n] ? FEMININE_ONES[n] : String(n)
+
+/**
+ * « de » devant un nom : « de pommes », mais « d'étoiles », « d'Emma » (« de haricots » : le h est aspiré),
+ * « du chat » pour « le chat » et « des bananes » pour « les bananes ».
+ */
+export function de(word) {
+  if (/^le\s/i.test(word)) return `du ${word.slice(3)}`
+  if (/^les\s/i.test(word)) return `des ${word.slice(4)}`
+  return /^[aeiouyéèêëàâîïôûœ]/i.test(word) ? `d'${word}` : `de ${word}`
+}
 
 /** Accord simple singulier / pluriel. */
 export const noun = (n, singular, plural) => (n > 1 ? plural : singular)

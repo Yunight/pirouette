@@ -1,5 +1,5 @@
 import { OBJECTS } from '../../data/objects.js'
-import { nb, noun, numberChoices, pick, pickAvoiding, rand } from '../../lib/utils.js'
+import { de, nb, noun, numberChoices, pick, pickAvoiding, rand } from '../../lib/utils.js'
 import { group, numCard, writtenEq } from './calcul.js'
 
 // [plus petit premier nombre, plus grand, plus petit second, plus grand, total maximum]
@@ -59,7 +59,7 @@ export default {
       speech:
         level >= 4
           ? `Combien font | ${a} plus ${b} ?`
-          : `${things(a)}, plus ${things(b)}. | Combien de ${obj.p} en tout ?`,
+          : `${things(a)}, plus ${things(b)}. | Combien ${de(obj.p)} en tout ?`,
       again: `${a} plus ${b}.`,
       visual: `<div class="calc">
           <div class="story">${left}<span class="story-op">+</span>${right}</div>
