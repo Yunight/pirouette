@@ -1,3 +1,4 @@
+import { shortcuts } from '../lib/shortcuts.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
@@ -23,6 +24,12 @@ const FUN = [
 export function renderHome(app) {
   const { profile, stars, stickers, pokemon } = store.state
   const name = profile.name.trim()
+  const { daily, done, recent } = shortcuts(store.state.games)
+  const shortcut = (game, label, symbol) => `
+    <a class="quick-game" href="#/jeu/${game.id}">
+      <span aria-hidden="true">${symbol}</span>
+      <span><strong>${label}</strong><br>${escapeHtml(game.title)}</span>
+    </a>`
 
   app.innerHTML = `
     <div class="screen home">
@@ -49,6 +56,11 @@ export function renderHome(app) {
         </div>
         <div class="chat-bubble bubble bg-white" data-bubble>À quoi on joue aujourd'hui ?</div>
       </section>
+
+      <nav class="quick-games" aria-label="Accès rapide">
+        ${recent && recent !== daily ? shortcut(recent, 'Dernier jeu', '▶️') : ''}
+        ${shortcut(daily, done ? 'Défi réussi !' : 'Défi du jour', done ? '✅' : '🏆')}
+      </nav>
 
       <main class="worlds home-worlds">
         <a href="#/monde/lettres" class="world-card world-letters" data-world="lettres">
