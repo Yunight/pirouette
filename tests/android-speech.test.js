@@ -18,6 +18,7 @@ beforeEach(() => {
     { name: 'Mandarin', voiceURI: 'zh', lang: 'zh-CN', localService: true },
     { name: 'Google', voiceURI: 'fr-network', lang: 'fr-FR', localService: false },
     { name: 'Français', voiceURI: 'fr-local', lang: 'fr-FR', localService: true },
+    { name: 'English', voiceURI: 'en-local', lang: 'en-GB', localService: true },
   ] })
   tts.speak.mockResolvedValue()
   tts.stop.mockResolvedValue()
@@ -28,6 +29,8 @@ it('lit sans Web Speech et conserve les indices Android après le tri des voix',
   await vi.waitFor(() => expect(hasChineseVoice()).toBe(true))
   expect(await say('Bonjour', { rate: 0.8 })).toBe(true)
   expect(tts.speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'Bonjour', lang: 'fr-FR', voice: 2, rate: 0.8 }))
+  expect(await say('Find a dog.', { lang: 'en' })).toBe(true)
+  expect(tts.speak).toHaveBeenLastCalledWith(expect.objectContaining({ text: 'Find a dog.', lang: 'en-GB', voice: 3 }))
   const { sayZh } = await import('../src/lib/zh.js')
   expect(await sayZh({ zh: '你好', approx: 'ni hao' })).toBe(true)
   expect(tts.speak).toHaveBeenLastCalledWith(expect.objectContaining({ text: '你好', lang: 'zh-CN', voice: 0 }))
