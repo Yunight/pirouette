@@ -1,3 +1,5 @@
+import {carnet,bindCarnet} from './carnet.js'
+import { profiles,bindProfiles } from './profiles.js'
 import { syncMotion } from '../lib/animation.js'
 import { bilan } from './bilan.js'
 import { exportProgress, importProgress } from '../lib/backup.js'
@@ -137,6 +139,8 @@ export function renderParents(app) {
         <span></span>
       </header>
       ${TROUBLES[store.trouble] ? `<div role="alert" class="alert alert-warning border-0 shadow-sm">${TROUBLES[store.trouble]}</div>` : ''}
+      ${profiles()}
+      ${carnet(st)}
       ${bilan(st.games)}
 
       <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
@@ -285,6 +289,8 @@ export function renderParents(app) {
 
   const $ = (s) => app.querySelector(s)
 
+  bindProfiles(app)
+  bindCarnet(app,st)
   const mode = $('[data-motion-mode]')
   mode.value = st.settings.motion ?? 'normal'
   mode.onchange = () => {

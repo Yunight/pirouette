@@ -1,3 +1,4 @@
+import {store} from '../lib/store.js'
 import { calm, gesture, lively, stopGesture } from '../lib/animation.js'
 // Pirouette, la petite chouette qui accompagne l'enfant.
 import { onTalk } from '../lib/speech.js'
@@ -32,6 +33,7 @@ export function mascotSvg() {
       <g class="beak"><path d="M54 63 L66 63 L60 73 Z" fill="#ffb020" stroke="#f59f00" stroke-width="1.5" stroke-linejoin="round"/></g>
       </g>
       <path d="M48 111 l-4 6 M52 112 v7 M56 111 l4 6 M64 111 l-4 6 M68 112 v7 M72 111 l4 6" stroke="#ffb020" stroke-width="3.2" stroke-linecap="round"/>
+      ${['','<path d="M37 5L49 15L60 1L71 15L83 5L78 25H42Z" fill="#ffd442" stroke="#e69329" stroke-width="2"/>','<path d="M40 23Q60 -21 80 23Z" fill="#ff687d"/><rect x="34" y="19" width="52" height="7" rx="3" fill="#ffb5ab"/>','<path d="M42 22L60 0L78 22Z" fill="#28b8a7"/><ellipse cx="60" cy="22" rx="32" ry="5" fill="#37d8ac"/>'][store.state.settings.hat]||''}
     </g></g>
     <g class="owl-love" fill="#ff5981" stroke="#fff" stroke-width="1.5">
       <path d="M96 23 C74 8 96 1 96 11 C101 1 117 12 96 23Z"/>

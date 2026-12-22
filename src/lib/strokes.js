@@ -1,5 +1,6 @@
+import { scoped } from './profiles.js'
 // Le dessin libre, gardé dans la tablette comme une liste de traits.
-const SAVE_KEY = 'pirouette:dessin'
+const SAVE_KEY = scoped('pirouette:dessin')
 // Les étoiles et les niveaux partagent la même mémoire (environ 5 millions de caractères) :
 // un dessin immense ne doit pas les empêcher de s'enregistrer.
 const MAX_CHARS = 1_500_000

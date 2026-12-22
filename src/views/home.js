@@ -1,3 +1,5 @@
+import { GAMES } from '../games/index.js'
+import {scoped} from '../lib/profiles.js'
 import { shortcuts, mission } from '../lib/shortcuts.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
@@ -25,6 +27,10 @@ export function renderHome(app) {
   const { profile, stars, stickers, pokemon } = store.state
   const name = profile.name.trim()
   const { recent } = shortcuts(store.state.games)
+  const contextual = recent && store.state.games[recent.id]?.rounds ?
+    `Tu as déjà joué à « ${recent.title} ». On essaie encore ensemble ?` : null
+  const favorites=GAMES.filter(g=>store.state.settings.favorites?.includes(g.id))
+  const history=GAMES.filter(g=>store.state.games[g.id]?.last).sort((a,b)=>store.state.games[b.id].last-store.state.games[a.id].last).slice(0,3)
   const tasks = mission(store.state.games)
   const shortcut = (game, label, symbol) => `
     <a class="quick-game" href="#/jeu/${game.id}">
@@ -65,6 +71,17 @@ export function renderHome(app) {
         </details>
       </nav>
 
+      <nav class="gs-row home-tools">
+        <a class="btn bg-white rounded-full" href="#/jeu/ecriture">✍️ Écrire</a>
+        <a class="btn bg-white rounded-full" href="#/maison">🏡 Ma maison</a>
+        <a class="btn bg-white rounded-full" href="#/aventure">🗺️ Aventure</a>
+        <button class="btn bg-white rounded-full" data-library>♥ Mes jeux</button>
+      </nav>
+      <dialog class="modal" data-shelf><form method="dialog" class="modal-box">
+        <button class="btn float-right">Fermer</button><h2 class="card-title">Mes favoris</h2>
+        ${favorites.map(g=>shortcut(g,'♥',g.icon)).join('') || '<p>Touche le cœur d’un jeu pour le retrouver ici.</p>'}
+        <h2 class="card-title mt-4">Mes derniers jeux</h2>${history.map(g=>shortcut(g,'Rejouer',g.icon)).join('')}
+      </form></dialog>
       <main class="worlds home-worlds">
         <a href="#/monde/lettres" class="world-card world-letters" data-world="lettres">
           <span class="deco" aria-hidden="true">✏️</span>
@@ -111,7 +128,7 @@ export function renderHome(app) {
       </main>
 
       <nav class="flex flex-wrap justify-center gap-3 pb-2">
-        <a href="#/aventure" class="extra-card shadow-pop">🗺️ Mon aventure</a>
+
         <a href="#/album" class="extra-card shadow-pop">
           <span class="text-3xl" aria-hidden="true">📒</span>
           <span>Mes autocollants</span>
@@ -125,6 +142,7 @@ export function renderHome(app) {
       </nav>
     </div>`
 
+  app.querySelector('[data-library]').onclick=()=>app.querySelector('[data-shelf]').showModal()
   const mascotEl = app.querySelector('[data-mascot]')
   const mascot = bindMascot(mascotEl)
   const bubble = app.querySelector('[data-bubble]')
@@ -132,7 +150,7 @@ export function renderHome(app) {
   mascotEl.addEventListener('click', () => {
     sfx.tap()
     mascot.mood('love')
-    const line = pick(FUN)
+    const line = pick(contextual?[contextual,...FUN]:FUN)
     bubble.textContent = line
     say(line)
   })
@@ -159,14 +177,14 @@ export function renderHome(app) {
   const now = Date.now()
   if (shouldGreet(now, lastGreet())) {
     rememberGreet(now)
-    const question = "À quoi on joue aujourd'hui ? Choisis un monde !"
+    const question = contextual ?? "À quoi on joue aujourd'hui ? Choisis un monde !"
     say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
   }
 
   return () => mascot.destroy()
 }
 
-const GREET_KEY = 'pirouette:greeted'
+const GREET_KEY = scoped('pirouette:greeted')
 export const GREET_EVERY = 30 * 60 * 1000
 
 /** Faut-il dire bonjour ? Oui la première fois, puis seulement après 30 minutes. */

@@ -1,3 +1,4 @@
+import { scoped } from './profiles.js'
 import { GAMES, GAMES_BY_ID } from '../games/index.js'
 
 const rotation = ['compter', 'jumelles', 'formes', 'lettre-cachee', 'comparer', 'syllabes', 'suites', 'trouve-lettre']
@@ -18,7 +19,7 @@ const pools = [
 
 export function mission(games, date = new Date(), disk) {
   const day = date.toDateString()
-  const key = 'pirouette:mission'
+  const key = scoped('pirouette:mission')
   let ids
   try {
     disk ??= globalThis.localStorage

@@ -1,3 +1,5 @@
+import {renderStories} from './views/histoires.js'
+import {renderHouse} from './views/maison.js'
 import { installMotion, gesture } from './lib/animation.js'
 import { renderAdventure } from './views/adventure.js'
 import { installLevels } from './components/levels.js'
@@ -26,6 +28,8 @@ import { renderWelcome } from './views/welcome.js'
 
 defineRoute(/^#?\/?$/, renderHome)
 defineRoute(/^#\/aventure$/, renderAdventure)
+defineRoute(/^#\/histoires$/, renderStories)
+defineRoute(/^#\/maison$/, renderHouse)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
 defineRoute(/^#\/methodes$/, renderMethodes)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)

@@ -6,6 +6,7 @@ import { GAMES_BY_ID } from '../games/index.js'
 export function installLevels(root) {
   window.addEventListener('hashchange', () => {
     store.practice = null
+    store.mode = null
   })
   root.addEventListener('click', (e) => {
     if (!e.target.closest('.level-chip')) return
@@ -17,6 +18,8 @@ export function installLevels(root) {
     dialog.className = 'modal'
     dialog.innerHTML = `<form method="dialog" class="modal-box text-center">
       <h2 class="text-2xl font-bold">Choisis ton niveau</h2>
+      <div class="gs-row my-2"><button class="btn btn-secondary" value="learn">🌱 J’apprends</button>
+      <button class="btn btn-secondary" value="challenge">🏆 Défi</button></div>
       <p>Entraînement · Record ${g.best ?? g.level} ⭐</p>
       ${['🌱 Découverte', '🌿 Entraînement', '🌳 Progression', '⭐ Maîtrise', '🚀 Défi']
         .map(
@@ -40,7 +43,14 @@ export function installLevels(root) {
       if (!dialog.isConnected) return
       dialog.remove()
       if (!dialog.returnValue) return
-      store.practice = Number(dialog.returnValue) || null
+      const value = dialog.returnValue
+      store.mode = value === 'auto' ? null : Number(value) ? 'practice' : value
+      store.practice =
+        store.mode === 'learn'
+          ? Math.max(1, g.level - 1)
+          : store.mode === 'challenge'
+            ? Math.min(10, g.level + 1)
+            : Number(value) || null
       refresh()
     }
     dialog.showModal()

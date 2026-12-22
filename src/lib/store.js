@@ -1,3 +1,4 @@
+import { scoped } from './profiles.js'
 import { recordConcept } from './review.js'
 // Sauvegarde de la progression dans le navigateur (localStorage).
 import { STICKERS } from '../data/stickers.js'
@@ -5,7 +6,7 @@ import { nextPokemon } from '../data/pokemon.js'
 import { readyImages } from './pokemon-cache.js'
 import { pick } from './utils.js'
 
-const KEY = 'pirouette:v1'
+const KEY = scoped('pirouette:v1')
 const TOP_LEVEL = 10 // tous les jeux ont 10 niveaux
 
 const defaults = () => ({
@@ -112,7 +113,7 @@ export const store = {
     const day = Math.floor(Date.now() / 86400000)
     const history = (g.history ??= [])
     if (history[0]?.day !== day) history.unshift({ day, at: Date.now(), hits: 0, tries: 0 })
-    history.length = Math.min(history.length, 29)
+    history.length = Math.min(history.length, 91)
     history[0].tries++
     history[0].hits += Number(firstTry)
     if (firstTry) g.firstTry++
@@ -126,7 +127,7 @@ export const store = {
    * redescend discrètement si l'enfant a eu beaucoup de mal.
    * Renvoie +1, 0 ou -1.
    */
-  finishRound(id, firstTryCount, total, maxLevel) {
+  finishRound(id, firstTryCount, total, maxLevel, assisted=false) {
     const g = this.game(id)
     g.rounds++
     g.completedAt = Date.now()
@@ -141,7 +142,7 @@ export const store = {
       g.level++
       g.best = Math.max(g.best ?? 1, g.level)
       change = 1
-    } else if (firstTryCount <= 2 && g.level > 1) {
+    } else if (!assisted && firstTryCount <= 2 && g.level > 1) {
       g.level--
       change = -1
     }
@@ -175,6 +176,7 @@ export const store = {
     const g = this.game(id)
     g.rounds++
     g.last = Date.now()
+    g.completedAt = g.last
     state.stars += stars
     let levelUp = 0
     if (maxLevel && !this.practice) {

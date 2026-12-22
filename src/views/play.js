@@ -1,3 +1,5 @@
+import {finishChapter} from './histoires.js'
+import { demo } from '../components/coach.js'
 import { bounce, calm, illustrate, lively, rewards, travel } from '../lib/animation.js'
 import { hint } from '../lib/hints.js'
 import { concept, reviewTarget } from '../lib/review.js'
@@ -62,6 +64,7 @@ export function renderPlay(app, id) {
         <div class="chat-bubble bubble bg-white">
           <span data-prompt></span>
           <button type="button" class="btn btn-circle btn-secondary btn-lg align-middle ml-1 text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
+          <button type="button" class="btn rounded-full align-middle" data-guide-game aria-label="Montre-moi">☝️<span>Montre-moi</span></button>
         </div>
       </section>
       <section class="visual-zone" data-visual></section>
@@ -69,6 +72,12 @@ export function renderPlay(app, id) {
     </div>`
 
   const $ = (s) => app.querySelector(s)
+  $('[data-guide-game]').onclick=()=>{
+    if(!current || current.locked)return
+    if($('[data-demo]')) return $('[data-demo]').click()
+    current.assisted=round.assisted=true
+    demo(app,game,current.q)
+  }
   const dotsEl = $('[data-dots]')
   const promptEl = $('[data-prompt]')
   const visualEl = $('[data-visual]')
@@ -161,6 +170,7 @@ export function renderPlay(app, id) {
     }
     q.onMount?.(zones, api)
     illustrate(visualEl)
+    if (store.mode==='learn' && first) bounce($('[data-guide-game]'))
     // Signaler la possibilité de réécouter, sans donner la réponse ni couper la voix.
     if (lively()) {
       const idle = () => current?.q === q && !current.locked && !document.hidden &&
@@ -188,7 +198,7 @@ export function renderPlay(app, id) {
   async function onCorrect(el) {
     const q = current.q
     current.locked = true
-    const firstTry = current.attempts === 0
+    const firstTry = current.attempts === 0 && !current.assisted
     if (firstTry) round.firstTry++
     round.results[round.index] = firstTry ? 'star' : 'ok'
     store.recordAnswer(id, firstTry, concept(id,q))
@@ -232,13 +242,13 @@ export function renderPlay(app, id) {
     }
     sfx.wrong()
     mascot.mood('oops')
-    const help = !message && hint(id,q)
+    const help = !message && store.mode!=="challenge" && hint(id,q)
     if (help) promptEl.textContent = (q.reveal && !store.state.settings.voice ? q.reveal + ' · ' : '') + help
     const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
     // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
-    if (current.attempts >= 2 && q.choices) {
+    if (current.attempts >= (store.mode==="learn"?1:store.mode==="challenge"?3:2) && q.choices) {
       const idx = q.choices.findIndex((c) => c.value === q.answer)
       choicesEl.querySelector(`.choice[data-i="${idx}"]`)?.classList.add('is-hint')
     }
@@ -246,14 +256,14 @@ export function renderPlay(app, id) {
 
   function saveReward() {
     const stars = round.firstTry
-    const change = store.finishRound(id, stars, TOTAL, game.levels)
+    const change = store.finishRound(id, stars, TOTAL, game.levels, round.assisted)
     const levelUp = change > 0 ? store.game(id).level : 0
     const sticker = store.awardSticker()
     if (!sticker) store.addStars(3)
     // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
     const pokemon = stars === TOTAL ? store.awardPokemon() : null
     if (pokemon) fillReserve(store.state.pokemon)
-    return { stars, levelUp, sticker, pokemon }
+    return { stars, levelUp, sticker, pokemon, chapter:finishChapter(id) }
   }
 
   function finish() {
@@ -262,7 +272,7 @@ export function renderPlay(app, id) {
     renderReward(round.reward)
   }
 
-  function renderReward({ stars, levelUp, sticker, pokemon }) {
+  function renderReward({ stars, levelUp, sticker, pokemon,chapter }) {
     const title = stars >= 4 ? 'Bravo !' : stars >= 2 ? 'Bien joué !' : 'Tu as fini !'
     const text =
       stars === TOTAL
@@ -310,6 +320,7 @@ export function renderPlay(app, id) {
             }
           </div>
           <div class="reward-actions">
+            ${chapter?'<a class="btn btn-primary" href="#/histoires">📖 La suite</a>':''}
             <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${icon('replay')} Rejouer</button>
             <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${icon('games')} Autres jeux</a>
             <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>

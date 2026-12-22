@@ -1,3 +1,4 @@
+import decouvertes from './gs/decouvertes.js'
 import monde from './gs/monde.js'
 import mandarin from './gs/mandarin.js'
 import maths from './gs/maths.js'
@@ -194,6 +195,8 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  studio('lettres', {id:'ecriture', title:'Mon écriture',icon:'✍️',tile:'tile-violet',skill:'Suivre le sens du tracé des lettres et des chiffres.'}),
+  ...decouvertes,
   ...monde,
   ...mandarin,
   ...maths,

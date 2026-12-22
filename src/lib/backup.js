@@ -37,7 +37,7 @@ export function importProgress(text) {
     check(count(g.firstTry) <= count(g.played))
     if (g.best != null) check(count(g.best) >= g.level && g.best <= 10)
     if (g.history) {
-      check(Array.isArray(g.history) && g.history.length <= 29)
+      check(Array.isArray(g.history) && g.history.length <= 91)
       for (const x of g.history) {
         count(x.at)
         count(x.day)

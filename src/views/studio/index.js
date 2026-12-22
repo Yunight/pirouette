@@ -1,3 +1,4 @@
+import { renderWriting } from './ecriture.js'
 // Les écrans « studio » : chaque activité de l'atelier et de la découverte du chinois a le sien.
 import { store } from '../../lib/store.js'
 import { renderColoring } from './coloriage.js'
@@ -8,6 +9,7 @@ import { renderDrawing } from './dessin.js'
 import { renderZhDiscovery } from './zh-decouverte.js'
 
 export const STUDIO_VIEWS = {
+  ecriture: renderWriting,
   coloriage: (app, game) => renderColoring(app, game, { mode: 'libre' }),
   'coloriage-magique': (app, game) => renderColoring(app, game, { mode: 'magique' }),
   'zh-coloriage': (app, game) => renderColoring(app, game, { mode: 'zh' }),
