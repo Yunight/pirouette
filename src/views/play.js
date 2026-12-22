@@ -1,3 +1,4 @@
+import { hint } from '../lib/hints.js'
 import { concept, reviewTarget } from '../lib/review.js'
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
 import { GAMES_BY_ID } from '../games/index.js'
@@ -207,7 +208,9 @@ export function renderPlay(app, id) {
     }
     sfx.wrong()
     mascot.mood('oops')
-    const msg = message ?? pick(OOPS)
+    const help = !message && hint(id,q)
+    if (help) promptEl.textContent = (q.reveal && !store.state.settings.voice ? q.reveal + ' · ' : '') + help
+    const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
     // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
