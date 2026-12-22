@@ -4758,3 +4758,21 @@ html[data-nav='back']::view-transition-new(screen) {
   .play-screen .listen-btn { width: 25dvh; }
   .play-screen .big-letter { font-size: 21dvh; }
 }
+
+button.level-chip[data-practice="true"] { outline:3px solid #7555ce; background:#f6eeff; }
+button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def6; }
+.practice-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; text-align: left; gap: .55rem; margin-block: .55rem; }
+.practice-row button { width: 48px; height: 48px; font-size: 1.3rem; }
+.gs-row { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; align-items:center; }
+.gs-picture { font-size:clamp(2rem,7vmin,4rem); text-align:center; }
+.gs-slot { min-width: 3rem; padding:.45rem; border:3px dashed #9976dc; background:white; border-radius:1rem; font-size:clamp(1.25rem,5vw,2rem); }
+.gs-slot.is-filled { background:#dcfce7; border-style:solid; }
+.gs-cards .seq-card, .kind-gs { min-height:3.75rem; min-width:0; font-size:clamp(1.2rem,4.7vw,2.1rem); padding:.45rem; overflow-wrap:anywhere; }
+.gs-cards .seq-card, .kind-gs { min-width: 44px; }
+.kind-gs { line-height:1.2; min-height:clamp(5rem,15vh,9rem); }
+.kind-gs small { display:block; font-size:clamp(.85rem,2.4vw,1.15rem); }
+.gs-picture .emo, .kind-gs .emo { pointer-events:none; }
+@media(max-width:540px) {
+  .choices-3:has(.kind-gs small) { grid-template-columns:1fr; gap:.6rem; }
+  .choices-3 .kind-gs:has(small) { flex-direction:row; min-height:3.5rem; }
+}

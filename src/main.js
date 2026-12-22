@@ -1,3 +1,4 @@
+import { installLevels } from './components/levels.js'
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
 import '@fontsource-variable/fredoka'
@@ -65,6 +66,7 @@ function splash() {
 }
 
 setupTablet()
+installLevels(app)
 splash()
 // Les images des prochains Pokémon, gardées à l'avance dès qu'il y a internet.
 for (const type of ['load', 'online']) window.addEventListener(type, () => fillReserve(store.state.pokemon))

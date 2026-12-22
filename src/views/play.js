@@ -42,7 +42,7 @@ export function renderPlay(app, id) {
     timers.add(t)
   }
 
-  const round = { index: 0, firstTry: 0, results: [], level: store.game(id).level, ctx: { recent: [] } }
+  const round = { index: 0, firstTry: 0, results: [], level: store.practice ?? store.game(id).level, ctx: { recent: [] } }
   let current = null
 
   app.innerHTML = `
@@ -50,7 +50,7 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <div class="level-chip"><span class="level-full">${levelStars(round.level, game.levels)}</span><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></div>
+        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-full">${levelStars(round.level, game.levels)}</span><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
       </header>
       <section class="chat chat-start mascot-row">
         <div class="chat-image">

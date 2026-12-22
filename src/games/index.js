@@ -1,3 +1,4 @@
+import langage from './gs/langage.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
@@ -186,6 +187,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...langage,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
   cadreDix, liensNombres, barres,

@@ -73,6 +73,7 @@ globalThis.document?.addEventListener?.('visibilitychange', () => {
 })
 
 export const store = {
+  practice: null,
   get state() {
     return state
   },
@@ -97,6 +98,7 @@ export const store = {
   },
 
   setLevel(id, level) {
+    this.game(id).best = Math.max(this.game(id).best ?? 1, this.game(id).level, level)
     this.game(id).level = level
     this.game(id).streak = 0
     this.save()
@@ -122,8 +124,11 @@ export const store = {
     g.completedAt = Date.now()
     state.stars += firstTryCount
     let change = 0
+    g.best = Math.max(g.best ?? 1, g.level)
+    if (this.practice) { this.save(); return 0 }
     if (firstTryCount >= total - 1 && g.level < maxLevel) {
       g.level++
+      g.best = Math.max(g.best ?? 1, g.level)
       change = 1
     } else if (firstTryCount <= 2 && g.level > 1) {
       g.level--
@@ -161,10 +166,11 @@ export const store = {
     g.last = Date.now()
     state.stars += stars
     let levelUp = 0
-    if (maxLevel) {
+    if (maxLevel && !this.practice) {
       g.streak = (g.streak ?? 0) + 1
       if (g.streak >= 2 && g.level < maxLevel) {
         g.level++
+      g.best = Math.max(g.best ?? 1, g.level)
         g.streak = 0
         levelUp = g.level
       }
