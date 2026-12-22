@@ -56,6 +56,7 @@ export function tapToCount(zones, api) {
       if (b.classList.contains('counted')) return
       count++
       b.classList.add('counted')
+      api.bounce?.(b.querySelector('.obj-e'))
       b.insertAdjacentHTML('beforeend', `<span class="obj-tag">${count}</span>`)
       recount?.classList.remove('invisible')
       api.sfx.pop()

@@ -1,3 +1,4 @@
+import { syncMotion } from '../lib/animation.js'
 import { bilan } from './bilan.js'
 import { exportProgress, importProgress } from '../lib/backup.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
@@ -176,7 +177,16 @@ export function renderParents(app) {
 
         <section class="card bg-white shadow-sm">
           <div class="card-body gap-3">
-            <h2 class="card-title">${icon('sound', 'text-secondary')} Voix et sons</h2>
+            <h2 class="card-title">${icon('sound', 'text-secondary')} Voix, sons et animations</h2>
+            <label class="fieldset">
+              <span class="fieldset-legend">Animations</span>
+              <select class="select w-full" data-motion-mode>
+                <option value="calm">Calme · mouvements réduits</option>
+                <option value="normal">Normal · réactions douces</option>
+                <option value="lively">Animé · gestes et fêtes</option>
+              </select>
+              <span>La réduction des animations de l’appareil reste prioritaire.</span>
+            </label>
             <label class="label justify-between w-full text-base-content">
               <span>Voix de Pirouette</span>
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
@@ -275,6 +285,12 @@ export function renderParents(app) {
 
   const $ = (s) => app.querySelector(s)
 
+  const mode = $('[data-motion-mode]')
+  mode.value = st.settings.motion ?? 'normal'
+  mode.onchange = () => {
+    store.updateSettings({ motion: mode.value })
+    syncMotion()
+  }
   $('[data-name]').addEventListener('input', (e) => store.updateProfile({ name: e.target.value.trim() }))
   bindAvatarGrid(app, (avatar) => store.updateProfile({ avatar }))
 

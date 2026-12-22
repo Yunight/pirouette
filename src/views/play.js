@@ -1,3 +1,4 @@
+import { bounce, calm, illustrate, lively, rewards, travel } from '../lib/animation.js'
 import { hint } from '../lib/hints.js'
 import { concept, reviewTarget } from '../lib/review.js'
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
@@ -74,6 +75,9 @@ export function renderPlay(app, id) {
   const choicesEl = $('[data-choices]')
   let mascot = bindMascot($('[data-mascot]'))
   const zones = { visual: visualEl, choices: choicesEl }
+  $('.play-screen').addEventListener('pointerdown', () => {
+    if (current) current.interacted = true
+  }, { passive: true })
 
   // Jeux du chinois : la consigne en français, puis le mot en chinois.
   // Le mot chinois vient après un petit silence : le temps d'écouter la consigne.
@@ -82,7 +86,7 @@ export function renderPlay(app, id) {
   const speakPrompt = () => current && speak(current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
-    mascot.mood('happy', 700)
+    mascot.mood('love', 700)
     speakPrompt()
   })
   $('[data-repeat]').addEventListener('click', () => {
@@ -92,6 +96,7 @@ export function renderPlay(app, id) {
 
   // Ce que les jeux peuvent utiliser pour leurs interactions spéciales.
   const api = {
+    bounce, calm, travel,
     sound: store.state.settings.sound,
     say: (text, opts) => (alive ? say(text, opts) : Promise.resolve(false)),
     sayList: (parts, opts) => (alive ? sayList(parts, opts) : Promise.resolve(false)),
@@ -155,6 +160,21 @@ export function renderPlay(app, id) {
       renderChoices(q)
     }
     q.onMount?.(zones, api)
+    illustrate(visualEl)
+    // Signaler la possibilité de réécouter, sans donner la réponse ni couper la voix.
+    if (lively()) {
+      const idle = () => current?.q === q && !current.locked && !document.hidden &&
+        !app.querySelector('dialog[open], .is-talking') && !current.interacted
+      later(() => {
+        if (idle()) mascot.mood('think')
+      }, 8000)
+      later(() => {
+        if (idle()) bounce($('[data-repeat]'))
+      }, 15000)
+      later(() => {
+        if (idle()) bounce(choicesEl.querySelector('[data-demo]'))
+      }, 25000)
+    }
     visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
       sfx.tap()
       if (q.zh) sayZh(q.zh)
@@ -183,8 +203,11 @@ export function renderPlay(app, id) {
     sfx.correct()
     if (firstTry) later(() => sfx.star(), 380)
     burst(el)
-    mascot.mood('happy')
+    mascot.mood(lively() && round.results.slice(-3).join() === 'star,star,star' ? 'dance' : 'happy')
     renderDots()
+    const dot = dotsEl.children[round.index]
+    if (firstTry && el && lively()) travel(el, dot, .48)
+    else bounce(dot)
     if (q.afterHtml) visualEl.innerHTML = q.afterHtml
 
     const praise = pick(PRAISES)
@@ -295,6 +318,7 @@ export function renderPlay(app, id) {
       </div>`
 
     mascot = bindMascot(app.querySelector('[data-mascot]'))
+    rewards(app)
     sfx.fanfare()
     celebrate()
     for (let i = 0; i < stars; i++) later(() => sfx.star(), 450 + i * 300)
@@ -319,6 +343,7 @@ export function renderPlay(app, id) {
           <p class="text-xl font-bold">Nouvel autocollant !</p>
           <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
         </div>`
+      bounce(zone.querySelector('.sticker-big'))
       burst(zone)
       mascot.mood('happy')
       say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
@@ -332,6 +357,7 @@ export function renderPlay(app, id) {
           <p class="text-xl font-bold">${pokemon.name}</p>
           <a href="#/album/pokemon" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Mes Pokémon</a>
         </div>`
+      bounce(zone.querySelector('.sticker-big'))
       burst(zone)
       mascot.mood('happy')
       say(`Tu as gagné | ${pokemon.say} !`)

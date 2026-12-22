@@ -36,7 +36,7 @@ function robot(l) {
       const steps = []
       const draw = () =>
         (visual.innerHTML = `<div class="robot-grid" style="--n:${size}">${range(0, size * size - 1)
-          .map((i) => `<span>${i === pos ? '🤖' : i === end ? '⭐' : walls.includes(i) ? '🌳' : ''}</span>`)
+          .map((i) => `<span>${i === pos ? '<b class="robot-player">🤖</b>' : i === end ? '⭐' : walls.includes(i) ? '🌳' : ''}</span>`)
           .join('')}</div>`)
       draw()
       choices.innerHTML = `<div class="gs-row text-xl" data-plan></div><div class="gs-row robot-steps">${Object.keys(
@@ -65,8 +65,11 @@ function robot(l) {
                 x = (pos % size) + dx,
                 y = Math.floor(pos / size) + dy
               if (x < 0 || y < 0 || x >= size || y >= size || walls.includes(y * size + x)) break
+              const from = pos
               pos = y * size + x
               draw()
+              const board = visual.querySelector('.robot-grid')
+              api.travel?.(board.children[from], board.querySelector('.robot-player'), .34)
               await api.sleep(430)
               if (!b.isConnected) return
               if (pos === end) return api.correct(b)

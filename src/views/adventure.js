@@ -1,3 +1,4 @@
+import { bounce } from '../lib/animation.js'
 import { GAMES_BY_ID } from '../games/index.js'
 import { store } from '../lib/store.js'
 import { backButton, starsBadge } from '../components/ui.js'
@@ -23,7 +24,7 @@ export function renderAdventure(app) {
   app.innerHTML = `<main class="screen">
     <header class="topbar">${backButton('#/', 'Accueil')}<h1 class="text-xl font-bold">Mon aventure</h1>${starsBadge(stars)}</header>
     <div class="text-center text-xl font-bold">Mon jardin · ${garden.length}/5</div>
-    <div class="gs-picture">🏡 ${garden.join(' ')} 🌳</div>
+    <div class="gs-picture">🏡 ${garden.map(x => `<span class="inline-block">${x}</span>`).join(' ')} 🌳</div>
     <div class="trail">${islands
       .map(
         ([icon, name, line, prize, ids], i) => `
@@ -35,6 +36,7 @@ export function renderAdventure(app) {
       </section>`,
       )
       .join('')}</div></main>`
+  app.querySelectorAll('.gs-picture span').forEach((piece,i)=>bounce(piece,.14*i))
   app.querySelectorAll('[data-story]').forEach((b) => (b.onclick = () => say(islands[b.dataset.story][2])))
   say(
     'Bienvenue dans ton aventure ! Termine trois jeux dans un lieu pour décorer ton jardin. Choisis où tu veux aller.',

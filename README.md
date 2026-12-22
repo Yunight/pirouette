@@ -288,3 +288,15 @@ comptent, y compris les entraînements. Tous les chemins restent ouverts.
 
 Pour vérifier le robot, le tracé, le choix du niveau, la mission et la carte, lancer
 `python tests/grande_section.py` dans les mêmes conditions que `tests/parcours.py`.
+
+### Animations de Pirouette
+
+Dans l’espace parents, **Voix, sons et animations** propose trois réglages enregistrés
+sur l’appareil. Le mode normal anime les réactions de la chouette et les manipulations.
+Le mode animé ajoute le suivi du pointeur, les rappels visuels et des célébrations.
+Le mode calme garde les indications nécessaires au jeu, notamment la couleur des notes.
+La préférence système de réduction des mouvements reste prioritaire.
+
+Sur le serveur de prévisualisation, lancer `python tests/animations.py` avec la même
+configuration que `tests/parcours.py`. Ce parcours vérifie les réglages, les réactions
+au toucher et l’ouverture de la récompense après cinq bonnes réponses.

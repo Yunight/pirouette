@@ -1,3 +1,4 @@
+import { installMotion, gesture } from './lib/animation.js'
 import { renderAdventure } from './views/adventure.js'
 import { installLevels } from './components/levels.js'
 import '@fontsource/andika/latin-400.css'
@@ -14,7 +15,7 @@ import { defineRoute, startRouter } from './lib/router.js'
 import { installPress } from './lib/motion.js'
 import { startEmoji } from './lib/emoji.js'
 import { icon } from './components/icon.js'
-import { mascotSvg } from './components/mascot.js'
+import { mascotSvg, bindMascot } from './components/mascot.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
 import { renderMethodes } from './views/methodes.js'
@@ -33,6 +34,7 @@ defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)
 defineRoute(/^#\/parents$/, renderParents)
 
 const app = document.getElementById('app')
+installMotion()
 installPress()
 // Les émojis deviennent des dessins Fluent, les mêmes sur toutes les tablettes.
 startEmoji(document.body)
@@ -50,9 +52,14 @@ function splash() {
       <p class="splash-sub">Apprendre en s'amusant</p>
       <span class="btn btn-primary btn-xl rounded-full shadow-pop splash-go text-2xl px-12">${icon('play')} Jouer</span>
     </button>`
+  const owl = bindMascot(app.querySelector('.splash-mascot'))
+  owl.mood('hello')
+  app.querySelectorAll('.splash-title span').forEach((letter, i) =>
+    gesture(letter, ['translateY(12px) scale(.82)', 'translateY(-5px) scale(1.04)', 'translateY(0px) scale(1)'], .38, .18 + i * .04))
   app.querySelector('[data-start]').addEventListener(
     'click',
     () => {
+      owl.destroy()
       unlockAudio()
       sfx.correct()
       const { profile } = store.state

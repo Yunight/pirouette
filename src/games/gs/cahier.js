@@ -59,6 +59,7 @@ function write(l) {
         <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-width="${path ? 12 : 3}">${guide}</g>
         <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg></div>`
       choices.innerHTML = `<div class="gs-row"><button class="btn btn-lg" data-clear>Effacer</button>
+        ${path ? '<button class="btn btn-lg" data-demo aria-label="Voir le tracé">▶</button>' : ''}
         <button class="btn btn-lg btn-secondary" data-guide>Modèle</button>
         <button class="btn btn-lg btn-primary" data-done disabled>J’ai fini</button></div>`
       const svg = visual.querySelector('svg')
@@ -71,6 +72,24 @@ function write(l) {
           'beforeend',
           `<circle cx="${start.x}" cy="${start.y}" r="8" fill="#14966e" stroke="none"/>`,
         )
+      }
+      const demo = choices.querySelector('[data-demo]')
+      if (demo) {
+        const line = guideGroup.firstElementChild.cloneNode()
+        line.setAttribute('stroke', '#18966e')
+        line.setAttribute('stroke-width', '5')
+        line.setAttribute('fill', 'none')
+        line.classList.add('trace-demo')
+        svg.insertBefore(line, ink)
+        const distance = line.getTotalLength()
+        line.style.strokeDasharray = distance
+        line.style.strokeDashoffset = distance
+        demo.onclick = () => {
+          line.classList.remove('show-trace')
+          line.getBoundingClientRect()
+          line.classList.add('show-trace')
+          api.say('Pars du point vert et suis la ligne.')
+        }
       }
       let mode = l >= 9 ? 2 : l >= 3 ? 1 : 0
       function show() {

@@ -1,3 +1,4 @@
+import { gesture } from '../../lib/animation.js'
 // Puzzle : on fait glisser chaque pièce à sa place (ou on la touche, puis on touche sa place).
 import { PUZZLE_DRAWINGS, drawingSvg } from '../../data/drawings.js'
 import { store } from '../../lib/store.js'
@@ -105,6 +106,7 @@ export function renderPuzzle(app, game) {
     }
 
     function place(el, slot) {
+      const from = el.getBoundingClientRect()
       el.classList.remove('is-dragging', 'is-selected')
       el.style.translate = ''
       el.style.scale = ''
@@ -115,7 +117,8 @@ export function renderPuzzle(app, game) {
       selected = null
       placed++
       sfx.pop()
-      restartAnim(el, 'pop-in')
+      const to = slot.getBoundingClientRect()
+      gesture(el, [`translate(${from.left - to.left}px, ${from.top - to.top}px)`, 'translate(0px, 0px)'], .2)
       layoutTray()
       if (placed === n) complete()
     }

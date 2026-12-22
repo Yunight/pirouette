@@ -45,6 +45,7 @@ export function mountSequence({ zones, api, cards, order, given = 0, cls = '', p
     if (slot) {
       slot.innerHTML = placed(card, step)
       slot.classList.add('is-filled')
+      if (slot.classList.contains?.('gs-slot')) api.travel?.(btn, slot)
     }
     step++
     if (step >= order.length) return api.correct(btn)

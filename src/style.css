@@ -191,44 +191,31 @@
     height: auto;
     overflow: visible;
   }
-  .mascot-body {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: float 3.2s ease-in-out infinite;
-  }
-  .mascot .eyes {
+  .mascot-body, .owl-pose, .owl-face, .mascot .eyes, .mascot .wing,
+  .mascot-shadow, .owl-love, .jaw, .blush {
     transform-box: fill-box;
     transform-origin: center;
-    animation: blink 5s infinite;
   }
-  .mascot .wing {
-    transform-box: fill-box;
-  }
-  .mascot .wing-l {
-    transform-origin: 85% 15%;
-  }
-  .mascot .wing-r {
-    transform-origin: 15% 15%;
-  }
-  .mascot .beak {
-    transform-box: fill-box;
-    transform-origin: 50% 0;
-  }
-  .is-talking .beak {
-    animation: talk 0.2s ease-in-out infinite alternate;
-  }
-  .is-happy .mascot-body {
-    animation: hop 0.5s ease 2;
-  }
-  .is-happy .wing-l {
-    animation: flap-l 0.16s ease-in-out 6 alternate;
-  }
-  .is-happy .wing-r {
-    animation: flap-r 0.16s ease-in-out 6 alternate;
-  }
-  .is-oops .mascot-body {
-    animation: tilt 0.8s ease;
-  }
+  .mascot-body, .owl-pose { transform-origin: 50% 100%; }
+  .mascot-body { animation: owl-breathe 4s ease-in-out infinite; }
+  .mascot .wing-l { transform-origin: 85% 15%; }
+  .mascot .wing-r { transform-origin: 15% 15%; }
+  .jaw { transform-origin: 50% 0; }
+  .is-talking:not(.word-sync) .jaw { animation: owl-talk .5s ease-in-out infinite; }
+  .owl-love { transform: scale(0); }
+  .pupils { transition: transform .14s ease-out; }
+  .owl-smile { opacity:0; }
+  [data-mood="happy"] .owl-smile, [data-mood="love"] .owl-smile,
+  [data-mood="dance"] .owl-smile { opacity:1; }
+  [data-mood="happy"] .pupils, [data-mood="love"] .pupils,
+  [data-mood="dance"] .pupils { opacity:0; }
+  .owl-rest .eyes { transform:scaleY(.12); }
+  .owl-rest .owl-face { transform:rotate(6deg); }
+  .blush { transition: transform .25s ease; }
+  [data-mood="love"] .blush { transform:scale(1.08); }
+  .splash-title span { display:inline-block; }
+  @keyframes owl-breathe { 50% { transform:translateY(-1px) scale(1.01,1.015); } }
+  @keyframes owl-talk { 25% { transform:scaleY(1.9); } 50% { transform:scaleY(1); } 75% { transform:scaleY(1.55); } }
 
   /* ---------- Bulle de consigne ---------- */
   .mascot-row {
@@ -542,7 +529,6 @@
     background: var(--color-accent);
     border-color: #fff;
     color: #fff;
-    animation: star-in 0.5s both;
   }
   .dot-ok {
     background: var(--color-success);
@@ -1500,8 +1486,6 @@
   }
   .reward-star.on {
     background: var(--color-accent);
-    animation: star-in 0.55s both;
-    animation-delay: calc(0.4s + var(--i) * 0.3s);
   }
   .reward-text {
     font-size: clamp(1.2rem, 3vw, 1.55rem);
@@ -1527,7 +1511,7 @@
   .pochette-art {
     font-size: clamp(5rem, 16vw, 7rem);
     line-height: 1;
-    animation: gift 1.4s ease-in-out infinite;
+
     filter: drop-shadow(0 8px 0 rgb(59 42 74 / 0.12));
   }
   .pochette-label {
@@ -2472,32 +2456,6 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
-@keyframes blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
-}
-@keyframes talk {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(1.35) translateY(1px); }
-}
-@keyframes hop {
-  0%, 100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-14px) scale(1.04, 0.97); }
-  60% { transform: translateY(0) scale(1.05, 0.93); }
-}
-@keyframes flap-l {
-  from { transform: rotate(0); }
-  to { transform: rotate(-28deg); }
-}
-@keyframes flap-r {
-  from { transform: rotate(0); }
-  to { transform: rotate(28deg); }
-}
-@keyframes tilt {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-10deg); }
-  60% { transform: rotate(8deg); }
-}
 @keyframes pop-in {
   0% { transform: scale(0.6); opacity: 0; }
   70% { transform: scale(1.06); opacity: 1; }
@@ -2528,11 +2486,6 @@
   0% { box-shadow: 0 0 0 0 rgb(63 157 255 / 0.55), 0 6px 0 rgb(59 42 74 / 0.14); }
   100% { box-shadow: 0 0 0 20px rgb(63 157 255 / 0), 0 6px 0 rgb(59 42 74 / 0.14); }
 }
-@keyframes star-in {
-  0% { transform: scale(0) rotate(-90deg); }
-  70% { transform: scale(1.3) rotate(10deg); }
-  100% { transform: scale(1) rotate(0); }
-}
 @keyframes arrive {
   from { opacity: 0; transform: translateX(60px) scale(0.4); }
   to { opacity: 1; transform: none; }
@@ -2544,12 +2497,6 @@
   0%, 100% { rotate: var(--r, 0deg); }
   25% { rotate: calc(var(--r, 0deg) - 14deg); }
   75% { rotate: calc(var(--r, 0deg) + 14deg); }
-}
-@keyframes gift {
-  0%, 100% { transform: rotate(0) scale(1); }
-  20% { transform: rotate(-8deg) scale(1.06); }
-  40% { transform: rotate(8deg) scale(1.06); }
-  60% { transform: rotate(-4deg); }
 }
 @keyframes flip-in {
   from { transform: rotateY(90deg) scale(0.6); opacity: 0; }
@@ -4794,3 +4741,24 @@ button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def
 .trail { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.25rem; }
 .trail h2 { display:flex; align-items:center; gap:.45rem; }
 .trail h2 button { margin-left:auto; }
+
+html[data-motion="calm"] *, html[data-motion="calm"] *::before, html[data-motion="calm"] *::after {
+  animation-duration: .01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
+html[data-motion-paused] * { animation-play-state: paused !important; }
+
+.trace-demo { pointer-events:none; }
+.trace-demo.show-trace { animation: trace-path 1.65s ease-in-out; }
+@keyframes trace-path {
+  0% { opacity:1; }
+  80% { stroke-dashoffset:0; opacity:1; }
+  100% { stroke-dashoffset:0; opacity:0; }
+}
+html[data-motion="calm"] .trace-demo.show-trace { stroke-dashoffset:0; animation:none; }
+html[data-motion="calm"] .pupils { transform:none !important; }
+html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .owl-face { transform:none; }
+.piece.is-placed { transition:none; animation:none; }
+.robot-player { display:grid; place-items:center; position:relative; z-index:1; }

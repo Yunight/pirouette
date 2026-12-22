@@ -131,7 +131,7 @@ export function renderHome(app) {
 
   mascotEl.addEventListener('click', () => {
     sfx.tap()
-    mascot.mood('happy')
+    mascot.mood('love')
     const line = pick(FUN)
     bubble.textContent = line
     say(line)

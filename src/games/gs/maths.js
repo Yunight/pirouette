@@ -25,8 +25,10 @@ function order(l, money) {
     visual: '<div>' + picture(model) + '<div class="gs-row text-2xl" data-bag></div></div>',
     mount({ visual, choices }, api) {
       const bag = []
-      const render = () =>
-        (visual.querySelector('[data-bag]').textContent = (money ? '👛 ' : '🍕 ') + bag.map((i) => icons[i]).join(' '))
+      const tray = visual.querySelector('[data-bag]')
+      const render = () => {
+        tray.innerHTML = (money ? '👛 ' : '🍕 ') + bag.map(i => `<span>${icons[i]}</span>`).join('')
+      }
       render()
       choices.innerHTML = `<div class="gs-row">${icons.map((x) => `<button class="btn btn-xl btn-secondary">${x}</button>`).join('')}
         <button class="btn btn-lg" aria-label="Retirer le dernier">↩</button>
@@ -36,7 +38,8 @@ function order(l, money) {
           (el.onclick = () => {
             if (api.locked()) return
             if (i < icons.length) {
-              if (bag.length < 18) bag.push(i)
+              if (bag.length >= 18) return
+              bag.push(i)
               api.sfx.pop()
             } else if (i === icons.length) bag.pop()
             else {
@@ -53,6 +56,7 @@ function order(l, money) {
               )
             }
             render()
+            if (i < icons.length) api.travel?.(el, tray.lastElementChild)
           }),
       )
     },
@@ -97,6 +101,7 @@ function grid(l, mirror) {
             b.classList.remove('is-hint')
             cells[i] = colors[(colors.indexOf(cells[i]) + 1) % colors.length]
             b.textContent = cells[i]
+            api.bounce?.(b)
           }),
       )
       choices.innerHTML = '<div class="gs-row"><button class="btn btn-lg btn-primary">Valider</button></div>'

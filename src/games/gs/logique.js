@@ -68,7 +68,8 @@ function rhythm(l) {
       let step = 0
       function flash(i) {
         if (api.sound) note(i)
-        keys[i].animate([{ transform: 'scale(1.35)', backgroundColor: '#fde068' }, { transform: 'scale(1)' }], 430)
+        // En mode calme, le changement de couleur reste nécessaire pour jouer sans le son.
+        keys[i].animate([{ transform: api.calm?.() ? 'none' : 'scale(1.25)', backgroundColor: '#fde068' }, { transform: 'none' }], 430)
       }
       play.onclick = async () => {
         if (api.locked()) return
