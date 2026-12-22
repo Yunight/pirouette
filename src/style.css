@@ -4776,3 +4776,8 @@ button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def
   .choices-3:has(.kind-gs small) { grid-template-columns:1fr; gap:.6rem; }
   .choices-3 .kind-gs:has(small) { flex-direction:row; min-height:3.5rem; }
 }
+.robot-steps { gap: .25rem; }
+.robot-steps .btn { width:clamp(44px,12vw,60px); height:clamp(44px,12vw,60px); min-height:44px; padding:0; }
+.robot-grid { display:grid; grid-template-columns:repeat(var(--n),1fr); gap:3px; width:min(80vw,42dvh,23rem); }
+.robot-grid span { display:grid; place-items:center; background:white; aspect-ratio:1; border-radius:18%; box-shadow:0 2px 0 #dccfea; font-size:min(7vw,5dvh); }
+[data-plan] { margin-bottom:.55rem; min-height:2rem; }
