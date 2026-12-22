@@ -7,10 +7,12 @@ import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
 import { nb, palettes, pick, sleep } from '../lib/utils.js'
 import { refresh } from '../lib/router.js'
+import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, levelStars, restartAnim } from '../components/ui.js'
 import { icon } from '../components/icon.js'
 import { pokemonImage } from '../components/pokemon.js'
+import { fillReserve } from '../lib/pokemon-cache.js'
 import { enter, pop } from '../lib/motion.js'
 import { renderExplore } from './explore.js'
 import { renderStudio } from './studio/index.js'
@@ -186,7 +188,8 @@ export function renderPlay(app, id) {
     await Promise.all([said, sleep(1300)])
     if (!alive || current?.q !== q) return
     round.index++
-    later(() => next(), 400)
+    // Tablette en veille : la question suivante attend que l'enfant revienne.
+    later(() => whenVisible(() => alive && next()), 400)
   }
 
   function onWrong(el, message) {
@@ -219,6 +222,7 @@ export function renderPlay(app, id) {
     if (!sticker) store.addStars(3)
     // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
     const pokemon = stars === TOTAL ? store.awardPokemon() : null
+    if (pokemon) fillReserve(store.state.pokemon)
     mascot.destroy()
     renderReward({ stars, levelUp, sticker, pokemon })
   }

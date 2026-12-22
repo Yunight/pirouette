@@ -9,7 +9,7 @@ import { levelStars, restartAnim } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
 
-/** Colonnes × rangées selon le niveau : 4, 6, 9, 12 puis 16 pièces. */
+/** Colonnes × rangées selon le niveau : de 4 à 25 pièces. */
 export const PUZZLE_GRIDS = {
   1: [2, 2],
   2: [3, 2],

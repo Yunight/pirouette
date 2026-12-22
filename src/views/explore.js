@@ -1,6 +1,6 @@
 // Modes découverte : l'abécédaire et la file des nombres jusqu'à 30.
 import { ABC_WORDS, ALPHABET, LETTER_NAMES } from '../data/letters.js'
-import { say, sayList, stopSpeech } from '../lib/speech.js'
+import { say, sayVerses, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { mascotSvg } from '../components/mascot.js'
 import { backButton, restartAnim } from '../components/ui.js'
@@ -108,18 +108,15 @@ export function renderExplore(app, game) {
   async function chant() {
     const my = ++token
     chantBtn.innerHTML = `${icon('stop')} Stop`
-    for (const phrase of PHRASES) {
-      if (!alive || my !== token) return
-      await sayList(
-        phrase.map((k) => (isAbc ? LETTER_NAMES[k] : String(k))),
-        { rate: 0.95, onPart: (i) => alive && my === token && sing(phrase[i]) },
-      )
-    }
-    if (alive && my === token) {
-      stopChant()
-      sfx.fanfare()
-      say(isAbc ? "Bravo ! Tu connais tout l'alphabet !" : "Bravo ! On a compté jusqu'à 30 !")
-    }
+    const ended = await sayVerses(
+      PHRASES.map((phrase) => phrase.map((k) => (isAbc ? LETTER_NAMES[k] : String(k)))),
+      { rate: 0.95, onPart: (v, i) => alive && my === token && sing(PHRASES[v][i]) },
+    )
+    if (!alive || my !== token) return
+    stopChant()
+    if (!ended) return // tablette en veille : la comptine s'arrête là
+    sfx.fanfare()
+    say(isAbc ? "Bravo ! Tu connais tout l'alphabet !" : "Bravo ! On a compté jusqu'à 30 !")
   }
 
   chantBtn.addEventListener('click', () => {

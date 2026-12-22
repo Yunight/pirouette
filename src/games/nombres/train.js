@@ -33,7 +33,7 @@ export default {
     do start = step * rand(1, Math.floor((max - (len - 1) * step) / step))
     while (ctx.recent.includes(start) && guard++ < 10)
     const seq = Array.from({ length: len }, (_, i) => start + i * step)
-    // Niveau 5 : le train recule, on compte à rebours.
+    // Niveaux 5 et 10 : le train recule, on compte à rebours.
     if (backwards) seq.reverse()
     const miss = level === 1 ? rand(1, len - 2) : rand(0, len - 1)
     const answer = seq[miss]

@@ -1,9 +1,11 @@
 // Sauvegarde de la progression dans le navigateur (localStorage).
 import { STICKERS } from '../data/stickers.js'
 import { nextPokemon } from '../data/pokemon.js'
+import { readyImages } from './pokemon-cache.js'
 import { pick } from './utils.js'
 
 const KEY = 'pirouette:v1'
+const TOP_LEVEL = 10 // tous les jeux ont 10 niveaux
 
 const defaults = () => ({
   profile: { name: '', avatar: '🦊', skipped: false },
@@ -17,36 +19,50 @@ const defaults = () => ({
   createdAt: Date.now(),
 })
 
-function load() {
+const newGame = () => ({ level: 1, played: 0, firstTry: 0, rounds: 0, last: 0 })
+const list = (x) => (Array.isArray(x) ? x : [])
+/** Un niveau de 1 à 10 : hors de là, la plupart des jeux n'ont pas de question. */
+const validLevel = (level) => Math.min(TOP_LEVEL, Math.max(1, Math.round(Number(level)) || 1))
+
+/** La sauvegarde du navigateur, complétée et réparée ; null si elle est illisible. */
+function read() {
+  let raw = null
   try {
-    const raw = globalThis.localStorage?.getItem(KEY)
-    if (raw) {
-      const saved = JSON.parse(raw)
-      const base = defaults()
-      return {
-        ...base,
-        ...saved,
-        profile: { ...base.profile, ...saved.profile },
-        settings: { ...base.settings, ...saved.settings },
-        games: saved.games ?? {},
-        stickers: saved.stickers ?? [],
-        pokemon: saved.pokemon ?? [],
-        coloring: saved.coloring ?? {},
-      }
+    raw = globalThis.localStorage?.getItem(KEY)
+    if (!raw) return defaults()
+    const saved = JSON.parse(raw)
+    const base = defaults()
+    const games = Object.entries(saved.games ?? {}).filter(([, g]) => g)
+    return {
+      ...base,
+      ...saved,
+      profile: { ...base.profile, ...saved.profile },
+      settings: { ...base.settings, ...saved.settings },
+      games: Object.fromEntries(games.map(([id, g]) => [id, { ...newGame(), ...g, level: validLevel(g.level) }])),
+      stickers: list(saved.stickers),
+      pokemon: list(saved.pokemon),
+      coloring: saved.coloring ?? {},
     }
   } catch {
-    /* sauvegarde illisible : on repart de zéro */
+    // Illisible : mise de côté, car la prochaine sauvegarde va prendre sa place.
+    try {
+      if (raw) globalThis.localStorage.setItem(`${KEY}:illisible`, raw)
+    } catch {
+      /* pas de place pour la copie */
+    }
+    return null
   }
-  return defaults()
 }
 
-let state = load()
 let unsaved = false // la dernière sauvegarde a-t-elle échoué ?
+let state = read()
+const unreadable = !state
+state ??= defaults()
 
 // L'appli installée et un onglet Chrome partagent la même sauvegarde : quand l'autre a joué,
 // on la relit, sinon la prochaine sauvegarde d'ici effacerait ses étoiles et ses niveaux.
 function reload() {
-  if (!unsaved) state = load()
+  if (!unsaved) state = read() ?? state
 }
 globalThis.addEventListener?.('storage', (e) => {
   if (e.key === KEY || e.key === null) reload()
@@ -61,6 +77,11 @@ export const store = {
     return state
   },
 
+  /** Ce qui ne va pas avec la sauvegarde, pour l'espace parents : 'stockage', 'illisible' ou ''. */
+  get trouble() {
+    return unsaved ? 'stockage' : unreadable ? 'illisible' : ''
+  },
+
   save() {
     try {
       globalThis.localStorage?.setItem(KEY, JSON.stringify(state))
@@ -71,7 +92,7 @@ export const store = {
   },
 
   game(id) {
-    if (!state.games[id]) state.games[id] = { level: 1, played: 0, firstTry: 0, rounds: 0, last: 0 }
+    if (!state.games[id]) state.games[id] = newGame()
     return state.games[id]
   },
 
@@ -122,7 +143,7 @@ export const store = {
 
   /** Un sans-faute : un nouveau Pokémon (null s'ils sont déjà tous dans l'album). */
   awardPokemon() {
-    const p = nextPokemon(state.pokemon)
+    const p = nextPokemon(state.pokemon, pick, readyImages)
     if (!p) return null
     state.pokemon.push(p.id)
     this.save()

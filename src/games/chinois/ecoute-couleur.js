@@ -1,5 +1,5 @@
 // La voix dit une couleur en chinois : l'enfant touche la bonne tache de peinture
-// (ou, au niveau 5, un objet de cette couleur).
+// (aux niveaux 5 et 7, un objet de cette couleur ; 8 et 9, son caractère ; 10, « trois taches rouges »).
 import { COLOR_THINGS, ZH_COLORS, ZH_COLORS_BY_KEY, zhNumber } from '../../data/chinese.js'
 import { COLORS } from '../../data/drawings.js'
 import { pick, pickAvoiding, rand, sample, shuffle } from '../../lib/utils.js'

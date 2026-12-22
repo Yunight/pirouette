@@ -119,7 +119,7 @@ export default {
     'À toi de peser : deux boules',
     'Trois boules : trouve la plus lourde',
     'Trois boules : trouve la plus légère',
-    'Deux pesées déjà faites : qui est le plus lourd ?',
+    'Deux pesées déjà faites : qui est le plus lourd, ou le plus léger ?',
     'Attention : le plus gros n’est pas toujours le plus lourd !',
     'Range trois boules, de la plus légère à la plus lourde',
     'Range quatre boules',

@@ -152,7 +152,7 @@ function countSides(ctx) {
   }
 }
 
-// Niveau 8 : quatre formes pareilles (tailles, couleurs et sens variés), et un intrus.
+// Niveau 8 : quatre formes pareilles (couleurs et sens variés), et un intrus.
 function oddOneOut(ctx) {
   const target = pickAvoiding(ALL, ctx.recent)
   // Pas d'intrus trop proche : un carré tourné ressemble à un losange, un ovale à un rond.

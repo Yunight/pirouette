@@ -1,6 +1,8 @@
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
-// { id, world, title, icon, tile, levels, skill, intro, makeQuestion(level, ctx) }
-// puis l'ajouter à la liste ci-dessous.
+// { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
+// puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
+// Chaque question a une « key » (sinon, sa réponse sert de clé). ctx.recent garde les 4 dernières :
+// un jeu qui veut varier ses tirages doit y chercher des valeurs du même format que key.
 // Les activités « studio » (atelier, découverte du chinois) ont leur propre écran,
 // sans série de questions : voir src/views/studio/.
 import trouveLettre from './lettres/trouve-lettre.js'

@@ -119,9 +119,9 @@ niveaux 6 à 10 pour aller plus loin.
 | --- | --- |
 | 🖍️ Coloriage | Colorier plus de 100 dessins rangés en 8 familles (ferme, animaux sauvages, mer, véhicules, nature, miam, contes et fêtes, jouets), la couleur est dite à voix haute |
 | 🪄 Coloriage magique | Colorier selon les nombres, puis des additions, des soustractions, « 10 + 3 » et les doubles |
-| 🧩 Puzzle | Reconstituer un des 100 dessins, de 4 à 25 pièces, puis avec le dessin pâle ou caché |
+| 🧩 Puzzle | Reconstituer un dessin parmi plus de 100, de 4 à 25 pièces, puis avec le dessin pâle ou caché |
 | 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 20 paires |
-| ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à Z, de a à z, de 11 à 30 |
+| ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à T, de a à t, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
 
 **Le chinois** (mandarin)
@@ -141,8 +141,9 @@ niveaux 6 à 10 pour aller plus loin.
 - **Un Pokémon** à chaque sans-faute (les 5 étoiles) : les 251 des générations 1 et 2,
   la génération 1 d'abord. Dans l'album, on touche un Pokémon pour entendre son nom.
   Les noms français viennent de [PokéAPI](https://pokeapi.co) (`node scripts/pokemon-names.mjs`
-  les récupère) ; les images sont chargées depuis le dépôt d'images de PokéAPI, puis gardées
-  pour jouer sans internet. Pokémon et leurs images appartiennent à Nintendo, Game Freak et
+  les récupère) ; les images viennent du dépôt d'images de PokéAPI. Dès qu'elle a internet, la
+  tablette garde à l'avance celles des 20 prochains Pokémon (environ 3 Mo) : on les gagne avec leur
+  image même sans connexion (`src/lib/pokemon-cache.js`). Pokémon et leurs images appartiennent à Nintendo, Game Freak et
   The Pokémon Company : usage familial, non commercial.
 - La voix marque **un petit silence** (0,6 seconde) avant le mot important : « Par quelle
   lettre commence le mot… tortue ? ».
@@ -154,12 +155,13 @@ niveaux 6 à 10 pour aller plus loin.
 - Pas d'échec : après deux erreurs, la bonne réponse se met à clignoter.
 - **Espace parents** : rester appuyé 2 secondes sur ⚙️ (accueil). On y trouve la réussite
   par compétence, le choix du niveau, la voix, la vitesse de parole et la remise à zéro.
-- La progression est enregistrée dans le navigateur (`localStorage`), sans compte.
+- La progression est enregistrée dans le navigateur (`localStorage`), sans compte. Si la tablette ne
+  peut plus l'enregistrer, l'espace parents le dit.
 
 La voix utilise la synthèse vocale du navigateur. Pirouette choisit d'elle-même la voix
 française la plus fluide : d'abord une voix « naturelle » (neuronale), puis une voix standard.
-Les consignes sont dites en une seule phrase et les comptines d'un seul souffle, l'écran suivant
-la voix mot à mot.
+Une consigne est une seule phrase, avec au plus un petit silence avant le mot important, et les
+comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 
 Les meilleures voix dépendent du navigateur :
 
@@ -205,11 +207,19 @@ On peut aussi relancer la mise en ligne à la main depuis l'onglet « Actions »
 
 ## Ajouter un jeu
 
-1. Créer un fichier dans `src/games/lettres/`, `src/games/nombres/` ou `src/games/chinois/` qui exporte
+1. Créer un fichier dans le dossier de son monde (`src/games/lettres/`, `nombres/`, `chinois/`, ou une
+   méthode : `singapour/`, `montessori/`, `kumon/`, `cuisenaire/`, `numicon/`, `freinet/`, `mhm/`) qui exporte
    `{ id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }`.
-2. `makeQuestion` renvoie `{ prompt, speech, choices: [{ value, label }], answer, success }`
-   (voir `src/games/lettres/trouve-lettre.js` pour un exemple simple,
-   `src/games/nombres/panier.js` pour une interaction sur mesure).
+   `world` est une clé de `WORLDS` (`src/games/index.js`) ; `levelInfo` a une ligne par niveau, pour les parents.
+2. `makeQuestion` renvoie `{ key, kind, prompt, speech, again, visual, choices: [{ value, label, aria }], answer, success }` :
+   - `key` reconnaît la question : `ctx.recent` garde les 4 dernières, pour ne pas les reposer ;
+   - `kind` donne le style des réponses (`emoji`, `clap`…) ; `speech` est la consigne dite (« | » = un petit
+     silence), `again` ce qui est redit après une erreur ;
+   - pour une interaction sur mesure, `{ type: 'custom', mount(zones, api) }` remplace `choices` et `answer` :
+     le jeu dessine dans `zones.visual` et `zones.choices`, puis appelle `api.correct(el)` ou `api.wrong(el)`.
+
+   Voir `src/games/lettres/trouve-lettre.js` pour un exemple simple, `src/games/nombres/panier.js` pour une
+   interaction sur mesure.
 3. L'ajouter à la liste dans `src/games/index.js`. Les tests le vérifient automatiquement.
 
 Les activités de l'atelier (sans questions ni score) sont des écrans à part, dans `src/views/studio/`.

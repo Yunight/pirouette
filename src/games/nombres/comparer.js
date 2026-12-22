@@ -41,7 +41,7 @@ export default {
     const lo = Math.min(a, b)
     // Les deux groupes ont toujours des objets de la même taille : seul leur nombre change.
     const size = () => (hi > 8 ? 'objs-sm' : '')
-    // Niveau 5 : les objets sont posés en vrac (tournés, décalés), plus durs à comparer d'un coup d'œil.
+    // À partir du niveau 5 : les objets sont posés en vrac (tournés, décalés), plus durs à comparer d'un coup d'œil.
     const messy = () => (level >= 5 ? ` style="rotate:${rand(-30, 30)}deg;translate:0 ${rand(-6, 6)}px"` : '')
     const group = (k) =>
       `<span class="objs objs-group ${size(k)}">${Array.from({ length: k }, () => `<span class="obj-static"${messy()}>${obj.e}</span>`).join('')}</span>`

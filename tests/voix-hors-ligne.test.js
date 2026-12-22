@@ -90,15 +90,59 @@ describe('la voix', () => {
     expect(spoken).toHaveLength(1)
   })
 
+  it('écran éteint : rien ne se dit', async () => {
+    const { say } = await openVoice([LOCAL])
+    vi.stubGlobal('document', { hidden: true })
+    expect(await say('Bonjour')).toBe(false)
+    expect(spoken).toEqual([])
+  })
+
+  it('la comptine s’arrête quand la tablette s’endort', async () => {
+    const { sayVerses, stopSpeech } = await openVoice([LOCAL])
+    const lit = []
+    const sung = sayVerses([['a', 'bé'], ['cé', 'dé'], ['e', 'effe']], { onPart: (v, i) => lit.push([v, i]) })
+    await vi.waitFor(() => expect(spoken).toHaveLength(2), { interval: 1 })
+    vi.stubGlobal('document', { hidden: true })
+    stopSpeech()
+    expect(await sung).toBe(false)
+    expect(spoken.map(([, text]) => text)).toEqual(['a, bé', 'cé, dé'])
+    expect(lit.slice(0, 2)).toEqual([[0, 0], [0, 1]])
+  })
+
+  it('la comptine va jusqu’au bout quand rien ne la coupe', async () => {
+    const { sayVerses } = await openVoice([LOCAL])
+    expect(await sayVerses([['a', 'bé'], ['cé', 'dé']], { onPart() {} })).toBe(true)
+    expect(spoken).toHaveLength(2)
+  })
+
   it('sayList marche sans onPart', async () => {
     const { sayList } = await openVoice([LOCAL])
     expect(await sayList(['un', 'deux', 'trois'])).toBe(true)
   })
 })
 
+describe('quand l’écran se rallume', () => {
+  it('ce qui attendait se fait une seule fois, au réveil', async () => {
+    const { whenVisible } = await import('../src/lib/tablet.js')
+    const wake = new Set()
+    const page = { hidden: true, addEventListener: (_, fn) => wake.add(fn), removeEventListener: (_, fn) => wake.delete(fn) }
+    vi.stubGlobal('document', page)
+    const done = vi.fn()
+    whenVisible(done)
+    expect(done).not.toHaveBeenCalled()
+    page.hidden = false
+    ;[...wake].forEach((fn) => fn())
+    ;[...wake].forEach((fn) => fn())
+    expect(done).toHaveBeenCalledTimes(1)
+    whenVisible(done)
+    expect(done).toHaveBeenCalledTimes(2)
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('la copie gardée hors ligne', () => {
   /** Fabrique sw.js comme à la compilation, puis l'exécute dans une fausse tablette. */
-  function serviceWorker() {
+  function serviceWorker(fetch = () => Promise.reject(new Error('hors ligne')), images = {}) {
     const publicDir = mkdtempSync(join(tmpdir(), 'pirouette-'))
     writeFileSync(join(publicDir, 'favicon.svg'), '<svg/>')
     let source
@@ -114,9 +158,10 @@ describe('la copie gardée hors ligne', () => {
     runInNewContext(source, {
       Request,
       URL,
-      fetch: () => Promise.reject(new Error('hors ligne')),
+      fetch,
+      setTimeout: (...args) => setTimeout(...args),
       self: { addEventListener: (type, fn) => (on[type] = fn), skipWaiting() {}, clients: { claim() {} }, location: { origin: 'https://exemple.fr' } },
-      caches: { open: async () => ({ addAll: async (list) => added.push(...list) }), match: async (url) => stored[url], keys: async () => [], delete: async () => true },
+      caches: { open: async () => ({ addAll: async (list) => added.push(...list), ...images }), match: async (url) => stored[url], keys: async () => [], delete: async () => true },
     })
     return { on, added }
   }
@@ -135,5 +180,58 @@ describe('la copie gardée hors ligne', () => {
     let answer
     on.fetch({ request: { method: 'GET', mode: 'navigate', url: 'https://exemple.fr/' }, respondWith: (p) => (answer = p) })
     expect(await answer).toBe('page fraîche')
+  })
+
+  describe('wifi sans internet : le réseau ne répond jamais', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+    const open = (on) => {
+      let answer
+      on.fetch({ request: { method: 'GET', mode: 'navigate', url: 'https://exemple.fr/' }, respondWith: (p) => (answer = p) })
+      return answer
+    }
+
+    it('la page gardée s’ouvre au bout de 3 secondes', async () => {
+      const { on } = serviceWorker(() => new Promise(() => {}))
+      const opened = vi.fn()
+      open(on).then(opened)
+      await vi.advanceTimersByTimeAsync(2900)
+      expect(opened).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(200)
+      expect(opened).toHaveBeenCalledWith('page fraîche')
+    })
+
+    it('un réseau lent mais présent garde la main', async () => {
+      const { on } = serviceWorker(() => new Promise((r) => setTimeout(r, 1000, 'page du serveur')))
+      const answer = open(on)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await answer).toBe('page du serveur')
+    })
+  })
+
+  describe('les images des Pokémon', () => {
+    const url = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png'
+
+    it('la tablette attend que l’image soit bien rangée avant de s’endormir', async () => {
+      let stored = false
+      const put = () => new Promise((r) => setTimeout(() => r((stored = true)), 20))
+      const { on } = serviceWorker(async () => ({ ok: true, clone: () => 'copie' }), { match: async () => undefined, put })
+      const waits = []
+      let answer
+      on.fetch({ request: { method: 'GET', url }, respondWith: (p) => (answer = p), waitUntil: (p) => waits.push(p) })
+      await answer
+      expect(waits).toHaveLength(1)
+      await waits[0]
+      expect(stored).toBe(true)
+    })
+
+    it('une image gardée est retrouvée quels que soient les en-têtes du navigateur', async () => {
+      const match = vi.fn(async () => 'image gardée')
+      const { on } = serviceWorker(undefined, { match })
+      let answer
+      on.fetch({ request: { method: 'GET', url }, respondWith: (p) => (answer = p) })
+      expect(await answer).toBe('image gardée')
+      expect(match.mock.calls[0][1]).toMatchObject({ ignoreVary: true })
+    })
   })
 })

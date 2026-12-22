@@ -37,6 +37,58 @@ describe('charger la sauvegarde', () => {
     const store = await openApp()
     expect(store.state.stars).toBe(0)
   })
+
+  it('une sauvegarde illisible est mise de côté avant d’être remplacée', async () => {
+    disk.set(KEY, '{oups')
+    const store = await openApp()
+    expect(store.trouble).toBe('illisible')
+    store.addStars(1)
+    expect(JSON.parse(disk.get(KEY)).stars).toBe(1)
+    expect(disk.get(`${KEY}:illisible`)).toBe('{oups')
+  })
+
+  it.each([
+    [0, 1],
+    [-3, 1],
+    [11, 10],
+    [999, 10],
+    [4.4, 4],
+    ['6', 6],
+    [null, 1],
+    ['bof', 1],
+    [undefined, 1],
+  ])('un niveau %s devient %i', async (level, fixed) => {
+    disk.set(KEY, JSON.stringify({ games: { compter: { level, played: 7 }, train: null } }))
+    const store = await openApp()
+    expect(store.game('compter')).toMatchObject({ level: fixed, played: 7, firstTry: 0, rounds: 0 })
+    expect(store.game('train').level).toBe(1)
+  })
+
+  it('des listes abîmées redeviennent des listes', async () => {
+    disk.set(KEY, JSON.stringify({ stars: 3, stickers: {}, pokemon: 'x', coloring: null, games: [] }))
+    const store = await openApp()
+    expect(store.state).toMatchObject({ stars: 3, stickers: [], pokemon: [], coloring: {} })
+  })
+})
+
+describe('la sauvegarde ne marche plus', () => {
+  it('on le sait, et on sait quand elle remarche', async () => {
+    const store = await openApp()
+    expect(store.trouble).toBe('')
+    let full = true
+    vi.stubGlobal('localStorage', {
+      getItem: (k) => disk.get(k) ?? null,
+      setItem: (k, v) => {
+        if (full) throw new Error('QuotaExceededError')
+        disk.set(k, v)
+      },
+    })
+    store.addStars(3)
+    expect(store.trouble).toBe('stockage')
+    full = false
+    store.save()
+    expect(store.trouble).toBe('')
+  })
 })
 
 describe('deux fenêtres ouvertes en même temps', () => {
@@ -61,6 +113,14 @@ describe('deux fenêtres ouvertes en même temps', () => {
     disk.set(KEY, JSON.stringify({ stars: 9 }))
     fire('visibilitychange')
     expect(store.state.stars).toBe(9)
+  })
+
+  it('sauvegarde devenue illisible : au réveil, on garde ce qu’on a en mémoire', async () => {
+    disk.set(KEY, JSON.stringify({ stars: 5 }))
+    const store = await openApp()
+    disk.set(KEY, '{oups')
+    fire('visibilitychange')
+    expect(store.state.stars).toBe(5)
   })
 
   it('stockage plein : au réveil, on garde ce que l’enfant vient de gagner', async () => {

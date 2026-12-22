@@ -24,7 +24,8 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-// Les images des Pokémon (dépôt de PokéAPI) : gardées dès qu'on les a vues une fois.
+// Les images des Pokémon (dépôt de PokéAPI) : gardées dès qu'on les a vues une fois,
+// et à l'avance pour les prochains à gagner (src/lib/pokemon-cache.js).
 const IMAGES = 'pokemon-images'
 const isPokemonImage = (url) => url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/PokeAPI/sprites/')
 
@@ -35,11 +36,12 @@ self.addEventListener('fetch', (event) => {
   if (isPokemonImage(url)) {
     event.respondWith(
       caches.open(IMAGES).then((c) =>
-        c.match(req).then(
+        c.match(req, { ignoreVary: true }).then(
           (hit) =>
             hit ||
             fetch(req).then((res) => {
-              if (res.ok) c.put(req, res.clone())
+              // waitUntil : sans lui, la tablette peut s'endormir avant d'avoir fini de ranger l'image.
+              if (res.ok) event.waitUntil(c.put(req, res.clone()))
               return res
             }),
         ),
@@ -51,7 +53,11 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // La page : d'abord le réseau, en redemandant toujours au serveur (sinon le navigateur
     // ressert sa copie pendant 10 minutes et la tablette garde l'ancienne version), sinon la copie gardée.
-    event.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('./', { ignoreVary: true }).then((r) => r || caches.match('./index.html', { ignoreVary: true }))))
+    // Wifi sans internet : le réseau ne répond jamais, on n'attend pas plus de 3 secondes.
+    const kept = () => caches.match('./', { ignoreVary: true }).then((r) => r || caches.match('./index.html', { ignoreVary: true }))
+    const network = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    const tooSlow = new Promise((resolve) => setTimeout(resolve, 3000)).then(kept).then((page) => page || network)
+    event.respondWith(Promise.race([network, tooSlow]).catch(kept))
     return
   }
   // Le reste (scripts, polices, icônes) : la copie gardée, sinon le réseau.

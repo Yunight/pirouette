@@ -7,7 +7,7 @@ const GREY = '#a59eb0'
 const S = 20 // une case
 const PAD = 2
 
-/** Les cases d'une plaque de n trous qui commence à la case start : (colonne, ligne). */
+/** La place de la case i : [colonne, ligne]. */
 const cell = (i) => [Math.floor(i / 2), i % 2]
 
 /**

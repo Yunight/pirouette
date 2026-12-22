@@ -1,6 +1,6 @@
 // Les Pokémon à collectionner (générations 1 et 2) : on en gagne un à chaque sans-faute.
-// Les noms viennent de PokéAPI (scripts/pokemon-names.mjs) ; les images sont chargées
-// depuis le dépôt d'images de PokéAPI quand on les affiche, puis gardées pour jouer sans internet.
+// Les noms viennent de PokéAPI (scripts/pokemon-names.mjs) ; les images viennent du dépôt d'images
+// de PokéAPI, et sont gardées à l'avance pour jouer sans internet (src/lib/pokemon-cache.js).
 import { POKEMON_NAMES } from './pokemon-names.js'
 import { pick } from '../lib/utils.js'
 
@@ -82,12 +82,14 @@ export const artworkUrl = (id) => `${SPRITES}/other/official-artwork/${id}.png`
 /**
  * Le prochain Pokémon à gagner : au hasard parmi ceux qui manquent,
  * en finissant la génération 1 avant de passer à la 2. null s'ils sont tous là.
+ * ready : ceux dont l'image est déjà dans la tablette passent d'abord (elle s'affichera sans internet).
  */
-export function nextPokemon(owned, choose = pick) {
+export function nextPokemon(owned, choose = pick, ready = new Set()) {
   const have = new Set(owned)
   for (const g of GENERATIONS) {
     const missing = POKEMON.filter((p) => p.gen === g.n && !have.has(p.id))
-    if (missing.length) return choose(missing)
+    const shown = missing.filter((p) => ready.has(p.id))
+    if (missing.length) return choose(shown.length ? shown : missing)
   }
   return null
 }

@@ -49,7 +49,7 @@ export const nb = (n, feminine = false) =>
   n === 1 ? (feminine ? 'une' : 'un') : feminine && FEMININE_ONES[n] ? FEMININE_ONES[n] : String(n)
 
 /**
- * « de » devant un nom : « de pommes », mais « d'étoiles », « d'Emma » (« de haricots » : le h est aspiré),
+ * « de » devant un nom : « de pommes », mais « d'étoiles », « d'Emma » (jamais d'élision devant un h : « de haricots »),
  * « du chat » pour « le chat » et « des bananes » pour « les bananes ».
  */
 export function de(word) {
@@ -68,7 +68,7 @@ export const bareName = (name) => name.replace(/^(?:(?:les|la|le)\s+|l['’])/i,
 export const noun = (n, singular, plural) => (n > 1 ? plural : singular)
 
 /**
- * Réponses numériques proches de la bonne, sans doublon, dans [min, max].
+ * Réponses numériques proches de la bonne, sans doublon, dans [min, max] (s'il en manque, on repart de min).
  * step : l'écart entre les choix (10 si tout est en dizaines, sinon la réponse serait la seule à finir par 0).
  */
 export function numberChoices(answer, count, min, max, spread = 2, step = 1) {
