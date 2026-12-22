@@ -2,7 +2,7 @@
 import { GAMES_BY_ID } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
-import { pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { englishVoice, pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
 import { nb, palettes, pick, sleep } from '../lib/utils.js'
@@ -73,10 +73,17 @@ export function renderPlay(app, id) {
   let mascot = bindMascot($('[data-mascot]'))
   const zones = { visual: visualEl, choices: choicesEl }
 
-  // Jeux du chinois : la consigne en français, puis le mot en chinois.
-  // Le mot chinois vient après un petit silence : le temps d'écouter la consigne.
-  const speak = (text, q) =>
-    say(text).then(async (ended) => (ended && q?.zh ? (await pause()) && sayZh(q.zh, { interrupt: false }) : ended))
+  // Laisser un silence entre la consigne française et le mot à reconnaître.
+  const listen = (q, interrupt) => {
+    if (q.zh) return sayZh(q.zh, { interrupt })
+    if (!englishVoice()) return say(q.translation, { interrupt })
+    return say(q.en, { lang: 'en', rate: 0.8, interrupt })
+  }
+  const speak = async (text, q) => {
+    const ended = await say(text)
+    if (!ended || !(q?.zh || q?.en)) return ended
+    return (await pause()) && listen(q, false)
+  }
   const speakPrompt = () => current && speak(current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
@@ -154,7 +161,7 @@ export function renderPlay(app, id) {
     q.onMount?.(zones, api)
     visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
       sfx.tap()
-      if (q.zh) sayZh(q.zh)
+      if (q.zh || q.en) listen(q, true)
       else speakPrompt()
     })
 

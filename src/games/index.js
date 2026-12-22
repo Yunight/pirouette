@@ -42,6 +42,7 @@ import histoire from './freinet/histoire.js'
 import nombreDuJour from './mhm/nombre-du-jour.js'
 import doigts from './mhm/doigts.js'
 import piste from './mhm/piste.js'
+import anglais from './anglais.js'
 import ecouteNombre from './chinois/ecoute-nombre.js'
 import ecouteCouleur from './chinois/ecoute-couleur.js'
 import { ZH_HELLO } from '../data/chinese.js'
@@ -197,6 +198,7 @@ export const GAMES = [
   nombreDuJour, doigts, piste,
   ...ATELIER,
   ...CHINOIS,
+  ...anglais,
 ]
 
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
@@ -297,6 +299,14 @@ export const WORLDS = {
     big: '🎨',
     css: 'world-atelier',
     speech: "Bienvenue à l'atelier ! On colorie, on fait des puzzles… Choisis une activité !",
+  },
+  anglais: {
+    id: 'anglais',
+    title: 'L’anglais',
+    subtitle: 'mes premiers mots',
+    big: '💂',
+    css: 'tile-sky',
+    speech: 'Bienvenue dans le monde de l’anglais ! Choisis un jeu pour écouter et répéter les mots.',
   },
   chinois: {
     id: 'chinois',

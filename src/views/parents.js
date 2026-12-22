@@ -4,7 +4,7 @@ import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
-import { chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { englishVoice, chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
 import { sayZh } from '../lib/zh.js'
 import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
@@ -212,6 +212,9 @@ export function renderParents(app) {
                 : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start">${icon('lantern', 'text-xl shrink-0')}<span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
             }
             <button type="button" class="btn btn-outline btn-secondary" data-test-zh>${icon('play')} Tester le chinois (你好)</button>
+            <div class="divider my-0"></div>
+            <p>Voix anglaise · ${englishVoice() ? escapeHtml(englishVoice().name) : 'Installez une voix anglaise dans les réglages de synthèse vocale pour écouter les mots.'}</p>
+            <button type="button" class="btn btn-outline btn-secondary" data-test-en ${englishVoice() ? '' : 'disabled'}>${icon('play')} Tester l’anglais</button>
           </div>
         </section>
       </div>
@@ -288,6 +291,7 @@ export function renderParents(app) {
     say('Bonjour ! Je suis Pirouette.')
   })
   $('[data-test]').addEventListener('click', () => say('Bonjour ! Je suis Pirouette, la petite chouette. On apprend en s’amusant !'))
+  $('[data-test-en]').addEventListener('click', () => say('Hello! Can you find the cat?', { lang: 'en', rate: 0.8 }))
   $('[data-test-zh]').addEventListener('click', () => sayZh(ZH_HELLO))
 
   app.querySelectorAll('[data-level]').forEach((sel) =>

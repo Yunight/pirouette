@@ -87,6 +87,12 @@ export function renderHome(app) {
           <span class="world-title">L'atelier</span>
           <span class="world-sub">coloriage, puzzle…</span>
         </a>
+        <a href="#/monde/anglais" class="world-card tile-sky" data-world="anglais">
+          <span class="deco" aria-hidden="true">💬</span>
+          <span class="big big-emoji">💂</span>
+          <span class="world-title">L’anglais</span>
+          <span class="world-sub">mes premiers mots</span>
+        </a>
         <a href="#/monde/chinois" class="world-card world-chinese" data-world="chinois">
           <span class="deco" aria-hidden="true">🏮</span>
           <span class="big big-zh" lang="zh-CN">你好</span>
