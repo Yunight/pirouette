@@ -2,7 +2,7 @@
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
-import { mascotSvg } from '../components/mascot.js'
+import { bindMascot, mascotSvg } from '../components/mascot.js'
 
 export const AVATARS = [
   ['🦊', 'le renard'], ['🐼', 'le panda'], ['🐰', 'le lapin'], ['🐯', 'le tigre'],
@@ -67,5 +67,7 @@ export function renderWelcome(app) {
     location.hash = '#/'
   })
 
+  const owl = bindMascot(app.querySelector('.mascot-wrap'))
   say("Bonjour ! Je suis Pirouette, la petite chouette. Avec l'aide d'un grand, écris ton prénom. Puis, choisis ton animal !")
+  return () => owl.destroy()
 }

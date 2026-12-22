@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     assert not errors, errors
     page.goto(URL + "#/")
     page.locator("[data-start]").tap()
-    page.locator(".quick-games a[href='#/jeu/comparer']").wait_for()
+    page.locator(".quick-games > a[href='#/jeu/comparer']").wait_for()
     check_layout(page, "[data-parents]")
     page.locator("[data-parents]").hover()
     page.mouse.down()

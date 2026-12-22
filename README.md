@@ -278,6 +278,36 @@ Dans l’espace parents, choisir **Exporter**, puis **Restaurer un fichier** sur
 La restauration remplace les résultats, les niveaux, les collections et les coloriages après
 confirmation. Le prénom, l’avatar et les réglages de l’appareil de destination sont conservés.
 
+### Parcours de grande section
+
+Toucher les étoiles du niveau en cours pour choisir un entraînement de 1 à 10.
+Le mode auto reprend le niveau enregistré. Changer de niveau recommence la série.
+Les activités libres sans niveaux restent accessibles directement. Les deux derniers
+paliers proposent des défis facultatifs, parfois au-delà de la grande section.
+
+La mission propose un jeu de langage, un jeu mathématique et un jeu de logique par jour.
+Les erreurs de phonologie, de lettres et de calcul alimentent des révisions ciblées
+lorsque la notion revient au niveau en cours. Les intervalles après réussite sont
+de 1, 3 puis 7 jours. Les statistiques restent locales et figurent dans les exports.
+Le cahier repose sur la validation par l’enfant, sans reconnaissance de l’écriture.
+Dans Mon aventure, chaque lieu complété décore le jardin. Les parties déjà terminées
+comptent, y compris les entraînements. Tous les chemins restent ouverts.
+
+Pour vérifier le robot, le tracé, le choix du niveau, la mission et la carte, lancer
+`python tests/grande_section.py` dans les mêmes conditions que `tests/parcours.py`.
+
+### Animations de Pirouette
+
+Dans l’espace parents, **Voix, sons et animations** propose trois réglages enregistrés
+sur l’appareil. Le mode normal anime les réactions de la chouette et les manipulations.
+Le mode animé ajoute le suivi du pointeur, les rappels visuels et des célébrations.
+Le mode calme garde les indications nécessaires au jeu, notamment la couleur des notes.
+La préférence système de réduction des mouvements reste prioritaire.
+
+Sur le serveur de prévisualisation, lancer `python tests/animations.py` avec la même
+configuration que `tests/parcours.py`. Ce parcours vérifie les réglages, les réactions
+au toucher et l’ouverture de la récompense après cinq bonnes réponses.
+
 ## Prototype Android et iOS avec Capacitor 8
 
 Utiliser Node.js 22 ou supérieur. Après le clonage, exécuter `npm ci`, puis

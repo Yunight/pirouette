@@ -1,3 +1,4 @@
+import { rewards } from '../../lib/animation.js'
 // Ce que partagent les écrans de l'atelier et de la découverte du chinois.
 import { store } from '../../lib/store.js'
 import { say, stopSpeech } from '../../lib/speech.js'
@@ -97,6 +98,7 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
   const mascot = bindMascot(overlay.querySelector('[data-mascot]'))
   life.onEnd(() => mascot.destroy())
 
+  rewards(overlay)
   sfx.fanfare()
   celebrate()
   for (let i = 0; i < stars; i++) life.later(() => sfx.star(), 450 + i * 300)

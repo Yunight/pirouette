@@ -87,8 +87,9 @@ export default {
           counts[k]++
           basketEl.insertAdjacentHTML(
             'beforeend',
-            `<button type="button" class="obj in-basket pop-in" data-from="${b.dataset.i}" data-k="${k}" aria-label="Enlever">${wants[k].obj.e}</button>`,
+            `<button type="button" class="obj in-basket" data-from="${b.dataset.i}" data-k="${k}" aria-label="Enlever">${wants[k].obj.e}</button>`,
           )
+          api.travel?.(b, basketEl.lastElementChild)
           api.sfx.pop()
           api.say(String(counts[k]), { rate: 1 })
         })

@@ -1,3 +1,12 @@
+import decouvertes from './gs/decouvertes.js'
+import monde from './gs/monde.js'
+import mandarin from './gs/mandarin.js'
+import maths from './gs/maths.js'
+import phrases from './gs/phrases.js'
+import robot from './gs/robot.js'
+import logique from './gs/logique.js'
+import cahier from './gs/cahier.js'
+import langage from './gs/langage.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
@@ -187,6 +196,16 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  studio('lettres', {id:'ecriture', title:'Mon écriture',icon:'✍️',tile:'tile-violet',skill:'Suivre le sens du tracé des lettres et des chiffres.'}),
+  ...decouvertes,
+  ...monde,
+  ...mandarin,
+  ...maths,
+  ...phrases,
+  ...robot,
+  ...logique,
+  ...cahier,
+  ...langage,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
   cadreDix, liensNombres, barres,
@@ -204,6 +223,8 @@ export const GAMES = [
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
 
 export const WORLDS = {
+  monde: { id:'monde', title:'Le monde', subtitle:'nature et vie quotidienne', big:'🌍', css:'tile-mint', speech:'Le monde ! Choisis un jeu.' },
+  logique: { id:'logique', title:'La logique', subtitle:'et la mémoire', big:'🧠', css:'tile-violet', speech:'La logique ! Choisis un jeu.' },
   lettres: {
     id: 'lettres',
     title: 'Les lettres',
@@ -311,7 +332,7 @@ export const WORLDS = {
   chinois: {
     id: 'chinois',
     title: 'Le chinois',
-    subtitle: 'couleurs et nombres',
+    subtitle: 'mots, couleurs et nombres',
     big: '你好',
     css: 'world-chinese',
     speech: 'Le monde du chinois ! En chinois, bonjour se dit :',

@@ -63,6 +63,11 @@ function noise(start, dur, gain = 0.35) {
 const on = () => store.state.settings.sound
 
 export const sfx = {
+  sample(notes) {
+    if (!on() || !ac()) return false
+    notes.forEach((f,i)=>{ if(f) tone(f,i*.23,.21,{type:f<200?"triangle":"sine",gain:.14,slide:f>1400?f*1.3:0}) })
+    return true
+  },
   tap() {
     if (on()) tone(700, 0, 0.07, { type: 'sine', gain: 0.1 })
   },

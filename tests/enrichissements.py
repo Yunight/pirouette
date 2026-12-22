@@ -1,0 +1,64 @@
+"""Lancer sur le build de production avec le même environnement que parcours.py."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    p = browser.new_page(has_touch=True, viewport=dict(width=768, height=1024))
+    p.set_default_timeout(7000)
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.goto(url)
+    expect(p.locator("html")).to_have_attribute("data-motion", "normal")
+    p.locator("[data-start]").tap()
+    p.locator("[data-skip]").tap()
+    owl = p.locator("[data-mascot]")
+    owl.tap()
+    expect(owl).to_have_attribute("data-mood", "love")
+    p.wait_for_function("document.querySelector('.owl-pose').getAnimations().length > 0")
+    expect(owl).not_to_have_attribute("data-mood", "love")
+
+    p.emulate_media(reduced_motion="reduce")
+    def route(name, selector):
+        p.evaluate("name=>location.hash='#/'+name",name)
+        p.locator(selector).first.wait_for()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),name
+
+    for w,h in [(768,1024),(320,568),(568,320)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        route("jeu/ecriture",".pen-paper")
+        route("maison","[data-cell]")
+        p.locator("[data-hat='1']").click()
+        p.locator("[data-cell='0']").click()
+        route("aventure","[data-stop]")
+        p.locator("[data-stop='3']").click()
+        expect(p.locator(".trail section:visible")).to_have_count(1)
+        p.locator("[data-break]").click()
+        expect(p.locator("[data-outside]")).to_be_visible()
+        route("histoires","[data-mission]")
+        p.locator("[data-book='1']").click()
+        expect(p.locator("[data-mission]")).to_have_attribute("href","#/jeu/panier")
+    p.set_viewport_size(dict(width=768,height=1024))
+    route("",".home")
+    p.locator("[data-parents]").hover()
+    p.mouse.down()
+    p.locator("[data-sheet]").wait_for()
+    p.mouse.up()
+    p.evaluate("window.print=()=>{}")
+    p.locator("[data-worksheet]").click()
+    p.emulate_media(media="print")
+    expect(p.locator("#print-root svg")).to_have_count(20)
+    expect(p.locator("#print-root")).to_be_visible()
+    p.emulate_media(media="screen")
+    p.locator("[data-create-profile] input").fill("Lina")
+    p.locator("[data-create-profile] button").click()
+    p.locator("[data-start]").click()
+    p.locator(".home").wait_for()
+    assert p.evaluate("""()=>{
+      const k='pirouette:v1',id=localStorage['pirouette:active']
+      const child=JSON.parse(localStorage[k+':'+id])
+      return child.profile.name==='Lina'&&!child.settings?.hat&&JSON.parse(localStorage[k]).settings.hat===1
+    }""")
+    assert not errors,errors
