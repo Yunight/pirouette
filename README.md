@@ -124,6 +124,13 @@ niveaux 6 à 10 pour aller plus loin.
 | ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à T, de a à t, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
 
+**L’anglais**
+
+Quatre jeux pour retrouver les animaux, les fruits, les couleurs et les nombres de 1 à 10.
+Chaque jeu propose dix niveaux, des premiers mots aux phrases courtes. Le haut-parleur
+répète le mot ou la phrase. Installer une voix anglaise sur l’appareil pour entendre
+la prononciation anglaise. Sans cette voix, Pirouette donne un indice en français.
+
 **Le chinois** (mandarin)
 
 | Activité | Ce que l'enfant fait |

@@ -10,6 +10,7 @@ import { store } from './store.js'
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 let voices = []
 let chosen = null
+let enVoices = []
 let zhVoices = [] // voix chinoises (mandarin), pour le monde « Le chinois »
 const live = new Set() // garde une référence (bug Chrome : onend jamais appelé sinon)
 const talkListeners = new Set()
@@ -69,7 +70,7 @@ if (typeof window !== 'undefined') window.addEventListener?.('online', () => (on
 
 /** La voix à utiliser maintenant : la préférée, ou la meilleure de la tablette si internet manque. */
 function voiceFor(lang) {
-  const list = lang === 'zh' ? zhVoices : [chosen, ...voices].filter(Boolean)
+  const list = lang === 'en' ? enVoices : lang === 'zh' ? zhVoices : [chosen, ...voices].filter(Boolean)
   const offline = onlineDown || globalThis.navigator?.onLine === false
   return (offline && list.find((v) => !isOnline(v))) || list[0] || null
 }
@@ -85,6 +86,8 @@ function loadVoices() {
     .getVoices()
     .filter((v) => scoreVoice(v) >= 0)
     .sort((a, b) => scoreVoice(b) - scoreVoice(a))
+  enVoices = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang))
+  enVoices.sort((a, b) => Number(isOnline(a)) - Number(isOnline(b)))
   zhVoices = synth
     .getVoices()
     .filter((v) => scoreChineseVoice(v) >= 0)
@@ -103,6 +106,8 @@ export const hasFrenchVoice = () => voices.length > 0
 export const frenchVoices = () => voices
 export const currentVoice = () => chosen
 export const hasNaturalVoice = () => voices.some((v) => voiceQuality(v) === 'natural')
+export const englishVoice = () => enVoices.find((v) => !isOnline(v)) ??
+  (onlineDown || globalThis.navigator?.onLine === false ? null : enVoices[0] ?? null)
 /** La voix chinoise utilisée (la meilleure de l'appareil), ou null. */
 export const chineseVoice = () => zhVoices[0] ?? null
 export const hasChineseVoice = () => zhVoices.length > 0
@@ -231,7 +236,7 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
     const voice = voiceFor(lang)
-    u.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'fr-FR')
+    u.lang = voice?.lang || (lang === 'en' ? 'en-GB' : lang === 'zh' ? 'zh-CN' : 'fr-FR')
     if (voice) u.voice = voice
     u.rate = rate ?? store.state.settings.rate
     u.pitch = pitch
