@@ -65,7 +65,7 @@ export default {
             : `Oui, ${n > 1 ? `${n} jetons` : 'un jeton'} !`,
       afterHtml: flash ? `<div class="frame-zone">${visual}</div>` : undefined,
 
-      // Niveau 5 : on peut revoir le cadre un instant en le touchant.
+      // Niveaux 5 et 6 : on peut revoir le cadre un instant en le touchant.
       onMount(zones) {
         const zone = zones.visual.querySelector('[data-flash]')
         zone?.addEventListener('click', () => {

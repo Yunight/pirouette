@@ -97,11 +97,18 @@ function naturalVoiceTip() {
   return 'Les voix de cet appareil sont un peu robotiques. Microsoft Edge et Google Chrome proposent des voix plus naturelles, avec une connexion internet.'
 }
 
+const TROUBLES = {
+  stockage:
+    'La progression ne s’enregistre plus sur cet appareil : les étoiles gagnées seront perdues à la fermeture. Sa mémoire est peut-être pleine, ou la navigation est privée.',
+  illisible: 'La sauvegarde de cet appareil était abîmée : Pirouette est reparti de zéro. L’ancienne sauvegarde est mise de côté dans le navigateur.',
+}
+
 export function renderParents(app) {
   if (!parentsUnlocked()) {
     location.hash = '#/'
     return
   }
+  store.save() // pour savoir si la tablette enregistre encore
   const st = store.state
   const scored = GAMES.filter((g) => !g.explore && !g.studio)
   const totals = scored.reduce(
@@ -126,6 +133,7 @@ export function renderParents(app) {
         <h1 class="world-heading">${icon('gear', 'text-neutral')} Espace parents</h1>
         <span></span>
       </header>
+      ${TROUBLES[store.trouble] ? `<div role="alert" class="alert alert-warning border-0 shadow-sm">${TROUBLES[store.trouble]}</div>` : ''}
 
       <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
         ${icon('bulb', 'text-3xl text-accent shrink-0')}

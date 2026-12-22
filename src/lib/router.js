@@ -6,6 +6,10 @@ const routes = []
 let cleanup = null
 let app = null
 let shown = null
+// Les écrans ouverts depuis l'accueil jusqu'à celui-ci. Chaque page de l'historique garde les siens
+// (history.state) : on les retrouve après un geste « retour » ou un rechargement.
+let trail = []
+let leaving = 0 // l'heure du dernier départ, tant que l'écran suivant n'est pas là
 
 // Profondeur d'un écran : accueil (0), les méthodes, l'album ou les parents (1), un monde (2), un jeu (3).
 // On glisse vers la gauche en avançant, vers la droite en revenant.
@@ -15,13 +19,34 @@ export function defineRoute(pattern, view) {
   routes.push([pattern, view])
 }
 
-export function go(hash) {
-  if (location.hash === hash) refresh()
-  else location.hash = hash
+/**
+ * Suit un lien. Vers un écran déjà ouvert (bouton « Retour », « Accueil ») : on y revient, sans
+ * l'empiler une fois de plus. En quittant un jeu, l'écran suivant prend sa place : le geste « retour »
+ * de la tablette ne rouvre jamais une ancienne partie.
+ */
+function follow(hash) {
+  // Deux touchers rapides de l'enfant : un seul compte, sinon on reculerait de deux écrans.
+  if (Date.now() - leaving < 500) return
+  const here = trail.length - 1
+  if (hash === trail[here]) return
+  leaving = Date.now()
+  const before = trail.lastIndexOf(hash)
+  if (before >= 0) return history.go(before - here)
+  if (depth(trail[here]) === 3) {
+    trail.pop()
+    return location.replace(hash)
+  }
+  location.hash = hash
 }
 
 export function refresh() {
   const hash = location.hash || '#/'
+  leaving = 0
+  if (history.state?.trail?.at(-1) === hash) trail = history.state.trail
+  else {
+    trail = [...trail, hash]
+    history.replaceState({ trail }, '')
+  }
   const from = shown
   shown = hash
   // Passage en douceur d'un écran à l'autre (View Transitions), là où la tablette le permet.
@@ -51,5 +76,11 @@ function show(hash) {
 export function startRouter(root) {
   app = root
   window.addEventListener('hashchange', refresh)
+  root.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#/"]')
+    if (!link) return
+    e.preventDefault()
+    follow(link.getAttribute('href'))
+  })
   refresh()
 }

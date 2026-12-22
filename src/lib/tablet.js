@@ -2,6 +2,17 @@
 // longtemps, partout. Rien ne doit zoomer, ouvrir un menu ou quitter l'appli.
 import { stopSpeech } from './speech.js'
 
+/** Fait quelque chose tout de suite si l'écran est allumé, sinon au réveil de la tablette. */
+export function whenVisible(fn) {
+  if (!document.hidden) return fn()
+  const wake = () => {
+    if (document.hidden) return
+    document.removeEventListener('visibilitychange', wake)
+    fn()
+  }
+  document.addEventListener('visibilitychange', wake)
+}
+
 export function setupTablet() {
   // iPad : pas de zoom au pincement (Safari ignore « user-scalable=no »).
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {

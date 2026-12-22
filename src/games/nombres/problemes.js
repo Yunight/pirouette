@@ -7,7 +7,7 @@ const PEOPLE = [
   { n: 'Emma', f: true, e: '👧' }, { n: 'Zoé', f: true, e: '👧' }, { n: 'Nina', f: true, e: '👧' },
 ]
 
-// add / rem : petites phrases pour ajouter ou enlever. pr = « il » ou « elle ».
+// add / rem : petites phrases pour ajouter ou enlever. pr = « Il » ou « Elle » (avec sa majuscule).
 const ITEMS = [
   {
     e: '🎈', s: 'ballon', p: 'ballons', f: false,
@@ -62,7 +62,7 @@ export default {
     'Dans la tête : on voit les nombres, pas les objets',
     'Dans la tête, jusqu’à 20',
     'On écoute seulement : rien n’est écrit',
-    'Qui en a le plus ? « Jade en a 3 de plus »',
+    '« Jade en a 3 de plus » : combien en a-t-elle ?',
     'Combien lui en a-t-on donné ?',
     'Deux étapes : on ajoute, puis on enlève',
   ],
@@ -109,7 +109,7 @@ export default {
 
     const objs = (k, cls = '', delay = 0) =>
       Array.from({ length: k }, (_, i) => `<span class="obj-static ${cls}" style="--d:${delay + i * 0.15}s">${item.e}</span>`).join('')
-    // Niveau 5 : on écrit les nombres, il faut calculer dans sa tête.
+    // Niveaux 5 et 6 : on écrit les nombres, il faut calculer dans sa tête.
     const card = (k, cls = '') => `<div class="story-box story-num ${cls}"><b>${k}</b><span>${item.e}</span></div>`
     const visual = inHead
       ? `<div class="story">

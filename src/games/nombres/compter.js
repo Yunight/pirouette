@@ -24,7 +24,7 @@ export function scatterHtml(n, emoji) {
     .join('')}</div>`
 }
 
-/** Objets rangés par paquets de dix (deux rangées de 5), pour compter de 20 à 30. */
+/** Objets rangés par paquets de dix (deux rangées de 5), pour compter de 15 à 30. */
 export function tensHtml(n, emoji) {
   const blocks = []
   for (let i = 0; i < n; i += 10) {

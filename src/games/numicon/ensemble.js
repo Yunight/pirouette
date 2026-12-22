@@ -39,7 +39,7 @@ export default {
     'Deux plaques : laquelle fait pareil à elle toute seule ?',
     'Trois plaques : combien en tout ?',
     'Sans la forme : 6 et combien font 9 ?',
-    'La plaque de 10 et une autre : de 11 à 20',
+    'La plaque de 10 et une autre : de 11 à 19',
     'Les grands doubles : 6 + 6, 7 + 7…',
   ],
   intro: 'On peut coller les plaques pour faire des nombres plus grands !',

@@ -23,7 +23,7 @@ export default {
     'La plaque qui a un trou de plus',
     'La plaque qui a un trou de moins',
     'Trois plaques : la plus petite ?',
-    'La plaque de 10 et une autre : de 11 à 20',
+    'La plaque de 10 et une autre : de 11 à 19',
     'Deux plaques de 10 et une autre : jusqu’à 30',
   ],
   intro: 'Chaque nombre a sa plaque. Les trous vont par deux !',

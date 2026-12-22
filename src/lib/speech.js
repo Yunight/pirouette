@@ -3,7 +3,7 @@
 //
 // Pour une voix fluide :
 // - on choisit d'abord une voix « naturelle » (neuronale) quand le navigateur en a ;
-// - chaque consigne part en une seule phrase (pas de petits bouts mis bout à bout) ;
+// - une consigne = une phrase ; seul « | » la coupe, pour un silence voulu avant le mot important ;
 // - les comptines sont dites d'un seul souffle, et l'écran suit la voix mot à mot.
 import { store } from './store.js'
 
@@ -198,7 +198,7 @@ export function pause(ms = PAUSE_MS) {
 
 /**
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
- * true si elle a été dite jusqu'au bout, false si elle a été coupée.
+ * true si elle a été dite jusqu'au bout, false si elle a été coupée, ou si la voix est éteinte ou absente.
  * Chaque « | » du texte devient un petit silence (PAUSE_MS).
  */
 export function say(text, opts = {}) {
@@ -219,7 +219,8 @@ export function say(text, opts = {}) {
 function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, lang = 'fr' } = {}) {
   const spoken = cleanForSpeech(text)
   return new Promise((resolve) => {
-    if (!canSpeak() || !spoken) return resolve(false)
+    // Écran éteint : la chouette se tait, même si une minuterie du jeu tourne encore.
+    if (!canSpeak() || !spoken || globalThis.document?.hidden) return resolve(false)
     const busy = synth.speaking || synth.pending
     // Une nouvelle phrase annule aussi un silence en cours (voir pause()).
     if (interrupt) epoch++
@@ -347,6 +348,18 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = 
     if (ended) show(items.length - 1)
     return ended
   })
+}
+
+/**
+ * Dit une comptine, une phrase après l'autre ; onPart(v, i) : l'élément i de la phrase v est dit.
+ * Vrai si elle va jusqu'au bout, faux dès qu'une phrase est coupée (tablette en veille, autre toucher) :
+ * les suivantes ne sont alors pas dites.
+ */
+export async function sayVerses(verses, { onPart, ...opts } = {}) {
+  for (const [v, parts] of verses.entries()) {
+    if (!(await sayList(parts, { ...opts, onPart: (i) => onPart?.(v, i) }))) return false
+  }
+  return true
 }
 
 /** Sur iPad, la toute première phrase doit partir pendant un toucher de l'enfant. */

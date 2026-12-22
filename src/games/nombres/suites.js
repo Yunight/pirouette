@@ -52,7 +52,7 @@ export default {
     'Les deux suivants',
     'Des nombres en rythme : 1, 2, 3, 1, 2, 3…',
     'Une suite qui grandit : ⭐, ⭐⭐, ⭐⭐⭐…',
-    'Rythme à 6, une case manque au milieu',
+    'Rythme à 4, 5 ou 6, une case manque au milieu',
   ],
   intro: 'Trouve ce qui vient après dans la suite !',
 

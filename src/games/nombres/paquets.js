@@ -61,7 +61,7 @@ export default {
     const [cs, cp, cf] = pack.c
     const things = (n) => `${nb(n, pack.f)} ${noun(n, pack.s, pack.p)}`
     const sum = Array.from({ length: g }, () => k).join(' + ')
-    // Niveau 5 : le paquet est fermé, son nombre est écrit dessus.
+    // Niveaux 5 et 7 : le paquet est fermé, son nombre est écrit dessus.
     const box = level === 5 || level === 7 ? numCard(k, pack.e, 'calc-pack') : group(pack.e, k, 'calc-pack')
     const boxes = Array.from({ length: g }, () => `<div class="calc-pack-wrap">${box}<span aria-hidden="true">${pack.ce}</span></div>`).join('')
 

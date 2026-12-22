@@ -7,33 +7,15 @@ import { sfx } from '../../lib/sound.js'
 import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
 import { emojiImage } from '../../lib/emoji.js'
+import { loadDrawing, saveDrawing } from '../../lib/strokes.js'
 
-const SAVE_KEY = 'pirouette:dessin'
 const SIZES = [0.012, 0.025, 0.05] // épaisseur, en part du plus petit côté
 const STAMPS = ['⭐', '❤️', '🌸', '🐟', '🦋', '🚗']
 const PAPER = '#ffffff'
 
-function load() {
-  try {
-    const saved = JSON.parse(globalThis.localStorage?.getItem(SAVE_KEY) ?? '[]')
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
-
-function save(strokes) {
-  try {
-    const json = JSON.stringify(strokes)
-    if (json.length < 1_500_000) globalThis.localStorage?.setItem(SAVE_KEY, json)
-  } catch {
-    /* stockage plein : le dessin reste à l'écran */
-  }
-}
-
 export function renderDrawing(app, game) {
   const life = lifecycle()
-  let strokes = load()
+  let strokes = loadDrawing()
   let cleared = null // ce qu'on a effacé avec la poubelle (la flèche le rend)
   let tool = { kind: 'pen', color: 'bleu' }
   let size = 1
@@ -130,11 +112,17 @@ export function renderDrawing(app, game) {
   life.onEnd(() => ro.disconnect())
 
   let saveTimer = null
+  let full = false // le dessin est trop grand pour être gardé
   const saveSoon = () => {
     life.clear(saveTimer)
-    saveTimer = life.later(() => save(strokes), 600)
+    saveTimer = life.later(() => {
+      const kept = saveDrawing(strokes)
+      // Dit une seule fois : l'enfant peut finir son dessin, qui reste à l'écran.
+      if (!kept && !full) say("Ta feuille est toute pleine ! Quand tu as fini, touche « J'ai fini » pour en prendre une nouvelle.")
+      full = !kept
+    }, 600)
   }
-  life.onEnd(() => save(strokes))
+  life.onEnd(() => saveDrawing(strokes))
 
   const point = (e) => {
     const r = canvas.getBoundingClientRect()

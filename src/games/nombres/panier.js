@@ -21,7 +21,7 @@ export default {
     'De 10 à 15',
     'De 12 à 18',
     'De 15 à 20',
-    'On lit le nombre (la voix ne le dit pas)',
+    'On lit le nombre (la consigne ne le dit pas)',
     'Deux sortes de fruits : 3 🍎 et 2 🍌',
     'Deux sortes, on lit les nombres',
   ],

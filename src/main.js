@@ -6,6 +6,7 @@ import './style.css'
 import { store } from './lib/store.js'
 import { unlockSpeech } from './lib/speech.js'
 import { setupTablet } from './lib/tablet.js'
+import { fillReserve } from './lib/pokemon-cache.js'
 import { unlockAudio, sfx } from './lib/sound.js'
 import { defineRoute, startRouter } from './lib/router.js'
 import { installPress } from './lib/motion.js'
@@ -65,3 +66,5 @@ function splash() {
 
 setupTablet()
 splash()
+// Les images des prochains Pokémon, gardées à l'avance dès qu'il y a internet.
+for (const type of ['load', 'online']) window.addEventListener(type, () => fillReserve(store.state.pokemon))

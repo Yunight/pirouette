@@ -42,7 +42,8 @@ export function counting(from, to) {
   return `${from}… ${seq.join(', ')} !`
 }
 
-// [les nombres qu'on ajoute, le plus petit et le plus grand premier nombre, le petit nombre écrit d'abord ?]
+// ks : les nombres qu'on ajoute ; a : le plus petit et le plus grand premier nombre ; double : on ajoute
+// le même ; smallFirst : la chance que le petit nombre soit écrit d'abord ; max : le plus grand total.
 const PLUS = [
   { ks: [1], a: [1, 4] },
   { ks: [1], a: [1, 9] },

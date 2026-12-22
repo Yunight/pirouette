@@ -18,7 +18,8 @@ export function board(values, { cols = 10, q, blanks = [] }) {
     .join('')}</div>`
 }
 
-// Pour chaque niveau : les nombres du tableau, les colonnes, et combien d'autres cases sont vides.
+// Pour chaque niveau : les nombres du tableau, le plus petit et le plus grand nombre à trouver (q),
+// et combien d'autres cases sont vides (blanks).
 const LEVELS = [
   { values: range(1, 10), q: [2, 10] },
   { values: range(1, 10), q: [2, 9], blanks: 2, near: true },

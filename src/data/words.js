@@ -36,8 +36,9 @@ export const INITIAL_WORDS = [
   { w: 'zèbre', e: '🦓', l: 'Z' },
 ]
 
-// Mots pour « frapper » les syllabes orales. On évite les mots en « e » muet final
-// (pomme, tortue…) dont le découpage varie selon les régions.
+// Mots pour « frapper » les syllabes orales. On évite les mots courts en « e » muet (pomme, robe…) :
+// selon les régions, on y entend une ou deux syllabes. Les mots longs qui finissent ainsi (crocodile,
+// hippopotame…) sont comptés comme la voix les dit : cro-co-dile, trois syllabes.
 // s = syllabes affichées, say = syllabes écrites pour être bien prononcées.
 export const SYLLABLE_WORDS = [
   { w: 'chat', e: '🐱', s: ['chat'], say: ['chat'] },

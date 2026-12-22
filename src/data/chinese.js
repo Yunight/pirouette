@@ -62,7 +62,7 @@ export const ZH_COLORS = [
 
 export const ZH_COLORS_BY_KEY = Object.fromEntries(ZH_COLORS.map((c) => [c.key, c]))
 
-/** Des objets d'une seule couleur, bien connue (niveau 5 d'« Écoute la couleur »). */
+/** Des objets d'une seule couleur, bien connue (niveaux 5 et 7 d'« Écoute la couleur »). */
 export const COLOR_THINGS = [
   { key: 'rouge', e: '🍓', s: 'La fraise est rouge' },
   { key: 'rouge', e: '🍎', s: 'La pomme est rouge' },
