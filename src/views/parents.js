@@ -1,3 +1,4 @@
+import { bilan } from './bilan.js'
 import { exportProgress, importProgress } from '../lib/backup.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
@@ -135,6 +136,7 @@ export function renderParents(app) {
         <span></span>
       </header>
       ${TROUBLES[store.trouble] ? `<div role="alert" class="alert alert-warning border-0 shadow-sm">${TROUBLES[store.trouble]}</div>` : ''}
+      ${bilan(st.games)}
 
       <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
         ${icon('bulb', 'text-3xl text-accent shrink-0')}

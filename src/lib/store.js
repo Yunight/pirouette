@@ -109,6 +109,12 @@ export const store = {
     const g = this.game(id)
     g.played++
     recordConcept(g, key, firstTry, Date.now())
+    const day = Math.floor(Date.now() / 86400000)
+    const history = (g.history ??= [])
+    if (history[0]?.day !== day) history.unshift({ day, at: Date.now(), hits: 0, tries: 0 })
+    history.length = Math.min(history.length, 29)
+    history[0].tries++
+    history[0].hits += Number(firstTry)
     if (firstTry) g.firstTry++
     g.last = Date.now()
     this.save()
@@ -127,7 +133,10 @@ export const store = {
     state.stars += firstTryCount
     let change = 0
     g.best = Math.max(g.best ?? 1, g.level)
-    if (this.practice) { this.save(); return 0 }
+    if (this.practice) {
+      this.save()
+      return 0
+    }
     if (firstTryCount >= total - 1 && g.level < maxLevel) {
       g.level++
       g.best = Math.max(g.best ?? 1, g.level)
@@ -172,7 +181,7 @@ export const store = {
       g.streak = (g.streak ?? 0) + 1
       if (g.streak >= 2 && g.level < maxLevel) {
         g.level++
-      g.best = Math.max(g.best ?? 1, g.level)
+        g.best = Math.max(g.best ?? 1, g.level)
         g.streak = 0
         levelUp = g.level
       }
