@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pirouette</string>
+    <string name="title_activity_main">Pirouette</string>
+    <string name="package_name">io.github.yunight.pirouette</string>
+    <string name="custom_url_scheme">io.github.yunight.pirouette</string>
+</resources>
