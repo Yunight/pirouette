@@ -89,7 +89,7 @@ export default {
       return {
         key: n,
         kind: 'number',
-        prompt: 'Quel nombre font ces deux cartes ?',
+        prompt: units ? 'Quel nombre font ces deux cartes ?' : 'Quel nombre fait cette carte ?',
         speech: `Voici la carte ${tens * 10}${units ? ` et la carte ${units}` : ''}. | Quel nombre ça fait ?`,
         again: 'Quel nombre ?',
         visual: `<div class="bead-zone">${cards(n)}</div>`,

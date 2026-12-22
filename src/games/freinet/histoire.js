@@ -64,7 +64,7 @@ function ordering(story, { given, extra = null }) {
         api,
         cls: `seq-story ${cards.length > 4 ? 'seq-many' : ''}`,
         cards,
-        order: steps.map((_, i) => `s${i}`).slice(given),
+        order: steps.map((_, i) => `s${i}`),
         given,
         placed: (c) => c.html,
         said: (c, i) => `${LINK(i, n)}, ${steps[i][1]}.`,

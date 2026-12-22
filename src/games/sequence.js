@@ -4,7 +4,7 @@
 
 /**
  * zones, api : ceux du moteur de jeu (voir views/play.js).
- * cards : [{ id, html, aria }] ; order : la suite des id attendus (un id peut revenir : P, A, P, A).
+ * cards : [{ id, html, aria }] ; order : la suite des id, une par case, y compris les cases déjà remplies (un id peut revenir : P, A, P, A).
  * given : le nombre de cases déjà remplies au départ (la première image d'une histoire).
  * Le visuel doit contenir les cases [data-slot="i"] (voir slots()).
  * placed(card, i) : ce qu'on pose dans la case i ; said(card, i) : ce que dit la voix (sauf à la fin).

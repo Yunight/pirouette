@@ -31,7 +31,7 @@ export default {
     'La réglette qui a un cube de moins',
     'Touche la 3e réglette du train',
     'L’escalier à l’envers, de 10 à 1',
-    'À quelle place est la réglette bleue ?',
+    'À quelle place est cette réglette ?',
     'L’escalier de 2 en 2 : 2, 4, 6, 8, 10',
     'Deux marches vides : laquelle va dans le « ? »',
     'L’escalier tout gris : seulement les longueurs',

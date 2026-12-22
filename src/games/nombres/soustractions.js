@@ -97,7 +97,7 @@ function headSubtraction(level, ctx) {
     speech: missing ? `${a}, moins combien, ça fait ${rest} ?` : level === 7 ? `On enlève la moitié ! | Combien font | ${a} moins ${b} ?` : `Combien font | ${a} moins ${b} ?`,
     again: missing ? `${a} moins combien, ça fait ${rest} ?` : `${a} moins ${b}.`,
     visual: `<div class="calc"><div class="story">${numCard(a, obj.e)}<span class="story-op">−</span>${right}</div>${missing ? writtenEq(a, '−', '?', '=', rest) : writtenEq(a, '−', b, '=', '?')}</div>`,
-    choices: numberChoices(answer, 4, 0, level === 9 ? 90 : 30, level === 9 ? 10 : 2).map((v) => ({ value: v, label: String(v) })),
+    choices: numberChoices(answer, 4, 0, level === 9 ? 90 : 30, 2, level === 9 ? 10 : 1).map((v) => ({ value: v, label: String(v) })),
     answer,
     success: `${a} moins ${b}, ça fait ${rest} !`,
   }

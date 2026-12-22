@@ -114,11 +114,11 @@ export default {
       kind: 'number',
       prompt: mixed ? `Compte seulement les ${obj.p} ${obj.e}` : flash ? `Regarde vite : combien ${de(obj.p)} ?` : `Combien y a-t-il ${de(obj.p)} ?`,
       speech: mixed
-        ? `Attention, il y a aussi des ${other.p} ! | Combien y a-t-il de | ${obj.p} ?`
+        ? `Attention, il y a aussi des ${other.p} ! | Combien y a-t-il | ${de(obj.p)} ?`
         : flash
-          ? `Regarde vite ! | Combien de | ${obj.p} ?`
-          : `Combien y a-t-il de | ${obj.p} ?`,
-      again: `Combien de | ${obj.p} ?`,
+          ? `Regarde vite ! | Combien | ${de(obj.p)} ?`
+          : `Combien y a-t-il | ${de(obj.p)} ?`,
+      again: `Combien | ${de(obj.p)} ?`,
       visual: flash
         ? `<div class="count-zone frame-flash" data-flash>${rowsHtml(n, obj.e)}<p class="frame-again">👀 Touche pour revoir</p></div>`
         : `<div class="count-zone">${items}<button type="button" class="btn btn-ghost btn-lg rounded-full invisible" data-recount>↺ Recompter</button></div>`,

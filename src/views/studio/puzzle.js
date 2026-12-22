@@ -4,7 +4,7 @@ import { store } from '../../lib/store.js'
 import { say } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { burst } from '../../lib/fx.js'
-import { de, fitPieces, pickAvoiding, range, shuffle } from '../../lib/utils.js'
+import { capitalize, de, fitPieces, itIs, pickAvoiding, range, shuffle } from '../../lib/utils.js'
 import { levelStars, restartAnim } from '../../components/ui.js'
 import { lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
@@ -133,7 +133,7 @@ export function renderPuzzle(app, game) {
       board.classList.add('is-complete')
       sfx.magic()
       burst(board)
-      say(`Bravo ! C'est ${drawing.name} !`)
+      say(`Bravo ! ${capitalize(itIs(drawing.name))} !`)
       life.later(
         () =>
           showDone(app, game, life, {

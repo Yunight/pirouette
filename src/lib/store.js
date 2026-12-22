@@ -41,6 +41,20 @@ function load() {
 }
 
 let state = load()
+let unsaved = false // la dernière sauvegarde a-t-elle échoué ?
+
+// L'appli installée et un onglet Chrome partagent la même sauvegarde : quand l'autre a joué,
+// on la relit, sinon la prochaine sauvegarde d'ici effacerait ses étoiles et ses niveaux.
+function reload() {
+  if (!unsaved) state = load()
+}
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key === KEY || e.key === null) reload()
+})
+// Une page endormie peut rater le message : on relit aussi à son réveil.
+globalThis.document?.addEventListener?.('visibilitychange', () => {
+  if (document.visibilityState === 'visible') reload()
+})
 
 export const store = {
   get state() {
@@ -50,8 +64,9 @@ export const store = {
   save() {
     try {
       globalThis.localStorage?.setItem(KEY, JSON.stringify(state))
+      unsaved = false
     } catch {
-      /* navigation privée ou stockage plein : on continue sans sauvegarde */
+      unsaved = true // navigation privée ou stockage plein : on continue sans sauvegarde
     }
   },
 

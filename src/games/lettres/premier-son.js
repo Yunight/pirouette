@@ -6,7 +6,16 @@ import { pickAvoiding, sample, shuffle } from '../../lib/utils.js'
 const LETTERS = [...new Set(INITIAL_WORDS.map((x) => x.l))]
 // Des lettres dont le son ressemble (b/p, d/t, f/v, m/n…) : les pièges du niveau 6.
 const SOUND_ALIKE = [['B', 'P', 'D', 'T'], ['F', 'V', 'S'], ['M', 'N'], ['C', 'G', 'K'], ['L', 'R'], ['J', 'G']]
-const soundAlike = (l) => [...new Set(SOUND_ALIKE.filter((g) => g.includes(l)).flat())].filter((x) => x !== l && LETTERS.includes(x))
+// Des lettres qui peuvent faire le même son : « cochon » pourrait s'écrire avec un K, « jus » avec un G,
+// « singe » avec un C. L'oreille ne peut pas choisir : on ne les propose pas.
+const SAME_SOUND = { C: 'K', K: 'C', S: 'C', J: 'G', I: 'Y', Y: 'I' }
+const fairTraps = (l) => LETTERS.filter((x) => x !== l && !SAME_SOUND[l]?.includes(x))
+const soundAlike = (l) => {
+  const near = new Set(SOUND_ALIKE.filter((g) => g.includes(l)).flat())
+  return fairTraps(l).filter((x) => near.has(x))
+}
+
+const bigPicture = (item) => `<span class="text-6xl align-middle">${item.e}</span>`
 
 export default {
   id: 'premier-son',
@@ -37,7 +46,7 @@ export default {
     const lower = level >= 3
     const earOnly = level >= 5
     const near = level === 6 ? soundAlike(item.l).slice(0, 3) : []
-    const others = [...near, ...sample(LETTERS.filter((l) => l !== item.l && !near.includes(l)), n - 1 - near.length)]
+    const others = [...near, ...sample(fairTraps(item.l).filter((l) => !near.includes(l)), n - 1 - near.length)]
     const show = (l) => (lower ? l.toLowerCase() : l)
     const word = lower ? item.w : item.w.toUpperCase()
     return {
@@ -45,6 +54,8 @@ export default {
       kind: 'letter',
       listen: true,
       prompt: 'Par quelle lettre commence ce mot ?',
+      // Sans la voix, on montre l'image : le mot écrit donnerait la réponse.
+      reveal: earOnly ? `Par quelle lettre commence ce mot ? ${bigPicture(item)}` : undefined,
       speech: `Par quelle lettre commence le mot | ${item.w} ?`,
       again: `${item.w}.`,
       // Niveaux 5 et 6 : pas d'image, seulement le bouton pour réécouter le mot.
@@ -70,6 +81,7 @@ function firstSyllable(level, ctx) {
     kind: 'syllable',
     listen: true,
     prompt: 'Par quelle syllabe commence ce mot ?',
+    reveal: earOnly ? `Par quelle syllabe commence ce mot ? ${bigPicture(item)}` : undefined,
     speech: `Par quelle syllabe commence le mot | ${item.w} ?`,
     again: `${item.w}.`,
     visual: earOnly ? undefined : `<div class="picture"><span class="emoji-xl">${item.e}</span></div>`,

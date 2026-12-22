@@ -1,5 +1,6 @@
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
 import { GAMES_BY_ID } from '../games/index.js'
+import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
 import { pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
@@ -128,8 +129,7 @@ export function renderPlay(app, id) {
 
   function next(first = false) {
     if (round.index >= TOTAL) return finish()
-    const q = game.makeQuestion(round.level, round.ctx)
-    round.ctx.recent = [q.key ?? q.answer, ...round.ctx.recent].slice(0, 4)
+    const q = nextQuestion(game, round.level, round.ctx)
     current = { q, attempts: 0, locked: false }
     renderDots()
 

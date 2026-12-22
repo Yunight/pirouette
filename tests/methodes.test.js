@@ -1,8 +1,8 @@
 // Méthode de Singapour, Montessori, et le bonjour de Pirouette.
 import { describe, expect, it } from 'vitest'
-import { GAMES_BY_ID, METHODS, gamesOf } from '../src/games/index.js'
+import { GAMES, GAMES_BY_ID, METHODS, gamesOf } from '../src/games/index.js'
 import { counting, hops } from '../src/games/kumon/echelle.js'
-import { plate } from '../src/games/numicon/kit.js'
+import { outline, plate } from '../src/games/numicon/kit.js'
 import { distractors, letterName } from '../src/games/freinet/imprimerie.js'
 import { tiltOf } from '../src/games/freinet/balance.js'
 import { STORIES, LONG_STORIES, tell } from '../src/games/freinet/histoire.js'
@@ -343,5 +343,59 @@ describe('le bonjour de Pirouette', () => {
     expect(shouldGreet(t, 0)).toBe(true)
     expect(shouldGreet(t + 5 * 60 * 1000, t)).toBe(false)
     expect(shouldGreet(t + GREET_EVERY, t)).toBe(true)
+  })
+})
+
+describe('des lettres au même son', () => {
+  // À l'oreille, « cochon » commence par C ou par K : on ne propose jamais les deux.
+  const TWINS = [['C', 'K'], ['I', 'Y']]
+  // Dans un seul sens : « jus » pourrait s'écrire avec un G et « singe » avec un C, mais pas « gâteau » avec un J.
+  const ONE_WAY = [['J', 'G'], ['S', 'C']]
+
+  it('premier son : pas de choix que l’oreille ne peut pas départager', () => {
+    for (let level = 1; level <= 6; level++) {
+      for (const q of play(GAMES_BY_ID['premier-son'], level)) {
+        const offered = q.choices.map((c) => c.value)
+        for (const [heard, trap] of [...TWINS, ...TWINS.map(([a, b]) => [b, a]), ...ONE_WAY]) {
+          if (q.answer === heard) expect(offered, q.key).not.toContain(trap)
+        }
+      }
+    }
+  })
+
+  it('imprimerie : pas de C en trop dans un mot en K', () => {
+    for (const word of ['KIWI', 'KOALA', 'KIMONO']) for (let i = 0; i < 100; i++) expect(distractors(word, 5)).not.toContain('C')
+  })
+
+  it('une question à écouter, sans image, reste jouable sans la voix', () => {
+    for (const g of GAMES.filter((x) => x.makeQuestion)) {
+      for (let level = 1; level <= g.levels; level++) {
+        for (const q of play(g, level, 30)) if (q.listen && !q.visual) expect(q.reveal, `${g.id} niveau ${level}`).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('la forme à compléter (plaques à trous)', () => {
+  /** Les trous d'un dessin, ramenés dans le coin : deux plaques pareilles donnent la même chose, même retournées. */
+  const holesOf = (svg) => [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map(([, x, y]) => [Number(x), Number(y)])
+  const shape = (points) => {
+    const place = (pts) => {
+      const [x0, y0] = [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1]))]
+      return pts.map(([x, y]) => `${x - x0},${y - y0}`).sort().join(' ')
+    }
+    return [place(points), place(points.map(([x, y]) => [-x, -y]))].sort()[0]
+  }
+
+  it('le trou qui reste a la forme de la bonne plaque', () => {
+    for (let total = 2; total <= 10; total++) {
+      for (let a = 1; a < total; a++) {
+        const [ghost, placed] = outline(total, a).split('</g>')
+        const taken = new Set(holesOf(placed).map(String))
+        expect(taken.size).toBe(a)
+        const gap = holesOf(ghost).filter((p) => !taken.has(String(p)))
+        expect(shape(gap), `${total} = ${a} + ${total - a}`).toBe(shape(holesOf(plate(total - a))))
+      }
+    }
   })
 })

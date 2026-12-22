@@ -10,7 +10,8 @@ import { say } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { burst } from '../../lib/fx.js'
 import { sayFrZh } from '../../lib/zh.js'
-import { rand } from '../../lib/utils.js'
+import { bareName, rand } from '../../lib/utils.js'
+import { theColor } from '../../games/chinois/ecoute-couleur.js'
 import { levelStars, restartAnim } from '../../components/ui.js'
 import { backHere, lifecycle, showDone, studioTop } from './common.js'
 import { icon } from '../../components/icon.js'
@@ -38,6 +39,13 @@ export const MAGIC_LEVELS = {
   9: { first: 2, op: 'double' },
   10: { first: 5, op: 'mix', most: 6 },
 }
+
+/** « Le 4, c'est l'orange. » */
+export const potLine = (n, color) => `Le ${n}, c'est ${theColor(COLORS[color].name)}.`
+
+/** La consigne, avec le numéro du premier pot (il change avec le niveau). */
+export const magicIntro = (drawing, level) =>
+  `Touche une couleur, puis les zones qui ont son numéro. ${potLine((MAGIC_LEVELS[level] ?? MAGIC_LEVELS[1]).first, magicNumbers(drawing)[0])}`
 
 /** Ce qui est écrit dans une zone du coloriage magique pour le nombre n, au niveau donné. */
 export function magicCalc(n, level) {
@@ -162,7 +170,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
       <div class="screen studio coloring-screen">
         ${studioTop(game, {
           back: backHere('Revenir aux dessins'),
-          title: `<span class="capitalize">${drawing.name.replace(/^(la|le|l') ?/, '')}</span>`,
+          title: `<span class="capitalize">${bareName(drawing.name)}</span>`,
           right: magic
             ? `<div class="level-chip">${levelStars(level, game.levels)}</div>`
             : `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-undo aria-label="Annuler">${icon('undo')}</button>`,
@@ -208,7 +216,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
         p.setAttribute('aria-checked', on)
       })
       if (!speak) return
-      if (magic) say(`Le ${potNum(c)}, c'est le ${COLORS[c].name}.`)
+      if (magic) say(potLine(potNum(c), c))
       else if (zh) {
         const z = ZH_COLORS_BY_KEY[c]
         zhChip.innerHTML = `<span class="pot-mini" style="--c:${COLORS[c].hex}"></span><span lang="zh-CN" class="zh-char">${z.zh}</span><span class="zh-py">${z.py}</span>`
@@ -257,8 +265,8 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
         sfx.wrong()
         say(
           said
-            ? `Oups ! Ici, c'est ${said}. Ça fait ${n}. Le ${n}, c'est le ${COLORS[region.color].name}.`
-            : `Oups ! Ici, c'est le ${n}. Le ${n}, c'est le ${COLORS[region.color].name}.`,
+            ? `Oups ! Ici, c'est ${said}. Ça fait ${n}. ${potLine(n, region.color)}`
+            : `Oups ! Ici, c'est le ${n}. ${potLine(n, region.color)}`,
         )
         const pot = app.querySelector(`.pot[data-color="${region.color}"]`)
         restartAnim(pot, 'is-hint')
@@ -349,7 +357,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
 
     selectPot(color, false)
     if (magic) {
-      say('Touche une couleur, puis les zones qui ont son numéro. Le 1, c’est le ' + COLORS[numbers[0]].name + '.')
+      say(magicIntro(drawing, level))
     } else if (zh) {
       say('Touche une couleur : je te dis son nom en chinois. Puis touche le dessin !')
     } else {

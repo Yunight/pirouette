@@ -16,13 +16,13 @@ export const BALLS = [
 // Le piège des apparences : un gros objet léger, un petit objet lourd.
 const LIGHT_BIG = [
   { id: 'ballon', e: '🎈', n: 'le ballon' },
-  { id: 'plume', e: '🪶', n: 'la plume' },
+  { id: 'plume', e: '🪶', n: 'la plume', f: true },
   { id: 'nounours', e: '🧸', n: 'le nounours' },
-  { id: 'feuille', e: '🍃', n: 'la feuille' },
+  { id: 'feuille', e: '🍃', n: 'la feuille', f: true },
 ]
 const HEAVY_SMALL = [
   { id: 'caillou', e: '🪨', n: 'le caillou' },
-  { id: 'cle', e: '🔑', n: 'la clé' },
+  { id: 'cle', e: '🔑', n: 'la clé', f: true },
   { id: 'boulon', e: '🔩', n: 'le boulon' },
   { id: 'aimant', e: '🧲', n: "l'aimant" },
 ]
@@ -200,9 +200,11 @@ export default {
         type: 'custom',
         key: big.id + small.id,
         answer: target.id,
-        prompt: askHeavy ? 'Pèse-les ! Lequel est <b>le plus lourd</b> ?' : 'Pèse-les ! Lequel est <b>le plus léger</b> ?',
-        speech: `Pose-les sur la balance. | Lequel est ${askHeavy ? 'le plus lourd' : 'le plus léger'} ?`,
-        success: askHeavy ? `${capitalize(small.n)} est petit, mais il est plus lourd que ${big.n} !` : `${capitalize(big.n)} est gros, mais il est plus léger que ${small.n} !`,
+        prompt: askHeavy ? 'Pèse-les ! Quel objet est <b>le plus lourd</b> ?' : 'Pèse-les ! Quel objet est <b>le plus léger</b> ?',
+        speech: `Pose-les sur la balance. | Quel objet est ${askHeavy ? 'le plus lourd' : 'le plus léger'} ?`,
+        success: askHeavy
+          ? `${capitalize(small.n)} est ${small.f ? 'petite, mais elle est plus lourde' : 'petit, mais il est plus lourd'} que ${big.n} !`
+          : `${capitalize(big.n)} est ${big.f ? 'grosse, mais elle est plus légère' : 'gros, mais il est plus léger'} que ${small.n} !`,
         mount(zones, api) {
           workbench(zones, api, objs, {
             onAnswer: (id, btn) =>

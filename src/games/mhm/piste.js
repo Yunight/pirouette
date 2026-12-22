@@ -37,6 +37,8 @@ export function track(len, { pawn = null, pawnE = '🐰', from = null, to = null
 
 /** « une case », « 3 cases » (la voix lit « 1 » comme « un »). */
 const cases = (k) => (k === 1 ? 'une case' : `${k} cases`)
+/** « avancer d'une case », « de 3 cases ». */
+const ofCases = (k) => (k === 1 ? "d'une case" : `de ${k} cases`)
 const numbers = (answer, count, min, max) => numberChoices(answer, count, min, max, 2).map((v) => ({ value: v, label: String(v) }))
 const zone = (html, dice = []) => `<div class="mhm-zone tr-zone">${dice.length ? `<div class="tr-dice">${dice.map((d) => die(d)).join('')}</div>` : ''}${html}</div>`
 
@@ -133,7 +135,7 @@ export default {
         key,
         kind: 'number',
         prompt: `${Pn} a avancé de ${move}, jusqu'à la case ${end}. <b>D'où est-${il} parti${e} ?</b>`,
-        speech: `${Pn} a avancé de ${cases(move)}, | et ${il} arrive sur la case ${end}. | Sur quelle case était-${il} avant ?`,
+        speech: `${Pn} a avancé ${ofCases(move)}, | et ${il} arrive sur la case ${end}. | Sur quelle case était-${il} avant ?`,
         again: `${capitalize(il)} a avancé de ${move}, et ${il} est sur la case ${end}.`,
         visual: zone(track(cfg.len, { ...opts, pawn: end }), [move]),
         afterHtml: zone(track(cfg.len, { ...opts, pawn: end, from: start, to: end }), [move]),
@@ -153,7 +155,7 @@ export default {
         visual: zone(track(cfg.len, { ...opts, pawn: end, from: start, to: end })),
         choices: numbers(move, 4, 1, 6),
         answer: move,
-        success: `De ${start} à ${end}, ${il} a avancé de ${cases(move)} !`,
+        success: `De ${start} à ${end}, ${il} a avancé ${ofCases(move)} !`,
       }
     }
 
@@ -168,7 +170,7 @@ export default {
       speech: cfg.twice
         ? `${Pn} est ${where}. | Le dé fait ${move}, puis ${d2}. | Sur quelle case arrive-t-${il} ?`
         : back
-          ? `${Pn} est ${where}. | ${capitalize(il)} recule ${move === 1 ? 'd’une case' : `de ${move} cases`}. | Sur quelle case arrive-t-${il} ?`
+          ? `${Pn} est ${where}. | ${capitalize(il)} recule ${ofCases(move)}. | Sur quelle case arrive-t-${il} ?`
           : `${Pn} est ${where}. | Le dé fait ${move}. | Sur quelle case arrive-t-${il} ?`,
       again: back ? `${capitalize(il)} recule de ${move}.` : `${capitalize(il)} avance de ${move + d2}.`,
       visual: zone(track(cfg.len, { ...opts, pawn: start }), cfg.twice ? [move, d2] : [move]),
@@ -181,7 +183,7 @@ export default {
           ? `${start}, et encore ${move} et ${d2}, ça fait ${end} : ${pn} arrive sur la case ${end} !`
           : start
             ? `${start}, et encore ${move}, ça fait ${end} !`
-            : `${capitalize(il)} avance de ${cases(move)} : ${il} arrive sur la case ${end} !`,
+            : `${capitalize(il)} avance ${ofCases(move)} : ${il} arrive sur la case ${end} !`,
     }
   },
 }

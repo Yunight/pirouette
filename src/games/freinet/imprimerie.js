@@ -19,11 +19,14 @@ const VOWELS = 'AEIOU'.split('')
 /** Le nom d'une lettre, dit par la voix (É se dit « é »). */
 export const letterName = (l) => (l === 'É' ? 'é' : LETTER_NAMES[l] ?? l.toLowerCase())
 
-/** Des lettres pièges : des lettres qui ne sont pas dans le mot, de la même sorte (voyelle, consonne). */
+/**
+ * Des lettres pièges : des lettres qui ne sont pas dans le mot, de la même sorte (voyelle, consonne).
+ * Pas de C pour un mot en K : à l'oreille, « kiwi » pourrait commencer par un C.
+ */
 export function distractors(word, count) {
   const inWord = new Set(word)
   const vowels = VOWELS.filter((l) => !inWord.has(l))
-  const consonants = CONSONANTS.filter((l) => !inWord.has(l))
+  const consonants = CONSONANTS.filter((l) => !inWord.has(l) && !(l === 'C' && inWord.has('K')))
   return sample([...sample(vowels, Math.ceil(count / 2)), ...sample(consonants, count)], count)
 }
 

@@ -1,4 +1,4 @@
-import { de, nb, numberChoices, pick, rand, sample } from '../../lib/utils.js'
+import { capitalize, de, nb, numberChoices, pick, rand, sample } from '../../lib/utils.js'
 import { bar, barRow, brace } from './visuels.js'
 
 const KIDS = [
@@ -68,7 +68,7 @@ export default {
       a = big ? rand(3, whole - 3) : rand(1, whole - 1)
       answer = whole - a
       const plural = answer > 1
-      speech = `${kid.n} a ${count(whole, t)}. ${a > 1 ? `${a} sont ${RED[t.f ? 'fp' : 'p']}` : `${nb(1, t.f)} est ${RED[t.f ? 'fs' : 's']}`}, les autres sont ${BLUE[t.f ? 'fp' : 'p']}. | Combien sont ${BLUE[t.f ? 'fp' : 'p']} ?`
+      speech = `${kid.n} a ${count(whole, t)}. ${a > 1 ? `${a} sont ${RED[t.f ? 'fp' : 'p']}` : `${capitalize(t.f ? 'une' : 'un')} est ${RED[t.f ? 'fs' : 's']}`}, ${plural ? `les autres sont ${BLUE[t.f ? 'fp' : 'p']}` : `l'autre est ${BLUE[t.f ? 'fs' : 's']}`}. | Combien sont ${BLUE[t.f ? 'fp' : 'p']} ?`
       again = `Combien sont ${BLUE[t.f ? 'fp' : 'p']} ?`
       rows = barRow(
         kid,
