@@ -1,5 +1,6 @@
 // Réglages pour la tablette : l'enfant touche l'écran avec tous ses doigts,
 // longtemps, partout. Rien ne doit zoomer, ouvrir un menu ou quitter l'appli.
+import { Capacitor } from '@capacitor/core'
 import { stopSpeech } from './speech.js'
 
 /** Fait quelque chose tout de suite si l'écran est allumé, sinon au réveil de la tablette. */
@@ -28,8 +29,8 @@ export function setupTablet() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSpeech()
   })
-  // Installée sur l'écran d'accueil, l'appli marche aussi sans internet.
-  if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // Le bundle natif est déjà hors ligne. Un service worker pourrait conserver une ancienne version.
+  if (import.meta.env.PROD && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
   }
 }

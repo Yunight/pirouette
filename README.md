@@ -307,3 +307,28 @@ La préférence système de réduction des mouvements reste prioritaire.
 Sur le serveur de prévisualisation, lancer `python tests/animations.py` avec la même
 configuration que `tests/parcours.py`. Ce parcours vérifie les réglages, les réactions
 au toucher et l’ouverture de la récompense après cinq bonnes réponses.
+
+## Prototype Android et iOS avec Capacitor 8
+
+Utiliser Node.js 22 ou supérieur. Après le clonage, exécuter `npm ci`, puis
+`npm run mobile:sync` pour compiler le site et copier les ressources dans les deux projets.
+Relancer cette dernière commande après chaque modification web.
+
+- **Android** — `npm run mobile:android` ouvre Android Studio. Avec le JDK 21 et le SDK Android 36,
+  exécuter `cd android && ./gradlew :app:assembleDebug` pour obtenir
+  `android/app/build/outputs/apk/debug/app-debug.apk` (Android 7 ou supérieur).
+- **iOS** — sur macOS avec Xcode 26, lancer `npm run mobile:ios`, sélectionner le schéma App
+  et un simulateur iPhone ou iPad. Pour un appareil physique, configurer la signature dans Xcode.
+  La version minimale est iOS 15.
+- **Web** — `npm run dev` reste disponible. Seule la version web enregistre le service worker.
+
+Le workflow GitHub Actions « APK de test Pirouette » produit l’artefact
+`Pirouette-Android-debug` sur la branche `codex/capacitor`. Décompresser le ZIP avant d’installer
+l’APK. La signature de test peut changer entre deux compilations. Sauvegarder la progression
+dans l’espace parents avant toute désinstallation.
+
+L’identifiant provisoire est `io.github.yunight.pirouette`. La progression reste propre à
+chaque installation. Utiliser l’export et l’import de l’espace parents pour essayer un transfert.
+Vérifier sur appareil les voix française et chinoise, la rotation, le retour Android,
+la reprise après mise en veille et la conservation des progrès en mode avion.
+Les voix et images distantes peuvent nécessiter une connexion.

@@ -10,9 +10,16 @@
     "preview": "vite preview",
     "tablette": "vite --host",
     "icons": "node scripts/make-icons.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mobile:sync": "npm run build && cap sync",
+    "mobile:android": "npm run mobile:sync && cap open android",
+    "mobile:ios": "npm run mobile:sync && cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource/andika": "^5.3.1",
     "@iconify-json/ph": "^1.2.2",
@@ -25,6 +32,7 @@
     "vite": "^8.4.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "vitest": "^5.1.2"
   }
