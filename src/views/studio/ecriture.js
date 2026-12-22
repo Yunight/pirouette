@@ -1,3 +1,4 @@
+import { fingerLens } from '../../components/finger-lens.js'
 import { models } from '../../data/handwriting.js'
 import { LETTER_NAMES } from '../../data/letters.js'
 import { studioTop, lifecycle, showDone } from './common.js'
@@ -36,7 +37,10 @@ export function renderWriting(app, game) {
   }
   life.onEnd(stop)
   const name = () => LETTER_NAMES[letter.toUpperCase()] ?? letter
+  let clearLens = () => {}
+  life.onEnd(() => clearLens())
   function page() {
+    clearLens()
     stop()
     const paths = models[group][letter]
     const chars = Object.keys(models[group])
@@ -56,6 +60,7 @@ export function renderWriting(app, game) {
           <button class="btn btn-circle bg-white" data-next aria-label="Suivant">›</button>
           <button class="btn btn-secondary rounded-full" data-watch>▶ Montre-moi</button></div>
           <svg class="pen-paper" viewBox="0 0 200 200" aria-label="Modèle de ${letter}">
+            <g id="pen-layer">
             <path d="M0 30H200 M0 60H200 M0 90H200 M0 160H200 M0 190H200" stroke="#d4e4f9" fill="none"/>
             <path d="M0 130H200" stroke="#758fc9" stroke-width="1.6"/>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -63,7 +68,9 @@ export function renderWriting(app, game) {
               <g data-writing stroke="#6244bd" stroke-width="5"></g>
               <g data-show stroke="#08886a" stroke-width="5"></g>
             </g>
+            <polyline data-ahead fill="none" stroke="#068662" stroke-width="3" stroke-linecap="round"/>
             <g data-start-point><circle r="6" fill="#14966e" stroke="white" stroke-width="1.5"/><path d="M9 0H19M15 -4L19 0L15 4" stroke="#12664e" stroke-width="2.5" fill="none"/></g>
+            </g>
           </svg>
           <div class="gs-row"><button class="btn rounded-full bg-white" data-erase>Effacer</button>
           <button class="btn rounded-full btn-secondary" data-style>${guide}</button>
@@ -76,6 +83,31 @@ export function renderWriting(app, game) {
       ink = $('[data-writing]'),
       demo = $('[data-show]'),
       marker = $('[data-start-point]')
+    const ahead = board.querySelector('[data-ahead]')
+    const lens = fingerLens(board)
+    function hideLens() {
+      lens.hide()
+      ahead.removeAttribute('points')
+    }
+    clearLens = hideLens
+    function followFinger(e, point) {
+      if (e.pointerType !== 'touch') return
+      const pts = dots()
+      const target = pts[index]
+      const scale = board.getScreenCTM().a
+      // Le guide suit la courbe au-delà de la zone masquée, sans changer la validation.
+      const count = Math.ceil(48 / scale / 3)
+      if (mode !== 2) {
+        ahead.setAttribute(
+          'points',
+          pts
+            .slice(index, index + count + 1)
+            .map((p) => p.x + ',' + p.y)
+            .join(' '),
+        )
+      }
+      lens.show(e, point, target)
+    }
     const strokes = [...board.querySelectorAll('[data-model] path')].map((path) => {
       const length = path.getTotalLength(),
         n = Math.ceil(length / 3)
@@ -172,12 +204,14 @@ export function renderWriting(app, game) {
       const p = position(e),
         pts = dots()
       const n = advance(pts, index, p, mode === 0 ? 16 : 12)
-      if (n === index && dist(pts[index], p) > 16) return
+      if (n === index && dist(pts[index], p) > 16) return followFinger(e, p)
       line.points.appendItem(p)
       index = n
+      followFinger(e, p)
       cue()
       if (index === pts.length - 1 || (index > 0 && index >= pts.length - 3) || pts.length === 2) {
         pointer = null
+        hideLens()
         line.replaceWith(board.querySelectorAll('[data-model] path')[step].cloneNode())
         if (++step < paths.length) {
           index = 0
@@ -220,9 +254,14 @@ export function renderWriting(app, game) {
       draw(e)
     }
     board.onpointermove = draw
-    board.onlostpointercapture = (e) => {
-      if (pointer === e.pointerId) pointer = null
-    }
+    board.onpointerup =
+      board.onpointercancel =
+      board.onlostpointercapture =
+        (e) => {
+          if (pointer !== e.pointerId) return
+          pointer = null
+          hideLens()
+        }
     cue()
     say(name() + '. Pars du point vert. Suis la flèche.')
   }

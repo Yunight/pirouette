@@ -4930,3 +4930,15 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
  .pen-paper{width:min(100%,44dvh)}
  .pen .topbar .btn{width:44px;height:44px;min-height:44px}
 }
+
+.pen-lens {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1000;
+  pointer-events: none;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 2px #8664cd, 0 6px 16px #39245938;
+}
