@@ -1,0 +1,147 @@
+import { game } from './kit.js'
+import { pick, escapeHtml } from '../../lib/utils.js'
+import { store } from '../../lib/store.js'
+
+const paths = [
+  ['un trait couché', 'M40 95 H360'],
+  ['un trait debout', 'M200 25 V165'],
+  ['un trait qui monte', 'M60 155 L340 35'],
+  ['un trait qui descend', 'M60 35 L340 155'],
+  ['des ponts', 'M40 145 Q80 -65 120 145 Q160 -65 200 145 Q240 -65 280 145 Q320 -65 360 145'],
+  ['des vagues', 'M40 95 Q80 -25 120 95 T200 95 T280 95 T360 95'],
+  ['des boucles', 'M30 145 C190 -120 75 165 130 145 C290 -120 175 165 230 145 C390 -120 275 165 370 135'],
+  ['une spirale', 'M200 90 C230 50 260 140 190 135 C80 115 165 -20 255 46 C345 120 185 220 110 133'],
+]
+const cursive = {
+  e: 'M130 135 C260 60 150 45 150 105 Q150 175 245 115',
+  l: 'M140 140 C280 -45 165 10 165 85 Q165 180 250 120',
+  u: 'M120 125 L155 70 L150 135 Q180 165 215 70 L210 140 Q220 155 250 125',
+  i: 'M125 130 L185 70 L180 135 Q185 160 245 120 M190 40 l2 0',
+}
+function write(l) {
+  const raw = store.state.profile.name.trim().toUpperCase()
+  const name = /^[A-ZÀ-ÖØ-Ü -]{1,12}$/.test(raw) ? raw : ''
+  const [word, path] =
+    l < 5
+      ? pick(paths.slice(2 * l - 2, 2 * l))
+      : l === 7
+        ? pick(Object.entries(cursive))
+        : [
+            pick(
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                [...'ELTFHIA'],
+                [...'0123456789'],
+                null,
+                ['LA', 'MI', 'LU', 'PA'],
+                [name || 'LÉA', 'AMI', 'MOTO', 'LUNE'],
+                ['LAPIN', 'POMME', 'ÉCOLE', name || 'VÉLO'],
+              ][l],
+            ),
+          ]
+  const prompt = l < 5 ? 'Trace ' + word : 'Écris ' + word
+  return {
+    type: 'custom',
+    key: word,
+    prompt,
+    speech: prompt + '. Pars du point vert quand tu le vois.',
+    mount({ visual, choices }, api) {
+      const guide = path
+        ? `<path d="${path}"/>`
+        : `<text x="200" y="146" font-size="${Math.min(135, 500 / word.length)}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
+      visual.innerHTML = `<div class="w-full max-w-2xl text-center">
+        <svg viewBox="0 0 400 190" class="w-full rounded-3xl bg-white shadow-pop" style="touch-action:none">
+        <path stroke="#baddff" d="M0 40H400M0 95H400M0 146H400"/>
+        <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-width="${path ? 12 : 3}">${guide}</g>
+        <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg></div>`
+      choices.innerHTML = `<div class="gs-row"><button class="btn btn-lg" data-clear>Effacer</button>
+        <button class="btn btn-lg btn-secondary" data-guide>Modèle</button>
+        <button class="btn btn-lg btn-primary" data-done disabled>J’ai fini</button></div>`
+      const svg = visual.querySelector('svg')
+      const guideGroup = svg.querySelector('g')
+      const ink = svg.querySelector('[data-ink]')
+      const done = choices.querySelector('[data-done]')
+      if (path) {
+        const start = guideGroup.firstElementChild.getPointAtLength(0)
+        guideGroup.insertAdjacentHTML(
+          'beforeend',
+          `<circle cx="${start.x}" cy="${start.y}" r="8" fill="#14966e" stroke="none"/>`,
+        )
+      }
+      let mode = l >= 9 ? 2 : l >= 3 ? 1 : 0
+      function show() {
+        guideGroup.style.opacity = mode === 2 ? 0 : 1
+        guideGroup.style.strokeDasharray = mode === 1 ? '2 14' : 'none'
+      }
+      show()
+      let pointer,
+        stroke,
+        length = 0,
+        last
+      function draw(e) {
+        if (pointer !== e.pointerId || api.locked()) return
+        const point = svg.createSVGPoint()
+        point.x = e.clientX
+        point.y = e.clientY
+        const p = point.matrixTransform(svg.getScreenCTM().inverse())
+        if (last) length += Math.hypot(last.x - p.x, last.y - p.y)
+        last = p
+        stroke.points.appendItem(p)
+        done.disabled = length < 45
+      }
+      svg.onpointerdown = (e) => {
+        if (pointer != null || api.locked()) return
+        pointer = e.pointerId
+        svg.setPointerCapture(pointer)
+        stroke = document.createElementNS(svg.namespaceURI, 'polyline')
+        ink.append(stroke)
+        last = null
+        draw(e)
+      }
+      svg.onpointermove = draw
+      svg.onlostpointercapture = () => {
+        pointer = null
+      }
+      choices.querySelector('[data-guide]').onclick = () => {
+        mode = (mode + 1) % 3
+        show()
+        api.say(['Suis le chemin', 'Suis les pointillés', 'À toi, sans modèle'][mode])
+      }
+      choices.querySelector('[data-clear]').onclick = () => {
+        ink.replaceChildren()
+        length = 0
+        done.disabled = true
+      }
+      done.onclick = () => {
+        if (!api.locked()) api.correct(done)
+      }
+    },
+  }
+}
+export default [
+  game(
+    'lettres',
+    'cahier',
+    'Mon cahier',
+    '✍️',
+    'violet',
+    'Graphisme et copie en autoévaluation, sans notation de la forme.',
+    [
+      'Traits droits',
+      'Obliques',
+      'Ponts et vagues',
+      'Boucles et spirales',
+      'Capitales',
+      'Chiffres',
+      'Gestes cursifs',
+      'Syllabes',
+      'Prénom et mots',
+      'Copie libre',
+    ],
+    write,
+  ),
+]

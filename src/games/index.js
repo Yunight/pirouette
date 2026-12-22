@@ -1,3 +1,4 @@
+import cahier from './gs/cahier.js'
 import langage from './gs/langage.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
@@ -187,6 +188,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...cahier,
   ...langage,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
