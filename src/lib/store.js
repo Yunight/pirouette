@@ -1,3 +1,4 @@
+import { recordConcept } from './review.js'
 // Sauvegarde de la progression dans le navigateur (localStorage).
 import { STICKERS } from '../data/stickers.js'
 import { nextPokemon } from '../data/pokemon.js'
@@ -104,9 +105,10 @@ export const store = {
     this.save()
   },
 
-  recordAnswer(id, firstTry) {
+  recordAnswer(id, firstTry, key) {
     const g = this.game(id)
     g.played++
+    recordConcept(g, key, firstTry, Date.now())
     if (firstTry) g.firstTry++
     g.last = Date.now()
     this.save()

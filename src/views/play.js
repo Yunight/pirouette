@@ -1,3 +1,4 @@
+import { concept, reviewTarget } from '../lib/review.js'
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
 import { GAMES_BY_ID } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
@@ -132,7 +133,7 @@ export function renderPlay(app, id) {
 
   function next(first = false) {
     if (round.index >= TOTAL) return finish()
-    const q = nextQuestion(game, round.level, round.ctx)
+    const q = nextQuestion(game, round.level, round.ctx, reviewTarget(store.game(id).concepts, round.index))
     current = { q, attempts: 0, locked: false }
     renderDots()
 
@@ -168,7 +169,7 @@ export function renderPlay(app, id) {
     const firstTry = current.attempts === 0
     if (firstTry) round.firstTry++
     round.results[round.index] = firstTry ? 'star' : 'ok'
-    store.recordAnswer(id, firstTry)
+    store.recordAnswer(id, firstTry, concept(id,q))
     // La partie est acquise même si on quitte pendant les félicitations.
     if (round.index === TOTAL - 1) round.reward = saveReward()
 

@@ -31,3 +31,15 @@ it('change de défi à minuit et retient le dernier jeu', () => {
   expect(tomorrow.daily).not.toBe(daily)
   expect(tomorrow.done).toBe(false)
 })
+
+import { recordConcept, reviewTarget } from '../src/lib/review.js'
+
+it('révise les erreurs puis espace les réussites', () => {
+  const g = {}
+  recordConcept(g,'B',false,100)
+  expect(reviewTarget(g.concepts,1,100)).toBe('B')
+  recordConcept(g,'B',true,200)
+  expect(reviewTarget(g.concepts,1,201)).toBeNull()
+  expect(reviewTarget(g.concepts,1,86400200)).toBe('B')
+  expect(g.concepts[0]).toMatchObject({ tries:2,hits:1 })
+})

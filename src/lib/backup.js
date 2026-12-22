@@ -36,7 +36,16 @@ export function importProgress(text) {
     check(Object.hasOwn(GAMES_BY_ID, id) && g && count(g.level) >= 1 && g.level <= 10)
     check(count(g.firstTry) <= count(g.played))
     if (g.best != null) check(count(g.best) >= g.level && g.best <= 10)
+    if (g.concepts) {
+      check(Array.isArray(g.concepts) && g.concepts.length <= 80)
+      for (const x of g.concepts) {
+        check(typeof x.key === "string" && x.key.length <= 40 && count(x.step) <= 3)
+        check(count(x.hits) <= count(x.tries))
+        count(x.due)
+      }
+    }
     return {
+      ...(g.concepts ? { concepts:g.concepts } : {}),
       ...(g.best == null ? {} : { best: g.best }),
       level: g.level, played: g.played, firstTry: g.firstTry, rounds: count(g.rounds),
       last: count(g.last), completedAt: count(g.completedAt ?? 0), streak: count(g.streak ?? 0),
