@@ -1,3 +1,4 @@
+import phrases from './gs/phrases.js'
 import robot from './gs/robot.js'
 import logique from './gs/logique.js'
 import cahier from './gs/cahier.js'
@@ -190,6 +191,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...phrases,
   ...robot,
   ...logique,
   ...cahier,

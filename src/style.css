@@ -4781,3 +4781,5 @@ button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def
 .robot-grid { display:grid; grid-template-columns:repeat(var(--n),1fr); gap:3px; width:min(80vw,42dvh,23rem); }
 .robot-grid span { display:grid; place-items:center; background:white; aspect-ratio:1; border-radius:18%; box-shadow:0 2px 0 #dccfea; font-size:min(7vw,5dvh); }
 [data-plan] { margin-bottom:.55rem; min-height:2rem; }
+.search-board { display:grid; grid-template-columns:repeat(3,1fr); gap:.45rem; }
+.search-board button { background:white; border-radius:1rem; width:clamp(50px,11dvh,6rem); aspect-ratio:1; font-size:clamp(1.6rem,6dvh,3rem); box-shadow:0 4px 0 #dccfea; }
