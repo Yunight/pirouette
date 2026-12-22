@@ -15,9 +15,8 @@ const cell = (i) => [Math.floor(i / 2), i % 2]
  * Les plaques se suivent case par case ; on met les paires d'abord pour que tout s'emboîte
  * (une plaque impaire posée après une autre impaire se retourne).
  */
-function shapes(parts, { grey, holes }) {
+function shapes(parts, { grey, holes, start = 0 }) {
   const out = { strokes: [], fills: [], holes: [] }
-  let start = 0
   for (const n of parts) {
     const color = grey ? GREY : NP_COLORS[Math.min(n, 10)]
     const rects = []
@@ -82,13 +81,17 @@ export function plate(parts, { grey = false, holes = true, turn = 0, cls = '' } 
 /** Une réponse « plaque ». */
 export const plateChoice = (n, opts) => ({ value: n, label: plate(n, opts), aria: `La plaque de ${n}` })
 
-/** La forme vide d'une plaque (pointillés), avec des plaques posées dessus au début. */
-export function outline(total, placed = []) {
+/**
+ * La forme vide d'une plaque, avec une plaque posée dessus. Ce qui reste vide a toujours la forme
+ * de la plaque qui manque : 7 = 3 + 4, la plaque de 3 se pose à la fin (sinon le vide serait en zigzag).
+ */
+export function outline(total, placed) {
   const cols = Math.ceil(total / 2)
   const W = cols * S + 2 * PAD
   const H = 2 * S + 2 * PAD
   const ghost = shapes([total], { grey: true, holes: true })
-  const on = shapes([...placed.filter((n) => n % 2 === 0), ...placed.filter((n) => n % 2 === 1)], { grey: false, holes: true })
+  const rest = total - placed
+  const on = shapes([placed], { grey: false, holes: true, start: rest % 2 === 0 ? rest : 0 })
   return `<svg class="np np-outline" viewBox="0 0 ${W} ${H}" style="--cols:${cols}; --rows:2" aria-hidden="true">
     <g class="np-ghost">${ghost.fills.join('')}${ghost.holes.join('')}</g>${on.strokes.join('')}${on.fills.join('')}${on.holes.join('')}</svg>`
 }

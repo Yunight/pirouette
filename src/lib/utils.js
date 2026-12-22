@@ -58,19 +58,28 @@ export function de(word) {
   return /^[aeiouyéèêëàâîïôûœ]/i.test(word) ? `d'${word}` : `de ${word}`
 }
 
+/** « c'est la tomate », « ce sont les cerises ». */
+export const itIs = (name) => (/^les\s/i.test(name) ? `ce sont ${name}` : `c'est ${name}`)
+
+/** Le nom sans son article : « les tulipes » → « tulipes », « l'avion » → « avion ». */
+export const bareName = (name) => name.replace(/^(?:(?:les|la|le)\s+|l['’])/i, '')
+
 /** Accord simple singulier / pluriel. */
 export const noun = (n, singular, plural) => (n > 1 ? plural : singular)
 
-/** Réponses numériques proches de la bonne, sans doublon, dans [min, max]. */
-export function numberChoices(answer, count, min, max, spread = 2) {
+/**
+ * Réponses numériques proches de la bonne, sans doublon, dans [min, max].
+ * step : l'écart entre les choix (10 si tout est en dizaines, sinon la réponse serait la seule à finir par 0).
+ */
+export function numberChoices(answer, count, min, max, spread = 2, step = 1) {
   const set = new Set([answer])
   let guard = 0
   while (set.size < count && guard++ < 300) {
-    const delta = rand(-spread, spread)
+    const delta = step * rand(-spread, spread)
     const v = answer + delta
     if (delta !== 0 && v >= min && v <= max) set.add(v)
   }
-  for (let v = min; set.size < count && v <= max; v++) set.add(v)
+  for (let v = min + ((answer - min) % step); set.size < count && v <= max; v += step) set.add(v)
   return shuffle([...set])
 }
 

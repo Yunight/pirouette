@@ -61,6 +61,19 @@ export function scoreChineseVoice(v) {
   return s
 }
 
+// Les voix « en ligne » se taisent sans internet : on prend alors une voix de la tablette.
+const VOICE_DOWN = new Set(['network', 'synthesis-failed', 'synthesis-unavailable', 'voice-unavailable'])
+const isOnline = (v) => v?.localService === false
+let onlineDown = false // une voix en ligne n'a pas répondu
+if (typeof window !== 'undefined') window.addEventListener?.('online', () => (onlineDown = false))
+
+/** La voix à utiliser maintenant : la préférée, ou la meilleure de la tablette si internet manque. */
+function voiceFor(lang) {
+  const list = lang === 'zh' ? zhVoices : [chosen, ...voices].filter(Boolean)
+  const offline = onlineDown || globalThis.navigator?.onLine === false
+  return (offline && list.find((v) => !isOnline(v))) || list[0] || null
+}
+
 function chooseVoice() {
   const pref = store.state.settings.voiceURI
   chosen = (pref && voices.find((v) => v.voiceURI === pref)) || voices[0] || null
@@ -212,7 +225,7 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     if (interrupt) epoch++
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
-    const voice = lang === 'zh' ? chineseVoice() : chosen
+    const voice = voiceFor(lang)
     u.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'fr-FR')
     if (voice) u.voice = voice
     u.rate = rate ?? store.state.settings.rate
@@ -235,14 +248,14 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
       fallback = setTimeout(() => finish(true), duration())
       onStart?.()
     }
-    function finish(ok) {
+    function finish(ok, retry) {
       if (done) return
       done = true
       live.delete(u)
       clearTimeout(fallback)
       clearTimeout(startGuard)
       setTalking(-1)
-      resolve(ok && mine === epoch)
+      resolve(retry ? retry() : ok && mine === epoch)
     }
     u.onstart = begin
     u.onboundary = (e) => {
@@ -250,7 +263,13 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
       onBoundary?.(e)
     }
     u.onend = () => finish(true)
-    u.onerror = () => finish(false)
+    u.onerror = (e) => {
+      if (mine !== epoch || !isOnline(voice) || !VOICE_DOWN.has(e?.error)) return finish(false)
+      onlineDown = true
+      // La même phrase, une seule fois, par une voix de la tablette s'il y en a une.
+      if (isOnline(voiceFor(lang))) return finish(false)
+      finish(false, () => sayOne(text, { rate, pitch, interrupt: false, onStart, onBoundary, lang }))
+    }
 
     setTalking(1)
     if (synth.paused) synth.resume()
@@ -296,7 +315,10 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = 
   let tracked = false // la voix donne-t-elle sa position mot à mot ?
   const timers = []
   const show = (i) => {
-    while (shown < Math.min(i, items.length - 1)) onPart?.(++shown)
+    while (shown < Math.min(i, items.length - 1)) {
+      shown++
+      onPart?.(shown)
+    }
   }
   const follow = () => items.forEach((_, i) => timers.push(setTimeout(() => !tracked && show(i), at(i))))
   const stop = () => timers.forEach(clearTimeout)

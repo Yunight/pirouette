@@ -6,7 +6,7 @@ import { COLOR_THINGS, ZH_COLORS, ZH_NUMBERS, ZH_TEENS, zhNumber } from '../src/
 import { GAMES_BY_ID } from '../src/games/index.js'
 import { fitPieces } from '../src/lib/utils.js'
 import { scoreChineseVoice } from '../src/lib/speech.js'
-import { MAGIC_LEVELS, magicCalc, magicNumbers } from '../src/views/studio/coloriage.js'
+import { MAGIC_LEVELS, magicCalc, magicIntro, magicNumbers, potLine } from '../src/views/studio/coloriage.js'
 import { PUZZLE_GRIDS, mixed } from '../src/views/studio/puzzle.js'
 import { MEMORY_LEVELS, MEMORY_THEMES } from '../src/views/studio/memory.js'
 import { FIGURE_EMOJI, dotLabel, figuresFor, labelSpot } from '../src/views/studio/relie-points.js'
@@ -51,6 +51,20 @@ describe('dessins', () => {
 })
 
 describe('coloriage magique', () => {
+  it('la voix annonce le vrai numéro du premier pot, à chaque niveau', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (const d of DRAWINGS.slice(0, 20)) {
+        const [color] = magicNumbers(d)
+        expect(magicIntro(d, level)).toContain(potLine(MAGIC_LEVELS[level].first, color))
+      }
+    }
+  })
+
+  it('« le 4, c’est l’orange », « le 2, c’est le rouge »', () => {
+    expect(potLine(4, 'orange')).toBe("Le 4, c'est l'orange.")
+    expect(potLine(2, 'rouge')).toBe("Le 2, c'est le rouge.")
+  })
+
   it('chaque calcul donne bien le numéro de la couleur, à chaque niveau', () => {
     const value = (text) => {
       if (text.includes('+')) return text.split('+').map(Number).reduce((x, y) => x + y)

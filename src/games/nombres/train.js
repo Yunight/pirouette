@@ -54,7 +54,7 @@ export default {
       speech: `${backwards ? 'Attention, on compte à rebours ! ' : step > 1 ? `Attention, on compte de ${step} en ${step} ! ` : ''}Quel nombre manque dans le train ? | ${seq.map((v, i) => (i === miss ? '|' : v)).join(', ')}.`,
       visual: train(false),
       afterHtml: train(true),
-      choices: numberChoices(answer, level >= 4 ? 4 : 3, 1, max, step > 1 ? step + 1 : 3).map((v) => ({ value: v, label: String(v) })),
+      choices: (step >= 5 ? numberChoices(answer, 4, 1, max, 3, step) : numberChoices(answer, level >= 4 ? 4 : 3, 1, max, 3)).map((v) => ({ value: v, label: String(v) })),
       answer,
       success: `${seq.join(', ')} !`,
     }

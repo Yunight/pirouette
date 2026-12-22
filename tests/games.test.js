@@ -68,6 +68,29 @@ for (const game of scored) {
 }
 
 describe('règles pédagogiques', () => {
+  it('avec des dizaines, tous les choix sont des dizaines (sinon la réponse se voit)', () => {
+    for (const [id, level, step] of [['paquets', 6, 10], ['soustractions', 9, 10], ['additions', 10, 10], ['train', 9, 5]]) {
+      for (const q of play(GAMES_BY_ID[id], level)) {
+        // Additions : 40 + 20 (des dizaines) ou 40 + 3.
+        if (id === 'additions' && q.answer % 10) continue
+        for (const c of q.choices) expect(c.value % step, `${id} : ${q.key}, choix ${c.value}`).toBe(0)
+      }
+    }
+  })
+
+  it('les descriptions des niveaux disent vrai', () => {
+    const { comparer, escalier } = GAMES_BY_ID
+    comparer.levelInfo.forEach((info, i) => {
+      if (!/écart de 1(?! ou)/i.test(info)) return
+      for (const q of play(comparer, i + 1)) {
+        const [a, b] = q.key.split('-').map(Number)
+        expect(Math.abs(a - b), info).toBe(1)
+      }
+    })
+    // L'escalier niveau 7 montre toutes les couleurs, pas seulement la bleue.
+    expect(escalier.levelInfo[6]).not.toMatch(/bleue/)
+  })
+
   it('compter : la quantité reste dans la plage du niveau et correspond aux objets affichés', () => {
     const max = { 1: 5, 2: 8, 3: 10, 4: 15, 5: 20 }
     for (let level = 1; level <= 5; level++) {

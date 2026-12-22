@@ -75,7 +75,7 @@ export default {
           <div class="calc-packs">${boxes}</div>
           <div class="calc-eq" aria-hidden="true"><span>${sum}</span><i>=</i><b>?</b></div>
         </div>`,
-      choices: numberChoices(answer, level >= 3 ? 4 : 3, 1, max, level >= 4 ? 3 : 2).map((v) => ({ value: v, label: String(v) })),
+      choices: numberChoices(answer, level >= 3 ? 4 : 3, 1, max, level >= 4 ? 3 : 2, level === 6 ? 10 : 1).map((v) => ({ value: v, label: String(v) })),
       answer,
       success: `${g} fois ${k}, c'est ${sum.replaceAll('+', 'plus')}, ça fait ${answer} !`,
     }
@@ -105,8 +105,8 @@ function reversePacks(level, ctx) {
     return {
       key: `${g}x${k}+0`,
       kind: 'number',
-      prompt: `${total} ${pack.e} dans ${g} ${cp} pareils : combien dans chacun ?`,
-      speech: `Il y a ${things(total)}, rangés dans ${nb(g, cf)} ${noun(g, cs, cp)}, tous pareils. | Combien dans chaque ${cs} ?`,
+      prompt: `${total} ${pack.e} dans ${g} ${cp} ${cf ? 'pareilles' : 'pareils'} : combien dans ${cf ? 'chacune' : 'chacun'} ?`,
+      speech: `Il y a ${things(total)}, ${pack.f ? 'rangées' : 'rangés'} dans ${nb(g, cf)} ${noun(g, cs, cp)}, ${cf ? 'toutes pareilles' : 'tous pareils'}. | Combien dans chaque ${cs} ?`,
       again: `${total}, dans ${g} ${cp}.`,
       visual: `<div class="calc">
           <div class="calc-packs">${Array.from({ length: g }, () => wrap(unknown)).join('')}</div>
@@ -139,7 +139,7 @@ function reversePacks(level, ctx) {
   return {
     key: `${g}x10+${u}`,
     kind: 'number',
-    prompt: `${g} ${cp} de 10 ${pack.e} et ${u} tout seuls : combien en tout ?`,
+    prompt: `${g} ${cp} de 10 ${pack.e} et ${u} ${pack.f ? noun(u, 'toute seule', 'toutes seules') : noun(u, 'tout seul', 'tout seuls')} : combien en tout ?`,
     speech: `Il y a ${nb(g, cf)} ${noun(g, cs, cp)} de 10 ${pack.p}, et encore ${things(u)}. | Combien ${de(pack.p)} en tout ?`,
     again: `${g} paquets de 10, et ${u}.`,
     visual: `<div class="calc">

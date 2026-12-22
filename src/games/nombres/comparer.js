@@ -12,7 +12,7 @@ export default {
   levelInfo: [
     'Grandes différences, « le plus »',
     '« Le plus » ou « le moins »',
-    'Écart de 1 (jusqu’à 10)',
+    'Jusqu’à 10, tous les écarts',
     'Jusqu’à 12, écart de 1 ou 2',
     'Jusqu’à 15, écart de 1, objets en vrac',
     'Jusqu’à 20, écart de 1, en vrac',

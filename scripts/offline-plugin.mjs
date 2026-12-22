@@ -9,7 +9,10 @@ const CACHE = ${JSON.stringify(cache)}
 const FILES = ${JSON.stringify(files)}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
+  // cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page rangée
+  // avec les nouveaux scripts donnerait un écran blanc sans internet.
+  const fresh = FILES.map((f) => new Request(f, { cache: 'reload' }))
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
@@ -48,7 +51,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // La page : d'abord le réseau, en redemandant toujours au serveur (sinon le navigateur
     // ressert sa copie pendant 10 minutes et la tablette garde l'ancienne version), sinon la copie gardée.
-    event.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('./index.html', { ignoreVary: true }).then((r) => r || caches.match('./', { ignoreVary: true }))))
+    event.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('./', { ignoreVary: true }).then((r) => r || caches.match('./index.html', { ignoreVary: true }))))
     return
   }
   // Le reste (scripts, polices, icônes) : la copie gardée, sinon le réseau.

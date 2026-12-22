@@ -62,7 +62,7 @@ export default {
           ? `Voici la forme de ${total}, et la plaque de ${a}. | Quelle plaque faut-il ajouter ?`
           : `${a}, et combien, | font ${total} ?`,
         again: shape ? 'Quelle plaque complète la forme ?' : `${a} et combien font ${total} ?`,
-        visual: shape ? `<div class="np-zone">${outline(total, [a])}</div>` : row(plate(a), '<span class="np-q">?</span>'),
+        visual: shape ? `<div class="np-zone">${outline(total, a)}</div>` : row(plate(a), '<span class="np-q">?</span>'),
         afterHtml: `<div class="np-zone">${plate([a, b], { cls: 'np-big' })}</div>`,
         choices: shape ? numberChoices(b, 3, 1, 9, 2).map((v) => plateChoice(v)) : numbers(b, 4, 1, 9),
         answer: b,

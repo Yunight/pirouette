@@ -91,6 +91,7 @@ function headAddition(level, ctx) {
   const cards = terms.map((x, i) => (missing && i === 1 ? '<div class="story-box story-num story-new"><b>?</b></div>' : numCard(x, obj.e, i ? 'story-new' : '')))
   const eq = missing ? writtenEq(terms[0], '+', '?', '=', total) : writtenEq(...terms.flatMap((x, i) => (i ? ['+', x] : [x])), '=', '?')
   const said = terms.join(' plus ')
+  const tens = terms.every((x) => x % 10 === 0) // 40 + 20 : tous les choix sont des dizaines
   return {
     key: terms.join('+'),
     kind: 'number',
@@ -98,7 +99,7 @@ function headAddition(level, ctx) {
     speech: missing ? `${terms[0]}, plus combien, ça fait ${total} ?` : level === 7 ? `Un double ! | Combien font | ${said} ?` : `Combien font | ${said} ?`,
     again: missing ? `${terms[0]} plus combien, ça fait ${total} ?` : `${said}.`,
     visual: `<div class="calc"><div class="story">${cards.join('<span class="story-op">+</span>')}</div>${eq}</div>`,
-    choices: numberChoices(answer, 4, missing ? 1 : 2, level === 10 ? 99 : 20, level === 10 ? 10 : 2).map((v) => ({ value: v, label: String(v) })),
+    choices: numberChoices(answer, 4, missing ? 1 : 2, level === 10 ? 99 : 20, level === 10 && !tens ? 10 : 2, tens ? 10 : 1).map((v) => ({ value: v, label: String(v) })),
     answer,
     success: missing ? `${terms[0]} plus ${terms[1]}, ça fait ${total} !` : `${said}, ça fait ${total} !`,
   }
