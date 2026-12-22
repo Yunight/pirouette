@@ -93,6 +93,7 @@ export function renderPuzzle(app, game) {
       tray.style.setProperty('--pw', `${w}px`)
       tray.style.setProperty('--ph', `${h}px`)
     }
+    layoutTray()
     const ro = new ResizeObserver(() => layoutTray())
     ro.observe(tray)
     ro.observe(board)
@@ -211,7 +212,6 @@ export function renderPuzzle(app, game) {
       if (selected) select(null)
     })
 
-    requestAnimationFrame(layoutTray)
     say(
       level === 1
         ? 'Fais glisser chaque pièce à sa place sur le dessin !'

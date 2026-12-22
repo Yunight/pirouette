@@ -129,7 +129,7 @@ function twoWords(ctx) {
     prompt: 'Combien de syllabes en tout ?',
     speech: `Combien de syllabes en tout ? | ${a.w}, | et ${b.w}.`,
     again: `${a.w}, et ${b.w}.`,
-    visual: `<div class="picture"><span class="emoji-xl">${a.e}</span><span class="emoji-xl">➕</span><span class="emoji-xl">${b.e}</span></div>`,
+    visual: `<div class="picture picture-pair"><span class="emoji-xl">${a.e}</span><span class="emoji-xl">➕</span><span class="emoji-xl">${b.e}</span></div>`,
     afterHtml: `<div class="picture">${syl(a)}${syl(b)}</div>`,
     choices: counts.map((c) => ({ value: c, label: `<span class="num">${c}</span>`, aria: `${c} syllabes` })),
     answer: total,

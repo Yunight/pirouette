@@ -1622,7 +1622,7 @@
   .worlds .world-card {
     min-height: clamp(8.5rem, 20vh, 15rem);
   }
-  @media (orientation: landscape) and (min-width: 900px) {
+  @media (orientation: landscape) and (min-width: 800px) {
     .worlds {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -3527,7 +3527,7 @@ html[data-nav='back']::view-transition-new(screen) {
   .home-worlds > .world-card:nth-child(5) {
     grid-column: 1 / -1;
   }
-  @media (orientation: landscape) and (min-width: 900px) {
+  @media (orientation: landscape) and (min-width: 800px) {
     .home-worlds {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
@@ -3580,7 +3580,7 @@ html[data-nav='back']::view-transition-new(screen) {
   .methods-grid > .world-card:nth-child(7) {
     grid-column: 3 / span 2;
   }
-  @media (orientation: landscape) and (min-width: 900px) {
+  @media (orientation: landscape) and (min-width: 800px) {
     .methods-grid {
       grid-template-columns: repeat(8, minmax(0, 1fr));
     }
@@ -4669,4 +4669,57 @@ html[data-nav='back']::view-transition-new(screen) {
   margin-block: -0.1em;
   vertical-align: -0.12em;
   overflow: visible;
+}
+
+/* Tablettes en paysage : tenir compte de la hauteur laissée par le navigateur. */
+@media (orientation: landscape) and (min-width: 800px) {
+  :root {
+    font-size: clamp(0.75rem, 2.05dvh, 1rem);
+    --cz-u: clamp(1.25rem, min(2.4vw, 3.8dvh), 2.1rem);
+  }
+  .games-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    padding-bottom: 0;
+  }
+  .game-tile {
+    min-height: 10rem;
+    padding: 0.6rem 0.35rem;
+    gap: 0.35rem;
+  }
+  .game-tile .icon {
+    font-size: 3rem;
+  }
+  .game-tile .tile-title {
+    font-size: 1.2rem;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1rem;
+    width: min(100%, (100dvh - 15rem) * 7 / 3);
+    margin-inline: auto;
+    padding-bottom: 0;
+  }
+  .puzzle-board {
+    width: min(calc(100dvh - 8rem), 56vw);
+  }
+  /* Le plateau fixe la hauteur du bac avant le calcul de la taille des pièces. */
+  .puzzle-tray {
+    contain: size;
+  }
+  .world-card .big {
+    font-size: min(7vw, 6rem);
+  }
+  .picture-pair {
+    flex-direction: row;
+  }
+  .screen .mascot-wrap {
+    width: min(6rem, 11dvh);
+  }
+  .bond {
+    width: min(100%, 46dvh, 26rem);
+  }
+  .worlds .world-card {
+    padding-block: 0.65rem;
+  }
 }
