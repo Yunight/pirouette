@@ -1,3 +1,4 @@
+import logique from './gs/logique.js'
 import cahier from './gs/cahier.js'
 import langage from './gs/langage.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
@@ -188,6 +189,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...logique,
   ...cahier,
   ...langage,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
@@ -206,6 +208,7 @@ export const GAMES = [
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
 
 export const WORLDS = {
+  logique: { id:'logique', title:'La logique', subtitle:'et la mémoire', big:'🧠', css:'tile-violet', speech:'La logique ! Choisis un jeu.' },
   lettres: {
     id: 'lettres',
     title: 'Les lettres',

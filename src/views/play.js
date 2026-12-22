@@ -92,6 +92,7 @@ export function renderPlay(app, id) {
 
   // Ce que les jeux peuvent utiliser pour leurs interactions spéciales.
   const api = {
+    sound: store.state.settings.sound,
     say: (text, opts) => (alive ? say(text, opts) : Promise.resolve(false)),
     sayList: (parts, opts) => (alive ? sayList(parts, opts) : Promise.resolve(false)),
     sleep,

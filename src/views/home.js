@@ -93,6 +93,12 @@ export function renderHome(app) {
           <span class="world-title">Le chinois</span>
           <span class="world-sub">couleurs et nombres</span>
         </a>
+        <a href="#/monde/logique" class="world-card tile-violet" data-world="logique">
+          <span class="deco" aria-hidden="true">🤖</span>
+          <span class="big big-emoji">🧠</span>
+          <span class="world-title">La logique</span>
+          <span class="world-sub">et la mémoire</span>
+        </a>
       </main>
 
       <nav class="flex flex-wrap justify-center gap-3 pb-2">

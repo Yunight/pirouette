@@ -3524,7 +3524,7 @@ html[data-nav='back']::view-transition-new(screen) {
 }
 @layer components {
   /* ---------- L'accueil : 5 mondes, les méthodes derrière une carte ---------- */
-  .home-worlds > .world-card:nth-child(5) {
+  .home-worlds > .world-card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
   @media (orientation: landscape) and (min-width: 900px) {
@@ -3532,10 +3532,10 @@ html[data-nav='back']::view-transition-new(screen) {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
     .home-worlds > .world-card,
-    .home-worlds > .world-card:nth-child(5) {
+    .home-worlds > .world-card:last-child:nth-child(odd) {
       grid-column: span 2;
     }
-    .home-worlds > .world-card:nth-child(4) {
+    .home-worlds > .world-card:nth-last-child(2):nth-child(3n+1) {
       grid-column: 2 / span 2;
     }
   }
