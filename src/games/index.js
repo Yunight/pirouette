@@ -1,3 +1,4 @@
+import mandarin from './gs/mandarin.js'
 import maths from './gs/maths.js'
 import phrases from './gs/phrases.js'
 import robot from './gs/robot.js'
@@ -192,6 +193,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...mandarin,
   ...maths,
   ...phrases,
   ...robot,
@@ -314,7 +316,7 @@ export const WORLDS = {
   chinois: {
     id: 'chinois',
     title: 'Le chinois',
-    subtitle: 'couleurs et nombres',
+    subtitle: 'mots, couleurs et nombres',
     big: '你好',
     css: 'world-chinese',
     speech: 'Le monde du chinois ! En chinois, bonjour se dit :',

@@ -94,7 +94,7 @@ export function renderHome(app) {
           <span class="deco" aria-hidden="true">🏮</span>
           <span class="big big-zh" lang="zh-CN">你好</span>
           <span class="world-title">Le chinois</span>
-          <span class="world-sub">couleurs et nombres</span>
+          <span class="world-sub">mots, couleurs et nombres</span>
         </a>
         <a href="#/monde/logique" class="world-card tile-violet" data-world="logique">
           <span class="deco" aria-hidden="true">🤖</span>
