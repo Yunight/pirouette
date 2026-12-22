@@ -102,6 +102,12 @@ export function renderHome(app) {
           <span class="world-title">La logique</span>
           <span class="world-sub">et la mémoire</span>
         </a>
+        <a href="#/monde/monde" class="world-card tile-mint" data-world="monde">
+          <span class="deco" aria-hidden="true">🌱</span>
+          <span class="big big-emoji">🌍</span>
+          <span class="world-title">Le monde</span>
+          <span class="world-sub">nature et vie quotidienne</span>
+        </a>
       </main>
 
       <nav class="flex flex-wrap justify-center gap-3 pb-2">

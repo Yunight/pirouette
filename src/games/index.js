@@ -1,3 +1,4 @@
+import monde from './gs/monde.js'
 import mandarin from './gs/mandarin.js'
 import maths from './gs/maths.js'
 import phrases from './gs/phrases.js'
@@ -193,6 +194,7 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  ...monde,
   ...mandarin,
   ...maths,
   ...phrases,
@@ -216,6 +218,7 @@ export const GAMES = [
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
 
 export const WORLDS = {
+  monde: { id:'monde', title:'Le monde', subtitle:'nature et vie quotidienne', big:'🌍', css:'tile-mint', speech:'Le monde ! Choisis un jeu.' },
   logique: { id:'logique', title:'La logique', subtitle:'et la mémoire', big:'🧠', css:'tile-violet', speech:'La logique ! Choisis un jeu.' },
   lettres: {
     id: 'lettres',
