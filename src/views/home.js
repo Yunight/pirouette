@@ -111,6 +111,7 @@ export function renderHome(app) {
       </main>
 
       <nav class="flex flex-wrap justify-center gap-3 pb-2">
+        <a href="#/aventure" class="extra-card shadow-pop">🗺️ Mon aventure</a>
         <a href="#/album" class="extra-card shadow-pop">
           <span class="text-3xl" aria-hidden="true">📒</span>
           <span>Mes autocollants</span>

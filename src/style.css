@@ -4791,3 +4791,6 @@ button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def
 .daily-plan summary { font-weight:700; color:#54328e; padding:1rem .5rem; cursor:pointer; text-align:center; }
 .quick-games:has(details[open]) { flex-direction:column; }
 .daily-plan .quick-game { justify-content:flex-start; padding-inline:1.25rem; }
+.trail { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.25rem; }
+.trail h2 { display:flex; align-items:center; gap:.45rem; }
+.trail h2 button { margin-left:auto; }

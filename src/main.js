@@ -1,3 +1,4 @@
+import { renderAdventure } from './views/adventure.js'
 import { installLevels } from './components/levels.js'
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
@@ -23,6 +24,7 @@ import { renderParents } from './views/parents.js'
 import { renderWelcome } from './views/welcome.js'
 
 defineRoute(/^#?\/?$/, renderHome)
+defineRoute(/^#\/aventure$/, renderAdventure)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
 defineRoute(/^#\/methodes$/, renderMethodes)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
