@@ -110,6 +110,26 @@
     justify-content: space-between;
     gap: 0.75rem;
   }
+  @media (max-width: 700px) {
+    .topbar {
+      flex-wrap: wrap;
+    }
+    .topbar > h1.world-heading {
+      order: 1;
+      flex: 1 0 100%;
+      justify-content: center;
+    }
+  }
+  @media (max-width: 430px) {
+    .topbar .dots {
+      gap: 0.25rem;
+    }
+    .topbar .dot {
+      width: 1.4rem;
+      height: 1.4rem;
+      font-size: 0.8rem;
+    }
+  }
   .shadow-pop {
     box-shadow:
       0 6px 0 rgb(59 42 74 / 0.16),
@@ -780,7 +800,7 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(4, 1fr);
-    width: min(100%, 34rem, calc((100dvh - 30rem) * 5 / 3.6));
+    width: min(100%, 34rem, max(17rem, (100dvh - 30rem) * 5 / 3.6));
     aspect-ratio: 5 / 3.6;
     background: #fff;
     border-radius: 1.5rem;
@@ -790,7 +810,7 @@
   .objs-scatter-big {
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(5, 1fr);
-    width: min(100%, 36rem, calc((100dvh - 30rem) * 6 / 3.6));
+    width: min(100%, 36rem, max(17rem, (100dvh - 30rem) * 6 / 3.6));
     aspect-ratio: 6 / 3.6;
     padding: 0.3rem;
   }
@@ -1910,6 +1930,12 @@
     padding: 0.9rem 1.1rem;
     box-shadow: 0 6px 0 rgb(59 42 74 / 0.08);
   }
+  @media (max-width: 400px) {
+    .rod-zone:not(.rod-zone-long),
+    .rod-zone .rod-big {
+      --rod-u: min(1.6rem, (100vw - 4.6rem) / 10);
+    }
+  }
   .rod {
     display: inline-flex;
     height: calc(var(--rod-u, 1.4rem) * 0.8);
@@ -1941,7 +1967,7 @@
   }
   /* 10 et encore une barre : jusqu'à 19 morceaux sur une ligne. */
   .rod-zone-long {
-    --rod-u: clamp(1.4rem, 3.4vw, 2.2rem);
+    --rod-u: min(clamp(1.4rem, 3.4vw, 2.2rem), (100vw - 4.6rem) / 19);
   }
   .rod-ten {
     display: flex;
@@ -2106,6 +2132,7 @@
 
   /* Les deux pages de l'album. */
   .album-tabs {
+    flex-wrap: wrap;
     display: flex;
     justify-content: center;
     gap: 0.75rem;
@@ -3227,6 +3254,20 @@
     }
   }
 
+  @media (orientation: portrait) and (max-width: 510px) {
+    .coloring-layout .palette {
+      grid-template-columns: repeat(auto-fit, 3.6rem);
+    }
+    .coloring-layout .palette-magic {
+      grid-template-columns: repeat(auto-fit, 4.3rem);
+    }
+  }
+  @media (orientation: portrait) and (max-width: 370px) {
+    .drawing-tools {
+      grid-template-columns: repeat(4, 3rem);
+    }
+  }
+
   /* ---------- Fin d'activité ---------- */
   .done-overlay {
     position: fixed;
@@ -3992,6 +4033,13 @@ html[data-nav='back']::view-transition-new(screen) {
     .choices:has(.kind-cz) {
       grid-template-columns: 1fr;
     }
+    .cz-zone:has(.cz-train),
+    .choices:has(.kind-cz-place) {
+      --cz-u: min(1.25rem, (100vw - 6rem) / 22);
+    }
+    .choices:has(.kind-cz-place) {
+      gap: 0.25rem;
+    }
   }
   .kind-swatch {
     aspect-ratio: 1;
@@ -4089,6 +4137,19 @@ html[data-nav='back']::view-transition-new(screen) {
   }
 
   /* ---------- Freinet : l'imprimerie ---------- */
+  .pr-zone,
+  .pr-stick {
+    max-width: 100%;
+  }
+  @media (max-width: 430px) {
+    .pr-zone .pr-model {
+      font-size: 7vw;
+      padding-inline: 0.5rem;
+    }
+    .pr-slot .pr-letter {
+      font-size: 7vw;
+    }
+  }
   .pr-zone {
     display: flex;
     flex-direction: column;
@@ -4143,6 +4204,7 @@ html[data-nav='back']::view-transition-new(screen) {
     box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.2);
   }
   .pr-slot {
+    min-width: 0;
     width: clamp(2.8rem, 6.5vw, 4.2rem);
     aspect-ratio: 0.85;
     background: #efe7dd;
@@ -4350,6 +4412,7 @@ html[data-nav='back']::view-transition-new(screen) {
     width: 100%;
   }
   .st-strip {
+    max-width: 100%;
     display: flex;
     gap: clamp(0.7rem, 1.8vw, 1.2rem);
     justify-content: center;
@@ -4385,6 +4448,14 @@ html[data-nav='back']::view-transition-new(screen) {
   .st-5 .st-slot {
     width: clamp(4rem, 10.5vw, 6.4rem);
   }
+  @media (max-width: 410px) {
+    .st-strip .st-slot {
+      min-width: 0;
+    }
+    .st-strip .st-slot .st-pic {
+      font-size: 8vw;
+    }
+  }
   .st-pic {
     font-size: clamp(2.6rem, 7vw, 4.4rem);
     line-height: 1;
@@ -4393,6 +4464,7 @@ html[data-nav='back']::view-transition-new(screen) {
     font-size: clamp(2.3rem, 6vw, 3.8rem);
   }
   .seq-story .seq-card {
+    padding: 0;
     width: clamp(4.6rem, 11vw, 6.8rem);
     aspect-ratio: 1;
   }
@@ -4512,6 +4584,9 @@ html[data-nav='back']::view-transition-new(screen) {
     width: clamp(3.6rem, 7.5vw, 5rem);
     height: auto;
   }
+  .kind-repr .frame-cell {
+    width: min(2.8rem, 4.5vw);
+  }
   .kind-repr .hand {
     width: clamp(2.6rem, 5.2vw, 3.6rem);
   }
@@ -4593,6 +4668,28 @@ html[data-nav='back']::view-transition-new(screen) {
     --tr-cell: clamp(2.2rem, min(6.2vw, 7.4vh), 3.9rem);
     display: flex;
     gap: 0.3rem;
+  }
+  @media (max-width: 520px) {
+    .mhm-zone.tr-zone {
+      padding-inline: 0.25rem;
+    }
+    /* Onze cases par ligne, départ compris. */
+    .tr-row {
+      --tr-cell: calc((100vw - 2.5rem - 20px) / 11);
+      gap: 2px;
+    }
+    .tr-row .tr-cell {
+      border-radius: 0.35rem;
+      border-width: 1px;
+    }
+    .tr-row .tr-cell small {
+      right: 0;
+      left: 0;
+      text-align: center;
+    }
+    .tr-row .tr-start small {
+      font-size: min(2.4vw, 0.6rem);
+    }
   }
   /* Une ligne qui revient (de droite à gauche) se range à droite, sous la fin de la précédente. */
   .tr-row.is-back .tr-spacer {
