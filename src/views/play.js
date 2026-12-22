@@ -29,6 +29,7 @@ export function renderPlay(app, id) {
     return
   }
   if (game.studio) return renderStudio(app, game)
+  store.touch(id)
   if (game.explore) return renderExplore(app, game)
 
   let alive = true
@@ -49,7 +50,7 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <div class="level-chip">${levelStars(round.level, game.levels)}</div>
+        <div class="level-chip"><span class="level-full">${levelStars(round.level, game.levels)}</span><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></div>
       </header>
       <section class="chat chat-start mascot-row">
         <div class="chat-image">
@@ -168,6 +169,8 @@ export function renderPlay(app, id) {
     if (firstTry) round.firstTry++
     round.results[round.index] = firstTry ? 'star' : 'ok'
     store.recordAnswer(id, firstTry)
+    // La partie est acquise même si on quitte pendant les félicitations.
+    if (round.index === TOTAL - 1) round.reward = saveReward()
 
     el?.classList.add('is-correct')
     choicesEl.querySelectorAll('.choice').forEach((b) => {
@@ -213,8 +216,7 @@ export function renderPlay(app, id) {
     }
   }
 
-  function finish() {
-    current = null
+  function saveReward() {
     const stars = round.firstTry
     const change = store.finishRound(id, stars, TOTAL, game.levels)
     const levelUp = change > 0 ? store.game(id).level : 0
@@ -223,8 +225,13 @@ export function renderPlay(app, id) {
     // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
     const pokemon = stars === TOTAL ? store.awardPokemon() : null
     if (pokemon) fillReserve(store.state.pokemon)
+    return { stars, levelUp, sticker, pokemon }
+  }
+
+  function finish() {
+    current = null
     mascot.destroy()
-    renderReward({ stars, levelUp, sticker, pokemon })
+    renderReward(round.reward)
   }
 
   function renderReward({ stars, levelUp, sticker, pokemon }) {

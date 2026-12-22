@@ -253,3 +253,20 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   à l'écran par leur dessin, et `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
+
+### Vérifier le parcours tactile
+
+Après `npm run build`, lancer `npm run preview`. Dans un autre terminal, avec Python et
+Playwright (`python -m pip install playwright`, puis `python -m playwright install chromium`),
+exécuter `python tests/parcours.py`. Les variables `CHROMIUM` et `PIROUETTE_URL` permettent de
+choisir un navigateur déjà installé et une autre URL de prévisualisation.
+
+Le test utilise un profil temporaire. Il vérifie le premier lancement, les formats téléphone et
+tablette, une partie hors connexion, la reprise après une veille simulée, les récompenses après
+rechargement et la restauration d’un export après effacement.
+
+### Transférer la progression
+
+Dans l’espace parents, choisir **Exporter**, puis **Restaurer un fichier** sur l’autre appareil.
+La restauration remplace les résultats, les niveaux, les collections et les coloriages après
+confirmation. Le prénom, l’avatar et les réglages de l’appareil de destination sont conservés.

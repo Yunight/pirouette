@@ -56,7 +56,7 @@ function read() {
 
 let unsaved = false // la dernière sauvegarde a-t-elle échoué ?
 let state = read()
-const unreadable = !state
+let unreadable = !state
 state ??= defaults()
 
 // L'appli installée et un onglet Chrome partagent la même sauvegarde : quand l'autre a joué,
@@ -119,6 +119,7 @@ export const store = {
   finishRound(id, firstTryCount, total, maxLevel) {
     const g = this.game(id)
     g.rounds++
+    g.completedAt = Date.now()
     state.stars += firstTryCount
     let change = 0
     if (firstTryCount >= total - 1 && g.level < maxLevel) {
@@ -198,6 +199,15 @@ export const store = {
   updateProfile(patch) {
     Object.assign(state.profile, patch)
     this.save()
+  },
+
+  restoreProgress(progress) {
+    const next = { ...defaults(), ...progress, profile: state.profile, settings: state.settings }
+    // Ne remplacer la partie en mémoire qu'après une écriture réussie.
+    globalThis.localStorage.setItem(KEY, JSON.stringify(next))
+    state = next
+    unsaved = false
+    unreadable = false
   },
 
   /** Efface la progression mais garde le profil et les réglages. */

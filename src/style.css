@@ -18,9 +18,9 @@
   --color-base-300: #f3e2c7;
   --color-base-content: #3b2a4a;
   --color-primary: #ff7a59;
-  --color-primary-content: #ffffff;
+  --color-primary-content: #321b40;
   --color-secondary: #3f9dff;
-  --color-secondary-content: #ffffff;
+  --color-secondary-content: #241536;
   --color-accent: #ffc83d;
   --color-accent-content: #4a3300;
   --color-neutral: #5b4b8a;
@@ -4669,4 +4669,92 @@ html[data-nav='back']::view-transition-new(screen) {
   margin-block: -0.1em;
   vertical-align: -0.12em;
   overflow: visible;
+}
+
+.level-short { display: none; }
+@media (max-width: 420px) {
+  .play-screen .topbar { gap: .35rem; }
+  .level-full { display: none; }
+  .level-short { display: block; white-space: nowrap; font-weight: 700; line-height: 1.3; }
+  .play-screen .dots { gap: 1vw; }
+  .play-screen .dot { width: 7vw; height: 7vw; font-size: .85rem; }
+  .home .topbar, .home .topbar > div { gap: .4rem; min-width: 0; }
+  .home .topbar > div:last-child { flex-shrink: 0; }
+  .home .topbar > div:first-child > div:last-child { min-width: 0; }
+  .home .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+@media (max-height: 820px), (max-width: 540px) {
+  .welcome .card-body { gap: .5rem; padding: 1rem; }
+  .welcome .mascot-wrap { width: clamp(3rem, 11dvh, 6rem); }
+  .welcome h1 { font-size: 1.25rem; line-height: 1.15; }
+  .welcome .avatar-grid { max-width: 23rem; gap: .45rem; }
+  .welcome .avatar-choice { font-size: 1.8rem; }
+  .welcome [data-go], .welcome input { margin: 0; height: 3.1rem; }
+  .welcome [data-skip] { min-height: 44px; }
+}
+@media (max-height: 600px) {
+  .welcome .mascot-wrap { display: none; }
+  .welcome .card-body { gap: .3rem; padding: .75rem; }
+  .welcome .avatar-grid { max-width: 15rem; grid-template-columns: repeat(4, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .welcome .card-body { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .welcome .avatar-grid { grid-column: 2; grid-row: 2 / 5; margin: auto; }
+  .welcome .card-body > p { grid-column: 2; grid-row: 1; }
+  .welcome h1, .welcome label, .welcome button[data-go], .welcome button[data-skip] { grid-column: 1; }
+}
+
+.quick-games { display: flex; gap: .6rem; }
+.quick-game {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  flex: 1;
+  background: white;
+  border-radius: 1.4rem;
+  box-shadow: 0 4px 0 #3b2a4a18;
+  padding: .6rem;
+  line-height: 1.25;
+}
+.quick-game > span:first-child { font-size: 1.65rem; }
+.quick-game strong { color: #54328e; font-size: 1.1em; }
+@media (max-width: 480px) {
+  .quick-game { font-size: .88rem; padding: .5rem; gap: .35rem; }
+  .quick-game > span:first-child { font-size: 1.15rem; }
+}
+
+@media (max-height: 600px) {
+  .play-screen .bubble { padding: .4rem .65rem; font-size: 1rem; }
+  .play-screen .picture { gap: .3rem; }
+  .play-screen .emoji-xl { font-size: 4.5rem; }
+  .play-screen .claps:empty { min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) {
+  .play-screen:has(.choices) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: .5rem;
+    padding-block: max(.45rem, env(safe-area-inset-top)) max(.85rem, env(safe-area-inset-bottom));
+  }
+  .play-screen .level-full { display: none; }
+  .play-screen .level-short { display: block; line-height: 1.25; white-space: nowrap; }
+  .play-screen .topbar, .play-screen .dots { gap: .3rem; }
+  .play-screen .dot { width: 1.35rem; height: 1.35rem; }
+  .play-screen .mascot-row .chat-image { display: none; }
+  .play-screen .mascot-row { display: flex; justify-content: center; }
+  .play-screen .bubble { display: flex; align-items: center; }
+  .play-screen [data-repeat] { flex-shrink: 0; width: 44px; height: 44px; }
+  .play-screen:has(.choices) .visual-zone { min-height: 0; grid-column: 1 / -1; }
+  .play-screen .choices-zone { grid-column: 1 / -1; padding-bottom: 0; }
+  .play-screen .choices { max-width: 70dvh; }
+  .play-screen .choices-3 { max-width: 91dvh; }
+  .play-screen .choices-4 { max-width: 118dvh; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .play-screen :is(.choices-5,.choices-6) { max-width: 150dvh; }
+  .play-screen .visual-zone:empty + .choices-zone .choices { max-width: 95dvh; }
+  .play-screen .picture:has([data-chant]) { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .play-screen .listen-btn { width: 25dvh; }
+  .play-screen .big-letter { font-size: 21dvh; }
 }

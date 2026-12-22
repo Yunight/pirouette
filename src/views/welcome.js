@@ -36,7 +36,7 @@ export function renderWelcome(app) {
   let avatar = store.state.profile.avatar
 
   app.innerHTML = `
-    <div class="screen justify-center">
+    <div class="screen welcome justify-center">
       <div class="card bg-white shadow-xl rounded-[2.5rem] w-full max-w-xl mx-auto pop-in">
         <div class="card-body items-center text-center gap-4">
           <div class="mascot-wrap w-32">${mascotSvg()}</div>

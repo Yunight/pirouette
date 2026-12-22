@@ -1,3 +1,4 @@
+import { exportProgress, importProgress } from '../lib/backup.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
@@ -233,6 +234,19 @@ export function renderParents(app) {
         .join('')}
 
       <section class="card bg-white shadow-sm">
+        <div class="card-body">
+          <h2 class="card-title">Sauvegarder la progression</h2>
+          <p>Le fichier contient les niveaux, les résultats, les collections et les coloriages. Le prénom et les réglages restent sur cet appareil.</p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" data-export>Exporter</button>
+            <button type="button" class="btn btn-outline" data-import>Restaurer un fichier</button>
+            <input hidden type="file" accept=".json,application/json" data-file />
+          </div>
+          <p role="status" data-backup-status></p>
+        </div>
+      </section>
+
+      <section class="card bg-white shadow-sm">
         <div class="card-body sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="card-title">${icon('broom', 'text-warning')} Recommencer</h2>
@@ -279,6 +293,41 @@ export function renderParents(app) {
   app.querySelectorAll('[data-level]').forEach((sel) =>
     sel.addEventListener('change', () => store.setLevel(sel.dataset.level, Number(sel.value))),
   )
+
+  const fileInput = $('[data-file]')
+  const status = $('[data-backup-status]')
+  $('[data-export]').onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([exportProgress(store.state)], { type: 'application/json' }))
+    link.download = 'pirouette-' + new Date().toISOString().slice(0, 10) + '.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  }
+  $('[data-import]').onclick = () => fileInput.click()
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0]
+    if (!file) return
+    fileInput.value = ''
+    status.textContent = ''
+    let progress
+    try {
+      if (file.size > 5000000) throw new Error()
+      progress = importProgress(await file.text())
+    } catch {
+      status.textContent = 'Fichier invalide ou incompatible. La progression reste inchangée.'
+      return
+    }
+    if (!fileInput.isConnected || !parentsUnlocked()) return
+    if (!confirm(`Remplacer la progression actuelle par celle du fichier (${progress.stars} étoiles) ? Cette action est définitive.`)) return
+    try {
+      store.restoreProgress(progress)
+    } catch {
+      status.textContent = 'Stockage indisponible. La progression reste inchangée.'
+      return
+    }
+    renderParents(app)
+    $('[data-backup-status]').textContent = 'Progression restaurée.'
+  }
 
   const modal = $('[data-modal]')
   $('[data-reset]').addEventListener('click', () => modal.showModal())
