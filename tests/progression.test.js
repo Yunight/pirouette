@@ -43,3 +43,13 @@ it('révise les erreurs puis espace les réussites', () => {
   expect(reviewTarget(g.concepts,1,86400200)).toBe('B')
   expect(g.concepts[0]).toMatchObject({ tries:2,hits:1 })
 })
+
+import { mission } from '../src/lib/shortcuts.js'
+it('conserve les trois activités de la journée après une réussite',()=>{
+  const disk=new Map()
+  const storage={getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v)}
+  const date=new Date(2026,1,1)
+  const games={ rimes:{concepts:[{due:1}]} }
+  expect(mission(games,date,storage)[0].game.id).toBe('rimes')
+  expect(mission({rimes:{completedAt:+date}},date,storage)[0].done).toBe(true)
+})
