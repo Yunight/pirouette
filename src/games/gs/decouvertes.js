@@ -1,0 +1,233 @@
+import { game, quiz, sequence, picture } from './kit.js'
+import { models } from '../../data/handwriting.js'
+import { ALPHABET, LETTER_NAMES } from '../../data/letters.js'
+import { OBJECTS } from '../../data/objects.js'
+import { pick, rand, sample, shuffle } from '../../lib/utils.js'
+import { sfx } from '../../lib/sound.js'
+
+const count = (l) => Math.min(5, 2 + Math.floor(l / 3))
+function glyph(c, form) {
+  if (form === 0) return c
+  if (form === 1) return c.toLowerCase()
+  return `<svg class="script-glyph" viewBox="0 0 200 200" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round">${models.lower[c.toLowerCase()].map((d) => `<path d="${d}"/>`).join('')}</svg>`
+}
+function scripts(l) {
+  const target = pick(ALPHABET)
+  const from = l < 4 ? 0 : l < 7 ? 1 : 2
+  const to = l <= 2 ? 1 : l <= 6 ? 2 : l % 2
+  const q = quiz(target, 'Retrouve la même lettre.', picture(glyph(target, from)), target, ALPHABET, count(l), (c) =>
+    glyph(c, to),
+  )
+  q.speech += ' Cherche la lettre ' + LETTER_NAMES[target]
+  q.concept = target
+  return q
+}
+const objects = OBJECTS.map((x) => x.e)
+const noun = (x) => OBJECTS.find((o) => o.e === x).s
+function jacques(l) {
+  const cards = sample(objects, Math.min(5, 2 + Math.floor(l / 2)))
+  const order = cards.slice(0, 1 + Math.floor(l / 3))
+  const skip = l >= 5 ? cards.at(-1) : null
+  const prompt = 'Jacques a dit : touche dans l’ordre ' + order.map(noun).join(', puis ') + '.'
+  const q = sequence(order.join(''), prompt, l < 4 ? order.join(' ') : '👂', order, cards.slice(order.length), 0, noun)
+  if (skip)
+    q.speech = 'Si je ne dis pas Jacques a dit, attends. Touche le dessin suivant : ' + noun(skip) + '. | ' + prompt
+  return q
+}
+const dictionary = [
+  ['🦉', 'chouette', 'un oiseau qui vit la nuit'],
+  ['🐘', 'éléphant', 'un animal avec une trompe'],
+  ['🦒', 'girafe', 'un animal au très long cou'],
+  ['🐌', 'escargot', 'un petit animal qui porte sa coquille'],
+  ['🚲', 'vélo', 'un véhicule à deux roues avec des pédales'],
+  ['🚂', 'train', 'un véhicule qui roule sur des rails'],
+  ['✈️', 'avion', 'un véhicule qui vole dans le ciel'],
+  ['⛵', 'voilier', 'un bateau poussé par le vent'],
+  ['🥄', 'cuillère', 'un ustensile pour manger la soupe'],
+  ['🔑', 'clé', 'un objet pour ouvrir une serrure'],
+  ['✂️', 'ciseaux', 'un outil pour découper du papier'],
+  ['🧤', 'gants', 'ce qui garde les mains au chaud'],
+  ['🧦', 'chaussettes', 'ce que tu enfiles avant tes chaussures'],
+  ['☂️', 'parapluie', 'un objet qui protège de la pluie'],
+]
+function vocab(l) {
+  const pool = dictionary.slice(0, 4 + l)
+  const [img, word, clue] = pick(pool)
+  const q = quiz(
+    word,
+    'Trouve ' + (l < 5 ? 'le dessin du mot « ' + word + ' »' : clue) + '.',
+    '',
+    img,
+    pool.map((x) => x[0]),
+    count(l),
+  )
+  q.success = word + '. C’est ' + clue + '.'
+  q.concept = word
+  q.hint = clue
+  return q
+}
+const sounds = [
+  ['🚑', 'sirène', [720, 530, 720, 530]],
+  ['🚪', 'sonnette', [784, 659]],
+  ['🥁', 'tambour', [110, 110, 110, 110]],
+  ['🐦', 'chant d’oiseau', [1700, 2200, 1900, 2400]],
+  ['📞', 'téléphone', [880, 880, 0, 880, 880]],
+]
+function loto(l) {
+  const pool = sounds.slice(0, Math.min(5, 2 + Math.floor(l / 2)))
+  const [emoji, name, notes] = pick(pool)
+  const q = quiz(
+    emoji,
+    'Écoute, puis choisis le dessin.',
+    '<button class="btn btn-xl btn-primary" data-sound>🔊 Écouter</button>',
+    emoji,
+    pool.map((x) => x[0]),
+    count(l),
+  )
+  q.speech = 'Touche le haut-parleur au milieu. Retrouve ce bruit.'
+  q.onMount = ({ visual }, api) => {
+    const button = visual.querySelector('[data-sound]')
+    button.onclick = () => {
+      if (api.locked()) return
+      if (!api.sound || !sfx.sample(notes)) {
+        button.textContent = name
+        api.say(name)
+      }
+    }
+    if (!api.sound) button.textContent = name
+  }
+  q.success = name
+  q.hint = name
+  if (l < 3) q.prompt += ' ' + name
+  return q
+}
+
+function differences(l) {
+  const n = 3 + Math.floor(l / 2)
+  const [extra, ...row] = sample(objects, n + 1)
+  const i = rand(0, n - 1)
+  const prompt = 'Touche le dessin différent dans la deuxième grille.'
+  return {
+    type: 'custom',
+    key: row.join(''),
+    prompt,
+    speech: prompt,
+    mount({ visual }, api) {
+      visual.innerHTML = `<div class="compare-pairs" style="--n:${n === 3 ? 3 : 4}">${row.map((x) => `<span>${x}</span>`).join('')}<hr>${row.map((x, k) => `<button>${k === i ? extra : x}</button>`).join('')}</div>`
+      visual.querySelectorAll('button').forEach(
+        (b, k) =>
+          (b.onclick = () => {
+            if (api.locked()) return
+            if (k === i) api.correct(b)
+            else api.wrong(b, 'Compare les deux dessins à la même place.')
+          }),
+      )
+    },
+  }
+}
+const parts = [
+  '0,0 100,0 50,50',
+  '0,0 50,50 0,100',
+  '100,0 100,50 75,25',
+  '75,25 100,50 75,75 50,50',
+  '25,75 50,50 75,75',
+  '0,100 25,75 75,75 50,100',
+  '50,100 100,50 100,100',
+]
+const paints = ['#ff936d', '#66bafc', '#9c75ee', '#f7c744', '#4db893', '#ee7baf', '#6b80de']
+function tangram(l) {
+  const missing = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, Math.min(7, l))
+  const prompt = 'Touche une pièce, puis sa place dans le carré.'
+  return {
+    key: missing.join(),
+    type: 'custom',
+    prompt,
+    speech: prompt,
+    mount({ visual, choices }, api) {
+      visual.innerHTML = `<svg class="tangram" viewBox="0 0 100 100">${parts.map((p, i) => `<polygon points="${p}" stroke="#fff" fill="${missing.includes(i) ? '#d8ccf5' : paints[i]}"/>`).join('')}</svg>`
+      choices.innerHTML = `<div class="gs-row">${missing.map((i) => `<button class="btn h-auto p-1" aria-label="Pièce ${i + 1}"><svg width="62" height="62" viewBox="0 0 100 100"><polygon points="${parts[i]}" fill="${paints[i]}"/></svg></button>`).join('')}</div>`
+      const buttons = [...choices.querySelectorAll('button')]
+      let active = 0,
+        left = buttons.length
+      function select(i) {
+        active = i
+        buttons.forEach((b, k) => b.classList.toggle('btn-primary', i === k))
+      }
+      buttons.forEach((b, k) => {
+        const poly = b.querySelector('polygon'),
+          box = poly.getBBox()
+        const side = Math.max(box.width, box.height) + 6
+        poly.parentElement.setAttribute(
+          'viewBox',
+          `${box.x + (box.width - side) / 2} ${box.y + (box.height - side) / 2} ${side} ${side}`,
+        )
+        b.onclick = () => select(k)
+      })
+      select(0)
+      visual.querySelectorAll('polygon').forEach(
+        (poly, i) =>
+          (poly.onclick = () => {
+            if (api.locked() || !missing.includes(i)) return
+            if (i !== missing[active]) return api.wrong(null, 'Cherche la même forme dans le même sens.')
+            poly.setAttribute('fill', paints[i])
+            buttons[active].disabled = true
+            if (--left === 0) return api.correct(visual)
+            api.sfx.pop()
+            select(buttons.findIndex((b) => !b.disabled))
+          }),
+      )
+    },
+  }
+}
+function cubes(l) {
+  const n = l < 4 ? 2 : 3
+  const heights = Array.from({ length: n }, () => rand(1, 2 + Math.floor(l / 3)))
+  const tower = (values) =>
+    `<svg viewBox="0 0 160 160" class="cube-art">${values.map((h, i) => Array.from({ length: h }, (_, j) => `<g transform="translate(${10 + 46 * i},${124 - j * 26})"><path d="M0 0H32V26H0Z" fill="#8061e9"/><path d="M0 0L12 -8H44L32 0Z" fill="#c6b5ff"/><path d="M32 0L44 -8V18L32 26Z" fill="#503eae"/></g>`).join('')).join('')}</svg>`
+  const prompt = 'Construis les mêmes tours. Touche le bouton de la tour pour ajouter un cube.'
+  return {
+    key: heights.join(),
+    type: 'custom',
+    prompt,
+    speech: prompt + ' Après la plus haute tour, on repart de zéro.',
+    mount({ visual, choices }, api) {
+      const built = heights.map(() => 0)
+      visual.innerHTML = `<div class="cube-board">${tower(heights)}<div data-built></div></div>`
+      const draw = () => (visual.querySelector('[data-built]').innerHTML = tower(built))
+      draw()
+      choices.innerHTML = `<div class="gs-row">${built.map((_, i) => `<button class="btn btn-lg btn-secondary">+ ${i + 1}</button>`).join('')}<button class="btn btn-lg btn-primary">Valider</button></div>`
+      choices.querySelectorAll('button').forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (api.locked()) return
+            if (i < n) {
+              built[i] = (built[i] + 1) % 6
+              draw()
+              api.sfx.pop()
+            } else if (built.every((v, k) => v === heights[k])) api.correct(b)
+            else api.wrong(b, 'Compare la hauteur de chaque tour.')
+          }),
+      )
+    },
+  }
+}
+export default [
+  ['lettres', 'trois-ecritures', 'Trois écritures', '✍️', scripts, 'Reconnaître capitales, script et cursive.'],
+  ['lettres', 'jacques', 'Jacques a dit', '👂', jacques, 'Mémoriser une consigne en plusieurs étapes.'],
+  ['lettres', 'dictionnaire', 'Mes mots', '📚', vocab, 'Associer un mot ou une définition à son image.'],
+  ['logique', 'loto-sonore', 'Loto sonore', '🔊', loto, 'Distinguer des motifs sonores synthétiques.'],
+  ['logique', 'differences', 'La différence', '🔍', differences, 'Comparer deux grilles de dessins.'],
+  ['logique', 'tangram', 'Tangram', '🧩', tangram, 'Reconstituer un carré avec sept pièces.'],
+  ['logique', 'cubes', 'Les tours', '🧱', cubes, 'Reproduire des empilements de cubes.'],
+].map(([world, id, title, icon, make, skill], i) =>
+  game(
+    world,
+    id,
+    title,
+    icon,
+    ['pink', 'mint', 'sky', 'violet', 'sun', 'coral', 'teal'][i],
+    skill,
+    ['Découverte', 'Observer', 'Comparer', 'Mémoriser', 'Défi'],
+    make,
+  ),
+)

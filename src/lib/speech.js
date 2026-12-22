@@ -114,6 +114,7 @@ export function setVoice(uri) {
 
 export function stopSpeech() {
   epoch++
+  setTalking(-talking)
   synth?.cancel()
 }
 
@@ -223,7 +224,10 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     if (!canSpeak() || !spoken || globalThis.document?.hidden) return resolve(false)
     const busy = synth.speaking || synth.pending
     // Une nouvelle phrase annule aussi un silence en cours (voir pause()).
-    if (interrupt) epoch++
+    if (interrupt) {
+      epoch++
+      setTalking(-talking)
+    }
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
     const voice = voiceFor(lang)
@@ -240,10 +244,11 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     const duration = () => 2000 + (spoken.length * perChar) / (u.rate || 1)
     // Secours si le navigateur oublie de prévenir la fin de la phrase.
     let fallback = setTimeout(() => finish(true), 3000 + duration())
-    const startGuard = onStart ? setTimeout(() => begin(), 1500) : null
+    const startGuard = setTimeout(begin, 1500)
     function begin() {
-      if (started) return
+      if (done || started || mine !== epoch) return
       started = true
+      setTalking(1)
       clearTimeout(startGuard)
       clearTimeout(fallback)
       fallback = setTimeout(() => finish(true), duration())
@@ -255,12 +260,13 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
       live.delete(u)
       clearTimeout(fallback)
       clearTimeout(startGuard)
-      setTalking(-1)
+      if (started && mine === epoch) setTalking(-1)
       resolve(retry ? retry() : ok && mine === epoch)
     }
     u.onstart = begin
     u.onboundary = (e) => {
       begin()
+      if (!done && mine === epoch && e.name === 'word') talkListeners.forEach(fn => fn(true, 'word'))
       onBoundary?.(e)
     }
     u.onend = () => finish(true)
@@ -272,7 +278,6 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
       finish(false, () => sayOne(text, { rate, pitch, interrupt: false, onStart, onBoundary, lang }))
     }
 
-    setTalking(1)
     if (synth.paused) synth.resume()
     if (interrupt && busy) {
       synth.cancel()

@@ -1,3 +1,4 @@
+import { calm, lively } from './animation.js'
 // Confettis pour fêter les bonnes réponses.
 import confetti from 'canvas-confetti'
 
@@ -10,12 +11,13 @@ function originOf(el) {
 }
 
 export function burst(el) {
+  if (calm() || document.hidden) return
   confetti({
-    particleCount: 45,
+    particleCount: lively() ? 40 : 14,
     spread: 75,
     startVelocity: 32,
     scalar: 1.1,
-    ticks: 140,
+    ticks: 75,
     origin: originOf(el),
     colors: COLORS,
     disableForReducedMotion: true,
@@ -23,8 +25,23 @@ export function burst(el) {
 }
 
 export function celebrate() {
-  const opts = { particleCount: 90, spread: 80, startVelocity: 50, ticks: 220, colors: COLORS, disableForReducedMotion: true }
+  if (calm() || document.hidden) return
+  const opts = {
+    particleCount: lively() ? 70 : 30,
+    spread: 80,
+    startVelocity: 50,
+    ticks: 220,
+    colors: COLORS,
+    disableForReducedMotion: true,
+  }
   confetti({ ...opts, angle: 60, origin: { x: 0, y: 0.75 } })
   confetti({ ...opts, angle: 120, origin: { x: 1, y: 0.75 } })
-  setTimeout(() => confetti({ ...opts, particleCount: 60, spread: 120, origin: { x: 0.5, y: 0.35 } }), 350)
+  if (lively())
+    setTimeout(
+      () =>
+        lively() &&
+        !document.hidden &&
+        confetti({ ...opts, particleCount: 60, spread: 120, origin: { x: 0.5, y: 0.35 } }),
+      350,
+    )
 }

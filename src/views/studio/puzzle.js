@@ -1,3 +1,4 @@
+import { gesture } from '../../lib/animation.js'
 // Puzzle : on fait glisser chaque pièce à sa place (ou on la touche, puis on touche sa place).
 import { PUZZLE_DRAWINGS, drawingSvg } from '../../data/drawings.js'
 import { store } from '../../lib/store.js'
@@ -41,7 +42,7 @@ export function renderPuzzle(app, game) {
   const life = lifecycle()
 
   function start() {
-    const level = store.game(game.id).level
+    const level = store.practice ?? store.game(game.id).level
     const [cols, rows] = PUZZLE_GRIDS[level] ?? PUZZLE_GRIDS[1]
     const n = cols * rows
     const ghost = PUZZLE_GHOST[level]
@@ -66,7 +67,7 @@ export function renderPuzzle(app, game) {
     app.innerHTML = `
       <div class="screen studio puzzle-screen">
         ${studioTop(game, {
-          right: `${ghost === 'none' ? `<div class="puzzle-model" aria-label="Le modèle">${drawingSvg(drawing, { colored: true, scenic: true })}</div>` : ''}<div class="level-chip">${levelStars(level, game.levels)}</div>`,
+          right: `${ghost === 'none' ? `<div class="puzzle-model" aria-label="Le modèle">${drawingSvg(drawing, { colored: true, scenic: true })}</div>` : ''}<button type="button" aria-label="Choisir le niveau" class="level-chip">${levelStars(level, game.levels)}</button>`,
         })}
         <div class="puzzle-layout">
           <div class="puzzle-board" data-board style="--cols:${cols};--rows:${rows}">
@@ -105,6 +106,7 @@ export function renderPuzzle(app, game) {
     }
 
     function place(el, slot) {
+      const from = el.getBoundingClientRect()
       el.classList.remove('is-dragging', 'is-selected')
       el.style.translate = ''
       el.style.scale = ''
@@ -115,7 +117,8 @@ export function renderPuzzle(app, game) {
       selected = null
       placed++
       sfx.pop()
-      restartAnim(el, 'pop-in')
+      const to = slot.getBoundingClientRect()
+      gesture(el, [`translate(${from.left - to.left}px, ${from.top - to.top}px)`, 'translate(0px, 0px)'], .2)
       layoutTray()
       if (placed === n) complete()
     }

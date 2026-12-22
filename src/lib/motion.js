@@ -4,10 +4,8 @@
 // (réglage d'accessibilité), rien ne bouge.
 import { animate, stagger } from 'motion'
 
-const reducedQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
-
-/** Vrai quand l'appareil demande moins d'animations. */
-export const calm = () => reducedQuery?.matches ?? false
+import { calm } from './animation.js'
+export { calm }
 
 /** Ressort vif, sans rebond : la carte s'enfonce dès que le doigt la touche. */
 const PRESS = { type: 'spring', visualDuration: 0.12, bounce: 0 }
@@ -17,7 +15,7 @@ const RELEASE = { type: 'spring', visualDuration: 0.35, bounce: 0.5 }
 const ARRIVE = { type: 'spring', visualDuration: 0.45, bounce: 0.3 }
 
 /** Ce qui arrive en cascade quand un écran s'ouvre. */
-export const SCREEN_ITEMS = '.world-card, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
+export const SCREEN_ITEMS = '.trail > section, .quick-games > a, .daily-plan, .world-card, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
 
 // Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
 // Au plus tard après 1,5 s : une animation interrompue ne prévient pas toujours qu'elle a fini,
@@ -40,7 +38,7 @@ export function enter(root, selector = SCREEN_ITEMS) {
   if (!els.length) return
   // Cachés tout de suite : sinon ils clignotent avant leur tour dans la cascade.
   els.forEach((el) => (el.style.opacity = '0'))
-  const anim = animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(0.045, { startDelay: 0.04 }) })
+  const anim = animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(Math.min(.045, .36 / els.length), { startDelay: 0.04 }) })
   settle(anim, els, 1500 + els.length * 45) // le dernier de la cascade part plus tard
 }
 

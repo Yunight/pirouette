@@ -153,3 +153,15 @@ describe('changer de niveau', () => {
     expect(store.game('compter').level).toBe(after)
   })
 })
+
+it('un entraînement garde le niveau auto, le record et les récompenses', async () => {
+  const store = await openApp()
+  store.setLevel('rimes', 6)
+  store.practice = 1
+  expect(store.finishRound('rimes', 5, 5, 10)).toBe(0)
+  expect(store.game('rimes')).toMatchObject({ level: 6, best: 6 })
+  expect(store.state.stars).toBe(5)
+  store.practice = null
+  store.finishRound('rimes', 1, 5, 10)
+  expect(store.game('rimes')).toMatchObject({ level: 5, best: 6 })
+})

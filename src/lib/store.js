@@ -1,10 +1,12 @@
+import { scoped } from './profiles.js'
+import { recordConcept } from './review.js'
 // Sauvegarde de la progression dans le navigateur (localStorage).
 import { STICKERS } from '../data/stickers.js'
 import { nextPokemon } from '../data/pokemon.js'
 import { readyImages } from './pokemon-cache.js'
 import { pick } from './utils.js'
 
-const KEY = 'pirouette:v1'
+const KEY = scoped('pirouette:v1')
 const TOP_LEVEL = 10 // tous les jeux ont 10 niveaux
 
 const defaults = () => ({
@@ -73,6 +75,7 @@ globalThis.document?.addEventListener?.('visibilitychange', () => {
 })
 
 export const store = {
+  practice: null,
   get state() {
     return state
   },
@@ -97,14 +100,22 @@ export const store = {
   },
 
   setLevel(id, level) {
+    this.game(id).best = Math.max(this.game(id).best ?? 1, this.game(id).level, level)
     this.game(id).level = level
     this.game(id).streak = 0
     this.save()
   },
 
-  recordAnswer(id, firstTry) {
+  recordAnswer(id, firstTry, key) {
     const g = this.game(id)
     g.played++
+    recordConcept(g, key, firstTry, Date.now())
+    const day = Math.floor(Date.now() / 86400000)
+    const history = (g.history ??= [])
+    if (history[0]?.day !== day) history.unshift({ day, at: Date.now(), hits: 0, tries: 0 })
+    history.length = Math.min(history.length, 91)
+    history[0].tries++
+    history[0].hits += Number(firstTry)
     if (firstTry) g.firstTry++
     g.last = Date.now()
     this.save()
@@ -116,16 +127,22 @@ export const store = {
    * redescend discrètement si l'enfant a eu beaucoup de mal.
    * Renvoie +1, 0 ou -1.
    */
-  finishRound(id, firstTryCount, total, maxLevel) {
+  finishRound(id, firstTryCount, total, maxLevel, assisted=false) {
     const g = this.game(id)
     g.rounds++
     g.completedAt = Date.now()
     state.stars += firstTryCount
     let change = 0
+    g.best = Math.max(g.best ?? 1, g.level)
+    if (this.practice) {
+      this.save()
+      return 0
+    }
     if (firstTryCount >= total - 1 && g.level < maxLevel) {
       g.level++
+      g.best = Math.max(g.best ?? 1, g.level)
       change = 1
-    } else if (firstTryCount <= 2 && g.level > 1) {
+    } else if (!assisted && firstTryCount <= 2 && g.level > 1) {
       g.level--
       change = -1
     }
@@ -159,12 +176,14 @@ export const store = {
     const g = this.game(id)
     g.rounds++
     g.last = Date.now()
+    g.completedAt = g.last
     state.stars += stars
     let levelUp = 0
-    if (maxLevel) {
+    if (maxLevel && !this.practice) {
       g.streak = (g.streak ?? 0) + 1
       if (g.streak >= 2 && g.level < maxLevel) {
         g.level++
+        g.best = Math.max(g.best ?? 1, g.level)
         g.streak = 0
         levelUp = g.level
       }
