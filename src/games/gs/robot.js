@@ -24,12 +24,13 @@ export function board(l) {
 }
 function robot(l) {
   const { size, start, end, route, walls } = board(l)
-  const prompt = 'Guide le robot vers l’étoile.'
+  const direct = l === 1
+  const prompt = direct ? 'Touche une flèche pour aller vers l’étoile.' : 'Choisis les flèches pour aller vers l’étoile.'
   return {
     type: 'custom',
     key: [size, start, end, ...walls].join('-'),
     prompt,
-    speech: prompt + ' Choisis les flèches, puis touche le triangle.',
+    speech: direct ? prompt : prompt + ' Puis touche le bouton triangle.',
     mount({ visual, choices }, api) {
       let pos = start,
         running = false
@@ -39,47 +40,56 @@ function robot(l) {
           .map((i) => `<span>${i === pos ? '<b class="robot-player">🤖</b>' : i === end ? '⭐' : walls.includes(i) ? '🌳' : ''}</span>`)
           .join('')}</div>`)
       draw()
-      choices.innerHTML = `<div class="gs-row text-xl" data-plan></div><div class="gs-row robot-steps">${Object.keys(
-        moves,
-      )
-        .map((x) => `<button class="btn btn-lg btn-circle">${x}</button>`)
+      const arrows = Object.keys(moves)
+      const directions = ['Monter', 'Descendre', 'Aller à gauche', 'Aller à droite']
+      choices.innerHTML = `<div class="gs-row text-xl" data-plan></div><div class="gs-row robot-steps">${arrows
+        .map((arrow, i) => `<button class="btn btn-lg btn-circle" aria-label="${directions[i]}">${arrow}</button>`)
         .join('')}
-        <button class="btn btn-lg btn-circle" aria-label="Annuler">↩</button><button class="btn btn-lg btn-circle btn-primary" aria-label="Avancer">▶</button></div>`
+        ${direct ? '' : '<button class="btn btn-lg btn-circle" aria-label="Annuler la dernière flèche" data-undo>↩</button><button class="btn btn-lg btn-circle btn-primary" aria-label="Faire avancer le robot" data-go>▶</button>'}</div>`
       const plan = choices.querySelector('[data-plan]')
-      const update = () => (plan.textContent = steps.join('') + ' · '.repeat(route.length - steps.length))
+      const go = choices.querySelector('[data-go]')
+      const undo = choices.querySelector('[data-undo]')
+      const update = () => {
+        if (direct) return
+        plan.textContent = steps.join('') + ' · '.repeat(route.length - steps.length)
+        go.disabled = undo.disabled = steps.length === 0
+        api.instruction(steps.length === route.length ? 'Touche ▶ pour faire avancer le robot.' : prompt)
+      }
+      const run = async (button) => {
+        running = true
+        for (const step of steps) {
+          const [dx, dy] = moves[step]
+          const x = (pos % size) + dx
+          const y = Math.floor(pos / size) + dy
+          if (x < 0 || y < 0 || x >= size || y >= size || walls.includes(y * size + x)) break
+          const from = pos
+          pos = y * size + x
+          draw()
+          const grid = visual.querySelector('.robot-grid')
+          api.travel?.(grid.children[from], grid.querySelector('.robot-player'), .34)
+          await api.sleep(430)
+          if (!button.isConnected) return
+          if (pos === end) return api.correct(button)
+        }
+        api.wrong(button, direct ? 'Essaie une flèche qui va vers l’étoile.' : 'Enlève une flèche avec ↩ ou change le chemin.')
+        pos = start
+        draw()
+        running = false
+      }
       update()
-      choices.querySelectorAll('button').forEach(
-        (b, i) =>
-          (b.onclick = async () => {
-            if (api.locked() || running) return
-            if (i < 5) {
-              if (i === 4) steps.pop()
-              else if (steps.length < route.length) steps.push(Object.keys(moves)[i])
-              update()
-              return
-            }
-            if (!steps.length) return api.say('Touche une flèche.')
-            running = true
-            for (const step of steps) {
-              const [dx, dy] = moves[step],
-                x = (pos % size) + dx,
-                y = Math.floor(pos / size) + dy
-              if (x < 0 || y < 0 || x >= size || y >= size || walls.includes(y * size + x)) break
-              const from = pos
-              pos = y * size + x
-              draw()
-              const board = visual.querySelector('.robot-grid')
-              api.travel?.(board.children[from], board.querySelector('.robot-player'), .34)
-              await api.sleep(430)
-              if (!b.isConnected) return
-              if (pos === end) return api.correct(b)
-            }
-            api.wrong(b, 'Regarde le chemin. Change les flèches et réessaie.')
-            pos = start
-            draw()
-            running = false
-          }),
-      )
+      choices.querySelectorAll('.robot-steps button').forEach((button, i) => {
+        button.onclick = () => {
+          if (api.locked() || running) return
+          if (direct) {
+            steps[0] = arrows[i]
+            return run(button)
+          }
+          if (button === go) return run(button)
+          if (button === undo) steps.pop()
+          else if (steps.length < route.length) steps.push(arrows[i])
+          update()
+        }
+      })
     },
   }
 }
@@ -111,7 +121,7 @@ export default [
     '🤖',
     'sky',
     'Prévoir une suite de déplacements sur une grille.',
-    ['Grille de trois', 'Premiers obstacles', 'Détours', 'Grille de quatre', 'Grille de cinq'],
+    ['Une flèche pour avancer', 'Deux flèches puis le bouton triangle', 'Premiers obstacles', 'Chercher un détour', 'Grille de quatre', 'Plusieurs déplacements', 'Détours sur quatre cases', 'Grille de cinq', 'Chemin plus long', 'Plus d’obstacles'],
     robot,
   ),
   game(

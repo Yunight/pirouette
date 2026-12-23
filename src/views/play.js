@@ -97,7 +97,7 @@ export function renderPlay(app, id) {
     if (!ended || !(q?.zh || q?.en)) return ended
     return (await pause()) && listen(q, false)
   }
-  const speakPrompt = () => current && speak(current.q.speech, current.q)
+  const speakPrompt = () => current && speak(current.instruction ?? current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
     mascot.mood('love', 700)
@@ -118,6 +118,10 @@ export function renderPlay(app, id) {
     sfx,
     alive: () => alive,
     locked: () => !current || current.locked,
+    instruction(text) {
+      current.instruction = text
+      promptEl.textContent = typo(text)
+    },
     correct: (el) => onCorrect(el),
     wrong: (el, msg) => onWrong(el, msg),
   }
@@ -196,8 +200,7 @@ export function renderPlay(app, id) {
       else speakPrompt()
     })
 
-    // Une seule phrase : la voix ne s'arrête pas entre la présentation et la question.
-    speak(first ? `${game.intro} ${q.speech}` : q.speech, q)
+    speakPrompt()
   }
 
   async function onCorrect(el) {
@@ -248,7 +251,7 @@ export function renderPlay(app, id) {
     sfx.wrong()
     mascot.mood('oops')
     const help = !message && store.mode!=="challenge" && hint(id,q)
-    if (help) promptEl.textContent = (q.reveal && !store.state.settings.voice ? q.reveal + ' · ' : '') + help
+    if (message && q.type === 'custom') promptEl.textContent = typo(message)
     const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 

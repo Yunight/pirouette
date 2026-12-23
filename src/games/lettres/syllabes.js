@@ -37,8 +37,9 @@ export default {
     return {
       key: item.w,
       kind: 'clap',
-      prompt: 'Combien de syllabes ? Tape dans tes mains',
-      speech: `Combien de syllabes dans le mot | ${item.w} ? Tape dans tes mains !`,
+      prompt: 'Écoute le mot. Touche le nombre de syllabes.',
+      speech: `Écoute : | ${item.w}. | Tape une fois pour chaque morceau du mot, puis touche le nombre.`,
+      reveal: `${item.w} · Touche le nombre de syllabes.`,
       again: `${item.w}.`,
       visual: `<div class="picture">
           ${earOnly ? '' : `<span class="emoji-xl">${item.e}</span>`}
@@ -61,7 +62,7 @@ export default {
         const claps = zones.visual.querySelector('[data-claps]')
         let running = false
         btn?.addEventListener('click', async () => {
-          if (running) return
+          if (running || api.locked()) return
           running = true
           claps.innerHTML = ''
           // Le mot part d'un seul souffle, syllabe par syllabe : on tape à chaque syllabe dite.

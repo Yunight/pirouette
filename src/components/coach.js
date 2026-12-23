@@ -17,10 +17,12 @@ export function demo(root, game, q) {
   const box = document.createElement('dialog')
   box.className = 'modal'
   const choice = q.choices?.find((c) => c.value === q.answer)
-  const pattern = patterns[game.id]
+  const pattern = game.id === 'robot' && !root.querySelector('.robot-steps [data-go]')
+    ? ['🤖', '➡️', '⭐', 'Touche une flèche pour faire un pas vers l’étoile.']
+    : patterns[game.id]
   const order = q.order
   const explain =
-    pattern?.[4] ??
+    pattern?.at(-1) ??
     (order
       ? 'Touche les cartes dans l’ordre pour remplir les cases.'
       : (hint(game.id, q) ?? (choice ? 'Écoute la question, puis touche la bonne carte.' : game.intro)))
@@ -30,7 +32,7 @@ export function demo(root, game, q) {
     <button class="btn btn-lg rounded-full btn-primary">À moi !</button></form>`
   box.querySelector('[data-explain]').textContent = explain
   const area = box.querySelector('.coach-cards')
-  const steps = pattern?.slice(0, 4) ?? order ?? (choice ? [choice.label] : [game.icon])
+  const steps = pattern?.slice(0, -1) ?? order ?? (choice ? [choice.label] : [game.icon])
   for (const step of steps) {
     const card = document.createElement('span')
     card.className = 'gs-slot'

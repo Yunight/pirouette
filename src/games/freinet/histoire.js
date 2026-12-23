@@ -41,16 +41,17 @@ function ordering(story, { given, extra = null }) {
   const steps = story.steps
   const n = steps.length
   const cards = shuffle([...steps.slice(given).map(([e], i) => ({ id: `s${given + i}`, html: card(e), aria: steps[given + i][1] })), ...(extra ? [{ id: 'intrus', html: card(extra), aria: 'une autre image' }] : [])])
+  const prompt = given ? 'Touche l’image qui vient ensuite.' : 'Touche la première image de l’histoire.'
   return {
     type: 'custom',
     key: story.id,
     answer: story.id,
-    prompt: given ? "Continue l'histoire : <b>qu'est-ce qui vient ensuite ?</b>" : "Remets l'histoire <b>dans l'ordre</b>",
+    prompt,
     speech: given
-      ? `Voici le début de l'histoire : ${steps[0][1]}. | Remets la suite dans l'ordre.`
+      ? `${steps[0][1]}. | ${prompt}`
       : extra
-        ? "Remets l'histoire dans l'ordre. | Attention, une image n'est pas de cette histoire !"
-        : "Remets l'histoire dans l'ordre. | Qu'est-ce qui se passe d'abord ?",
+        ? `${prompt} | Une image n’est pas de cette histoire.`
+        : prompt,
     success: `Bravo ! ${tell(steps)}`,
     mount(zones, api) {
       zones.visual.innerHTML = `<div class="st-zone"><div class="st-strip st-${n}">${slots(n, {
@@ -67,7 +68,11 @@ function ordering(story, { given, extra = null }) {
         order: steps.map((_, i) => `s${i}`),
         given,
         placed: (c) => c.html,
-        said: (c, i) => `${LINK(i, n)}, ${steps[i][1]}.`,
+        said: (c, i) => {
+          const instruction = 'Touche l’image qui vient ensuite.'
+          api.instruction(instruction)
+          return `${LINK(i, n)}, ${steps[i][1]}. | ${instruction}`
+        },
         wrong: (c, i) =>
           c.id === 'intrus'
             ? "Cette image n'est pas de l'histoire !"

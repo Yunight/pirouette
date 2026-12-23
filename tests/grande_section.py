@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     keys = p.locator(".robot-steps button")
     assert keys.last.bounding_box()["y"] + keys.last.bounding_box()["height"] <= 568
     keys.nth({-3: 0, 3: 1, -1: 2, 1: 3}[delta]).tap()
-    keys.last.tap()
+    expect(keys).to_have_count(4)
     p.wait_for_function("JSON.parse(localStorage['pirouette:v1']).games.robot.played === 1")
 
     p.set_viewport_size(dict(width=768, height=1024))

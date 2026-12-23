@@ -68,6 +68,7 @@ describe('les cartes à ranger', () => {
         const place = (card) => q.success.indexOf(card.label)
         const inOrder = screen.cards().filter((c) => c.label !== 'une autre image').sort((a, b) => place(a) - place(b))
         for (const card of inOrder) screen.tap(card)
+        expect(api.instructions).toEqual(Array(inOrder.length - 1).fill("Touche l’image qui vient ensuite."))
         expect(api.wrongs, q.success).toEqual([])
         expect(api.corrects, q.success).toBe(1)
       }

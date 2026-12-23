@@ -72,10 +72,12 @@ export function fakeApi() {
   const api = {
     wrongs: [],
     said: [],
+    instructions: [],
     corrects: 0,
     locked: () => api.corrects > 0,
     alive: () => true,
     say: (text) => api.said.push(text),
+    instruction: (text) => api.instructions.push(text),
     sfx: { pop() {}, unpop() {}, tap() {} },
     wrong: (_, message) => api.wrongs.push(message),
     correct: () => api.corrects++,

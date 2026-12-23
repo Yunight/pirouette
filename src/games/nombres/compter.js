@@ -118,7 +118,7 @@ export default {
         ? `Attention, il y a aussi des ${other.p} ! | Combien y a-t-il | ${de(obj.p)} ?`
         : flash
           ? `Regarde vite ! | Combien | ${de(obj.p)} ?`
-          : `Combien y a-t-il | ${de(obj.p)} ?`,
+          : `Combien y a-t-il | ${de(obj.p)} ?${level === 1 ? " Tu peux toucher les objets un par un pour compter." : ""}`,
       again: `Combien | ${de(obj.p)} ?`,
       visual: flash
         ? `<div class="count-zone frame-flash" data-flash>${rowsHtml(n, obj.e)}<p class="frame-again">👀 Touche pour revoir</p></div>`

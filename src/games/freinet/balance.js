@@ -58,7 +58,7 @@ const answerButtons = (objs) =>
   objs.map((o, i) => `<button type="button" class="choice kind-ball pal-${i}" data-o="${o.id}" aria-label="${o.n}">${look(o)}</button>`).join('')
 
 /** On pèse soi-même : on touche une boule pour la poser sur la balance (ou la reprendre). */
-function workbench(zones, api, objs, { onAnswer, ask = true }) {
+function workbench(zones, api, objs, { onAnswer, ask = true, askHeavy }) {
   const pans = [null, null]
   zones.visual.innerHTML = `<div class="bal-zone">
     ${balance(null, null)}
@@ -86,6 +86,13 @@ function workbench(zones, api, objs, { onAnswer, ask = true }) {
     }
     api.sfx.pop()
     render()
+    if (ask && pans.every(Boolean)) {
+      const instruction = askHeavy
+        ? 'Touche la réponse pour l’objet le plus lourd.'
+        : 'Touche la réponse pour l’objet le plus léger.'
+      api.instruction(instruction)
+      api.say(instruction)
+    }
   })
   bal.addEventListener('click', (e) => {
     const p = e.target.closest('[data-pan]')
@@ -200,13 +207,14 @@ export default {
         type: 'custom',
         key: big.id + small.id,
         answer: target.id,
-        prompt: askHeavy ? 'Pèse-les ! Quel objet est <b>le plus lourd</b> ?' : 'Pèse-les ! Quel objet est <b>le plus léger</b> ?',
-        speech: `Pose-les sur la balance. | Quel objet est ${askHeavy ? 'le plus lourd' : 'le plus léger'} ?`,
+        prompt: `Touche les deux objets pour les peser. Cherche ${askHeavy ? 'le plus lourd' : 'le plus léger'}.`,
+        speech: `Touche les deux objets près de la balance pour les peser. | Puis choisis ${askHeavy ? 'le plus lourd' : 'le plus léger'} parmi les réponses.`,
         success: askHeavy
           ? `${capitalize(small.n)} est ${small.f ? 'petite, mais elle est plus lourde' : 'petit, mais il est plus lourd'} que ${big.n} !`
           : `${capitalize(big.n)} est ${big.f ? 'grosse, mais elle est plus légère' : 'gros, mais il est plus léger'} que ${small.n} !`,
         mount(zones, api) {
           workbench(zones, api, objs, {
+            askHeavy,
             onAnswer: (id, btn) =>
               id === target.id ? api.correct(btn) : api.wrong(btn, 'Attention, la taille peut tromper ! Pose-les sur la balance.'),
           })
@@ -249,11 +257,12 @@ export default {
       type: 'custom',
       key: objs.map((o) => o.id).join(''),
       answer: target.id,
-      prompt: askHeavy ? 'Pèse les boules. Laquelle est <b>la plus lourde</b> ?' : 'Pèse les boules. Laquelle est <b>la plus légère</b> ?',
-      speech: `Touche une boule pour la poser sur la balance. | Laquelle est ${askHeavy ? 'la plus lourde' : 'la plus légère'} ?`,
+      prompt: `Touche deux boules pour les peser. Cherche ${askHeavy ? 'la plus lourde' : 'la plus légère'}.`,
+      speech: `Touche deux boules près de la balance pour les peser. | Puis cherche ${askHeavy ? 'la plus lourde' : 'la plus légère'}.`,
       success: `C'est ${target.n} : ${askHeavy ? 'la plus lourde' : 'la plus légère'} !`,
       mount(zones, api) {
         workbench(zones, api, objs, {
+          askHeavy,
           onAnswer: (id, btn) => (id === target.id ? api.correct(btn) : api.wrong(btn, 'Ce n’est pas celle-là. Pèse-les sur la balance pour voir !')),
         })
       },

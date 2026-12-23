@@ -77,8 +77,8 @@ export default {
       type: 'custom',
       key: `${k}:${per}`,
       answer: per,
-      prompt: `Partage les <b class="text-primary text-3xl align-middle">${total}</b> ${treat.e} : chacun pareil !`,
-      speech: `Partage | ${what(total)} entre ${k} amis. Chacun doit en avoir autant ! ${rest ? 'Attention, il en restera peut-être. ' : ''}Touche un ami pour lui en donner.`,
+      prompt: `Touche un ami pour lui donner ${treat.e}.`,
+      speech: `Touche un ami pour lui donner une chose. Chacun doit en avoir autant. ${rest ? 'Il peut en rester. ' : ''}Quand tu as fini, touche « Vérifier ».`,
       again: `${what(total)}, pour ${k} amis.`,
       success: rest
         ? `Chacun a ${what(per)}, et il en reste ${nb(rest, treat.f)} qu'on ne peut pas partager !`
@@ -101,7 +101,7 @@ export default {
               )
               .join('')}</div>
           </div>`
-        zones.choices.innerHTML = `<div class="flex justify-center"><button type="button" class="btn btn-success btn-xl rounded-full shadow-pop text-white text-2xl px-10" data-validate>${icon('check')} C'est partagé !</button></div>`
+        zones.choices.innerHTML = `<div class="flex justify-center"><button type="button" class="btn btn-success btn-xl rounded-full shadow-pop text-white text-2xl px-10" data-validate>${icon('check')} Vérifier</button></div>`
 
         const pile = zones.visual.querySelector('.share-pile')
         const plates = [...zones.visual.querySelectorAll('.share-plate')]
@@ -135,6 +135,7 @@ export default {
             api.say(String(count[i]), { rate: 1 })
           }
           show(i)
+          api.instruction(left === 0 ? 'Même nombre pour tous ? Touche « Vérifier ».' : 'Touche un ami pour lui en donner un de plus.')
         })
 
         validate.addEventListener('click', () => {

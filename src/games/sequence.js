@@ -19,6 +19,8 @@ export function mountSequence({ zones, api, cards, order, given = 0, cls = '', p
     .join('')}</div>`
   let step = given
   let misses = 0
+  const currentSlot = () => zones.visual.querySelector(`[data-slot="${step}"]`)
+  currentSlot()?.classList.add('is-next')
 
   const hint = () => {
     const i = cards.findIndex((c, k) => c.id === order[step] && !used.has(k))
@@ -41,14 +43,17 @@ export function mountSequence({ zones, api, cards, order, given = 0, cls = '', p
     btn.disabled = true
     btn.classList.add('is-used')
     zones.choices.querySelectorAll('.is-hint').forEach((b) => b.classList.remove('is-hint'))
-    const slot = zones.visual.querySelector(`[data-slot="${step}"]`)
+    const slot = currentSlot()
     if (slot) {
       slot.innerHTML = placed(card, step)
+      slot.classList.remove('is-next')
       slot.classList.add('is-filled')
       if (slot.classList.contains?.('gs-slot')) api.travel?.(btn, slot)
     }
     step++
     if (step >= order.length) return api.correct(btn)
+    misses = 0
+    currentSlot()?.classList.add('is-next')
     api.sfx.pop()
     const words = said?.(card, step - 1)
     if (words) api.say(words, { rate: 1 })

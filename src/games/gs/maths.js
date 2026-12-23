@@ -10,13 +10,14 @@ function order(l, money) {
   const model = money
     ? `🧸 ${a} €${b ? ' + 🎈 ' + b + ' €' : ''}`
     : icons.map((x, i) => target[i] + ' ' + x).join(' · ')
-  const prompt = money ? 'Paie le prix exact.' : 'Prépare la pizza.'
+  const prompt = money ? 'Touche les pièces pour payer.' : 'Touche les ingrédients de la recette.'
   const speech =
     prompt +
     ' ' +
     (money
       ? `Le nounours coûte ${a} euro${a > 1 ? 's' : ''}.${b ? ' Ajoute un ballon à ' + b + (b > 1 ? ' euros.' : ' euro.') : ''}`
-      : icons.map((x, i) => target[i] + ' ' + foods[x]).join(' | '))
+      : icons.map((x, i) => target[i] + ' ' + foods[x]).join(' | ')) +
+    ' Puis touche « Vérifier ».'
   return {
     key: model,
     type: 'custom',
@@ -32,7 +33,7 @@ function order(l, money) {
       render()
       choices.innerHTML = `<div class="gs-row">${icons.map((x) => `<button class="btn btn-xl btn-secondary">${x}</button>`).join('')}
         <button class="btn btn-lg" aria-label="Retirer le dernier">↩</button>
-        <button class="btn btn-primary btn-lg">Valider</button></div>`
+        <button class="btn btn-primary btn-lg">Vérifier</button></div>`
       choices.querySelectorAll('button').forEach(
         (el, i) =>
           (el.onclick = () => {
@@ -70,12 +71,13 @@ function grid(l, mirror) {
   const model = Array.from({ length: rows * cols }, () => pick(colors))
   if (model.every((c) => c === colors[0])) model[0] = colors[1]
   const target = model.map((_, i) => model[mirror ? i - (i % cols) + cols - 1 - (i % cols) : i])
-  const prompt = mirror ? 'Complète le miroir.' : 'Recopie la construction.'
+  const prompt = mirror ? 'Fais le reflet à droite.' : 'Refais le dessin à droite.'
   return {
     key: model.join(''),
     type: 'custom',
     prompt,
-    speech: prompt + ' Touche une case pour changer sa couleur.',
+    speech: prompt + (mirror ? ' Commence par les cases près du milieu.' : ' Regarde les couleurs à gauche.') +
+      ' Touche une case à droite pour changer sa couleur.',
     mount({ visual, choices }, api) {
       const cells = target.map(() => colors[0])
       visual.innerHTML = `<div class="copy-grid" style="--cols:${cols}">${model

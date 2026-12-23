@@ -4182,6 +4182,10 @@ html[data-nav='back']::view-transition-new(screen) {
     display: inline-grid;
     place-items: center;
   }
+  .seq-slot.is-next {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
   .seq-slot.is-filled > * {
     animation: pop-in 0.35s both;
   }

@@ -19,9 +19,9 @@ function missing(l) {
     objects.filter((x) => !row.includes(x)),
     2 + Math.floor(l / 3),
   )
-  q.prompt = 'Observe, puis cache les objets.'
-  q.speech = 'Observe bien. Touche le bouton quand tu es prêt. Qui aura disparu ?'
-  q.onMount = ({ visual, choices }) => {
+  q.prompt = 'Regarde les objets, puis touche « Cacher ».'
+  q.speech = q.prompt
+  q.onMount = ({ visual, choices }, api) => {
     const panel = choices.firstElementChild
     panel.style.display = 'none'
     const hide = document.createElement('button')
@@ -32,6 +32,9 @@ function missing(l) {
       hide.remove()
       panel.style.display = ''
       visual.innerHTML = picture(row.map((x) => (x === lost ? '❓' : x)).join(' '))
+      const instruction = 'Touche l’objet qui a disparu.'
+      api.instruction(instruction)
+      api.say(instruction)
     }
   }
   return q
@@ -54,12 +57,12 @@ function note(i) {
 function rhythm(l) {
   const palette = tones.slice(0, 2 + Math.floor(l / 3))
   const order = Array.from({ length: 2 + Math.floor(l / 2) }, () => pick(palette))
-  const prompt = 'Écoute, puis refais la musique.'
+  const prompt = 'Touche la note pour commencer.'
   return {
     type: 'custom',
     key: order.join(''),
     prompt,
-    speech: prompt + ' Touche la note pour commencer.',
+    speech: prompt,
     mount({ visual, choices }, api) {
       visual.innerHTML = '<button class="btn btn-lg btn-primary">🎵 Écouter</button>'
       const play = visual.querySelector('button')
@@ -74,6 +77,7 @@ function rhythm(l) {
       play.onclick = async () => {
         if (api.locked()) return
         play.disabled = true
+        api.instruction('Regarde les couleurs qui s’allument.')
         step = 0
         keys.forEach((b) => (b.disabled = true))
         for (const x of order) {
@@ -82,7 +86,11 @@ function rhythm(l) {
           await api.sleep(680 - l * 15)
         }
         play.disabled = false
+        play.textContent = '🎵 Réécouter'
         keys.forEach((b) => (b.disabled = false))
+        const instruction = 'À toi ! Touche les couleurs dans le même ordre.'
+        api.instruction(instruction)
+        api.say(instruction)
       }
       keys.forEach(
         (b, i) =>
@@ -101,7 +109,7 @@ function rhythm(l) {
 function sort(l) {
   const names = sample(Object.keys(groups), Math.min(4, 2 + Math.floor(l / 4)))
   const items = shuffle(names.flatMap((n) => sample(groups[n], 1 + Math.floor((l - 1) / 3))))
-  const prompt = 'Range chaque objet dans son panier.'
+  const prompt = 'Touche le panier qui va avec cet objet.'
   return {
     type: 'custom',
     key: items.join(''),
