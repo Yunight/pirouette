@@ -44,7 +44,7 @@ export default {
             ? `<span class="wagon pal-${i % 6}">${v}</span>`
             : filled
               ? `<span class="wagon wagon-found pop-in">${v}</span>`
-              : `<span class="wagon wagon-missing">?</span>`,
+              : `<span class="wagon wagon-missing">?<i class="hint-ring"></i></span>`,
         )
         .join('')}</div>`
     return {

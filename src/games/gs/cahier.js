@@ -100,6 +100,7 @@ function write(l) {
       }
       show()
       let pointer,
+        toPaper, // la place de la feuille à l'écran, mesurée au début de chaque trait
         stroke,
         length = 0,
         last
@@ -108,7 +109,7 @@ function write(l) {
         const point = svg.createSVGPoint()
         point.x = e.clientX
         point.y = e.clientY
-        const p = point.matrixTransform(svg.getScreenCTM().inverse())
+        const p = point.matrixTransform(toPaper)
         if (last) length += Math.hypot(last.x - p.x, last.y - p.y)
         last = p
         stroke.points.appendItem(p)
@@ -119,6 +120,7 @@ function write(l) {
         if (pointer != null || api.locked()) return
         pointer = e.pointerId
         svg.setPointerCapture(pointer)
+        toPaper = svg.getScreenCTM().inverse()
         stroke = document.createElementNS(svg.namespaceURI, 'polyline')
         ink.append(stroke)
         last = null
