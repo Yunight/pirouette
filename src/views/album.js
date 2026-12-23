@@ -17,20 +17,22 @@ export function renderAlbum(app, tab) {
 
   app.innerHTML = `
     <div class="screen">
-      <header class="topbar">
+      <header class="topbar album-top">
         ${backButton('#/', 'Accueil')}
         <h1 class="world-heading">📒 Mon album</h1>
-        <span class="badge badge-xl badge-primary font-bold">${n} / ${total}</span>
+        <nav class="album-tabs" aria-label="Pages de l'album">
+          <a href="#/album" class="album-tab ${isPoke ? '' : 'is-on'}" ${isPoke ? '' : 'aria-current="page"'}>
+            <span aria-hidden="true">🦄</span> Autocollants
+          </a>
+          <a href="#/album/pokemon" class="album-tab ${isPoke ? 'is-on' : ''}" ${isPoke ? 'aria-current="page"' : ''}>
+            <span aria-hidden="true">⚡</span> Pokémon
+          </a>
+        </nav>
       </header>
-      <nav class="album-tabs" aria-label="Pages de l'album">
-        <a href="#/album" class="album-tab ${isPoke ? '' : 'is-on'}" ${isPoke ? '' : 'aria-current="page"'}>
-          <span aria-hidden="true">🦄</span> Autocollants <b>${stickers.size}</b>
-        </a>
-        <a href="#/album/pokemon" class="album-tab ${isPoke ? 'is-on' : ''}" ${isPoke ? 'aria-current="page"' : ''}>
-          <span aria-hidden="true">⚡</span> Pokémon <b>${pokemon.size}</b>
-        </a>
-      </nav>
-      <progress class="progress progress-primary h-4 w-full bg-white" value="${n}" max="${total}"></progress>
+      <div class="album-progress">
+        <progress class="progress progress-accent h-4 flex-1 bg-white" value="${n}" max="${total}" aria-label="Album rempli"></progress>
+        <span>${n} / ${total}</span>
+      </div>
       ${isPoke ? pokemonPage(pokemon) : stickerPage(stickers)}
     </div>
     <dialog class="modal" data-poke-dialog>
@@ -54,7 +56,7 @@ function stickerPage(owned) {
     <main class="album-grid">
       ${STICKERS.map((s, i) =>
         owned.has(s.id)
-          ? `<button type="button" class="sticker" data-id="${s.id}" style="--r:${((i * 37) % 15) - 7}deg; --i:${i}" aria-label="${s.n}">${s.e}</button>`
+          ? `<button type="button" class="sticker" data-id="${s.id}" style="--r:${((i * 37) % 15) - 7}deg" aria-label="${s.n}">${s.e}</button>`
           : '<div class="sticker sticker-empty" aria-hidden="true">?</div>',
       ).join('')}
     </main>`

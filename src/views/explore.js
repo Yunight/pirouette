@@ -13,7 +13,7 @@ export function renderExplore(app, game) {
   const isAbc = game.id === 'abecedaire'
   const keys = isAbc ? ALPHABET : Array.from({ length: 30 }, (_, i) => i + 1)
 
-  const chantLabel = `${icon('music')} ${isAbc ? "Écoute l'alphabet" : 'Compte avec moi'}`
+  const chantLabel = `${icon('music')} <span class="chant-text">${isAbc ? "Écoute l'alphabet" : 'Compte avec moi'}</span>`
   app.innerHTML = `
     <div class="screen">
       <header class="topbar">

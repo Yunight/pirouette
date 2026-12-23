@@ -49,15 +49,17 @@ export function refresh() {
   }
   const from = shown
   shown = hash
+  // En revenant, l'écran est déjà connu : il glisse d'un bloc, sans refaire sa cascade de cartes.
+  const arrive = !from || depth(hash) >= depth(from)
   // Passage en douceur d'un écran à l'autre (View Transitions), là où la tablette le permet.
-  if (!from || from === hash || calm() || !document.startViewTransition) return show(hash)
+  if (!from || from === hash || calm() || !document.startViewTransition) return show(hash, arrive)
   const a = depth(from)
   const b = depth(hash)
   document.documentElement.dataset.nav = b > a ? 'forward' : b < a ? 'back' : 'fade'
-  document.startViewTransition(() => show(hash))
+  document.startViewTransition(() => show(hash, arrive))
 }
 
-function show(hash) {
+function show(hash, arrive) {
   if (typeof cleanup === 'function') cleanup()
   cleanup = null
   stopSpeech()
@@ -66,7 +68,7 @@ function show(hash) {
     if (m) {
       window.scrollTo(0, 0)
       cleanup = view(app, ...m.slice(1)) || null
-      enter(app)
+      if (arrive) enter(app)
       return
     }
   }

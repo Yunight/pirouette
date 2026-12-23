@@ -1,0 +1,73 @@
+"""Fluidité : rien ne redessine l'écran en boucle, et le dessin libre reste juste après « annuler ».
+Lancer sur le build de production avec le même environnement que parcours.py."""
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
+
+# Une animation sans fin doit se limiter à transform et opacity, sur un élément entier (pas un morceau
+# de SVG) : la carte graphique s'en charge alors seule.
+LOOPS = """() => document.getAnimations()
+  .filter(a => a.effect.getComputedTiming().iterations === Infinity)
+  .filter(a => a.effect.target.ownerSVGElement || a.effect.getKeyframes().some(k => Object.keys(k).some(p =>
+    !['transform','opacity','offset','computedOffset','easing','composite'].includes(p))))
+  .map(a => a.animationName)"""
+PIXELS = """() => { const c = document.querySelector('[data-canvas]')
+  return Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 4 !== 3)) }"""
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    p = browser.new_page(viewport=dict(width=1024, height=768))
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.goto(url)
+    p.locator("[data-start]").click()
+    p.locator("[data-skip]").click()
+    for name, selector in [("", ".home"), ("jeu/compter", ".choice"), ("jeu/train", ".wagon-missing"),
+                           ("jeu/suites", ".cell-missing"), ("jeu/lettre-cachee", ".slot-missing")]:
+        p.evaluate("name=>location.hash='#/'+name", name)
+        p.locator(selector).first.wait_for()
+        assert p.evaluate(LOOPS) == [], (name, p.evaluate(LOOPS))
+
+    p.evaluate("location.hash='#/jeu/dessin'")
+    p.locator("[data-canvas]").wait_for()
+    p.wait_for_timeout(600)
+    box = p.locator("[data-canvas]").bounding_box()
+
+    def stroke(i):
+        y = box["y"] + 10 + (i * 37) % (box["height"] - 20)
+        p.mouse.move(box["x"] + 10, y)
+        p.mouse.down()
+        p.mouse.move(box["x"] + box["width"] / 2, box["y"] + 20 + i * 5, steps=4)
+        p.mouse.move(box["x"] + box["width"] - 10, y, steps=4)
+        p.mouse.up()
+
+    for i in range(34):
+        if i % 9 == 0:
+            p.locator("[data-color]").nth(i // 9 * 3).click()
+        if i == 20:
+            p.locator("[data-stamp]").first.click()
+        if i == 23:
+            p.locator("[data-color='arc-en-ciel']").click()
+        stroke(i)
+    for _ in range(16):
+        p.locator("[data-undo]").click()
+    stroke(40)
+    p.locator("[data-undo]").click()
+    p.wait_for_timeout(800)
+    kept = len(json.loads(p.evaluate("localStorage['pirouette:dessin']")))
+    assert kept == 18, kept
+    before = p.evaluate(PIXELS)
+    # Rouvert, le dessin est refait trait par trait : il doit être le même.
+    p.evaluate("location.hash='#/'")
+    p.locator(".home").wait_for()
+    p.evaluate("location.hash='#/jeu/dessin'")
+    p.locator("[data-canvas]").wait_for()
+    p.wait_for_timeout(600)
+    after = p.evaluate(PIXELS)
+    assert len(before) == len(after) and any(v != 255 for v in after)
+    wrong = sum(abs(a - b) > 8 for a, b in zip(before, after))
+    assert wrong == 0, wrong
+    assert not errors, errors
+    browser.close()

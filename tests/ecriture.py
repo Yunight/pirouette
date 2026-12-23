@@ -13,9 +13,12 @@ with sync_playwright() as pw:
     p.evaluate("location.hash='#/jeu/ecriture'")
     p.locator('.pen-paper').wait_for()
     for group,n in [('lower',26),('upper',26),('digits',10),('fancy',26)]:
+        p.locator('[data-pick]').click()
         p.locator(f'[data-alphabet={group}]').click()
+        p.locator('[data-close]').click()
         assert p.locator('[data-char]').count()==n
         for i in range(n):
+            p.locator('[data-pick]').click()
             p.locator('[data-char]').nth(i).click()
             result=p.evaluate("""()=>{
               const svg=document.querySelector('.pen-paper')

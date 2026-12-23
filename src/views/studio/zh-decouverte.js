@@ -24,7 +24,7 @@ export function renderZhDiscovery(app, game) {
   // Les nombres ont deux pages : de 1 à 10, puis de 11 à 20.
   const pages = numbers ? [ZH_NUMBERS, ZH_TEENS] : [ZH_COLORS]
   let items = pages[0]
-  const chantLabel = `${icon('music')} ${numbers ? 'Compte en chinois' : 'Toutes les couleurs'}`
+  const chantLabel = `${icon('music')} <span class="chant-text">${numbers ? 'Compte en chinois' : 'Toutes les couleurs'}</span>`
   let token = 0
 
   const keys = () =>

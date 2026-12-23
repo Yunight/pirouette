@@ -16,7 +16,7 @@ export default {
   world: 'nombres',
   title: 'Les additions',
   icon: '➕',
-  tile: 'tile-sky',
+  tile: 'tile-mint',
   levels: 10,
   skill: 'Ajouter deux petites quantités, puis lire et calculer une addition écrite (2 + 3).',
   levelInfo: [
