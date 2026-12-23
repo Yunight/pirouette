@@ -15,6 +15,9 @@ function ac() {
   return ctx
 }
 
+/** Le même son que les bruitages, pour la voix enregistrée (déjà débloqué par le premier geste). */
+export const audioContext = () => ac()
+
 /** À appeler lors du premier geste de l'enfant (obligatoire sur iPad). */
 export function unlockAudio() {
   // iPad (Safari 16.4+) : les bruitages jouent même quand la tablette est en mode silencieux.

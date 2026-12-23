@@ -8,6 +8,7 @@ import { GAMES_BY_ID } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
 import { englishVoice, pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { useClips } from '../lib/clips.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
 import { nb, palettes, pick, sleep, typo } from '../lib/utils.js'
@@ -37,6 +38,7 @@ export function renderPlay(app, id) {
   store.touch(id)
   if (game.explore) return renderExplore(app, game)
 
+  useClips(id)
   let alive = true
   const timers = new Set()
   const later = (fn, ms) => {
@@ -390,5 +392,6 @@ export function renderPlay(app, id) {
     timers.forEach(clearTimeout)
     mascot.destroy()
     stopSpeech()
+    useClips(null)
   }
 }

@@ -187,7 +187,13 @@ française la plus fluide : d'abord une voix « naturelle » (neuronale), puis u
 Une consigne est une seule phrase, avec au plus un petit silence avant le mot important, et les
 comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 
-Les meilleures voix dépendent du navigateur :
+**« Tape les syllabes » a sa propre voix enregistrée** (essai) : la voix « Maîtresse », faite avec
+Qwen3-TTS. L'appli enchaîne des morceaux enregistrés (`src/lib/clips.js`). S'il en manque un seul
+pour une phrase, ou si le son ne se charge pas, la voix de l'appareil dit la phrase entière. Pour
+changer ce que dit le jeu, compléter `scripts/voix/morceaux.mjs`, puis lancer `enregistrer.py` et
+`paquet.py` du même dossier.
+
+Les meilleures voix de l'appareil dépendent du navigateur :
 
 - **Windows** : Microsoft Edge propose des voix naturelles (Denise, Henri…), bien plus fluides
   que les voix intégrées à Windows (Hortense, Julie, Paul). Il faut une connexion internet.
