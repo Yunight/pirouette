@@ -56,8 +56,28 @@ with sync_playwright() as pw:
         route("histoires","[data-mission]")
         p.locator("[data-book='1']").click()
         expect(p.locator("[data-mission]")).to_have_attribute("href","#/jeu/panier")
+    p.set_viewport_size(dict(width=1280, height=680))
+    route("maison", ".house-scene")
+    p.get_by_role("button", name="Noël", exact=True).tap()
+    expect(p.locator(".house-garland")).to_be_visible()
+    p.locator("[data-category='objects']").tap()
+    p.locator(".house-swatches").get_by_role("button", name="Sapin de Noël", exact=True).tap()
+    tree = p.locator(".house-scene").get_by_role("button", name="Sapin de Noël", exact=True)
+    expect(tree).to_be_visible()
+    p.locator("[data-category='roomPreset']").tap()
+    p.get_by_role("button", name="Hiver", exact=True).tap()
+    expect(tree).to_be_visible()
+    p.locator("[data-mode='owl']").tap()
+    p.get_by_role("button", name="Père Noël", exact=True).tap()
+    expect(p.get_by_role("button", name="Père Noël", exact=True)).to_have_attribute("aria-pressed", "true")
+    p.locator("[data-category='glasses']").tap()
+    p.get_by_role("button", name="Étoilées", exact=True).tap()
+    assert p.evaluate("JSON.parse(localStorage['pirouette:v1']).settings.owl.clothes === 2")
+    assert p.evaluate("document.documentElement.scrollHeight <= innerHeight")
+
     p.set_viewport_size(dict(width=768,height=1024))
     route("",".home")
+    expect(p.locator('.home .mascot path[fill="#cf384d"]')).to_have_count(1)
     open_parents(p)
     p.locator("[data-sheet]").wait_for()
     p.evaluate("window.print=()=>{}")
@@ -73,6 +93,6 @@ with sync_playwright() as pw:
     assert p.evaluate("""()=>{
       const k='pirouette:v1',id=localStorage['pirouette:active']
       const child=JSON.parse(localStorage[k+':'+id])
-      return child.profile.name==='Lina'&&!child.settings?.hat&&JSON.parse(localStorage[k]).settings.hat===1
+      return child.profile.name==='Lina'&&!child.settings?.hat&&JSON.parse(localStorage[k]).settings.hat===7
     }""")
     assert not errors,errors

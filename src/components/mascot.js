@@ -12,12 +12,38 @@ const headwear = [
   '<ellipse cx="62" cy="17" rx="27" ry="12" fill="#ee698a" transform="rotate(-12 62 17)"/><path d="M60 7l-4 -5" stroke="#a23355" stroke-width="4" stroke-linecap="round"/>',
   '<g fill="#fff1ea" stroke="#ca789b" stroke-width="2"><ellipse cx="47" cy="12" rx="7" ry="16" transform="rotate(-14 47 12)"/><ellipse cx="73" cy="12" rx="7" ry="16" transform="rotate(14 73 12)"/></g><path d="M39 24q21 -8 42 0" fill="none" stroke="#f59bbd" stroke-width="5"/>',
   '<path d="M60 1l5 8 9 2-6 7 1 9-9-4-9 4 1-9-6-7 9-2Z" fill="#fff08c" stroke="#d8913a" stroke-width="2"/>',
+  `<g>
+    <path d="M31 25Q36 5 54 3Q75 -1 89 21L83 25Q72 16 69 13L75 28Z" fill="#d63f52" stroke="#a42b47" stroke-width="2"/>
+    <path d="M33 24Q57 16 78 24" fill="none" stroke="#fff9ee" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="87" cy="21" r="6" fill="#fff9ee"/>
+  </g>`,
+  `<g fill="none" stroke="#965a3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 32Q28 24 27 5M34 22Q20 18 18 11M29 15Q37 11 35 4M77 32Q92 24 93 5M86 22Q100 18 102 11M91 15Q83 11 85 4"/>
+    <path d="M40 25Q59 14 80 25" stroke="#a93348" stroke-width="4"/>
+  </g>`,
+  `<g>
+    <path d="M33 27Q37 3 62 3Q75 3 89 12Q76 11 73 26Z" fill="#3ba878" stroke="#296c53" stroke-width="2"/>
+    <path d="M31 25l9-8 9 6 9-7 9 7 11-5 2 12H32Z" fill="#e75256"/>
+    <circle cx="90" cy="12" r="5" fill="#ffd974"/>
+  </g>`,
+  `<g>
+    <path d="M21 43C21 2 99 2 99 43" fill="none" stroke="#477bba" stroke-width="5"/>
+    <g fill="#e4f6ff" stroke="#6bace1" stroke-width="2.5"><rect x="14" y="35" width="17" height="27" rx="8"/><rect x="89" y="35" width="17" height="27" rx="8"/></g>
+  </g>`,
 ]
 const eyewear = [
   '',
   '<g stroke="#44305e" stroke-width="3.5" fill="none"><circle cx="43" cy="51" r="16"/><circle cx="77" cy="51" r="16"/><path d="M59 50h3"/></g>',
   '<g fill="none" stroke="#de4679" stroke-width="3.5"><path d="M43 62C17 47 37 34 43 46C52 35 68 48 43 62Z"/><path d="M77 62C51 47 71 34 77 46C86 35 102 48 77 62Z"/><path d="M58 50h4"/></g>',
   '<g fill="#352a52"><path d="M27 44h32v9q0 12-15 12T27 53Zm34 0h32v9q0 12-15 12T61 53Z"/><path d="M58 48h4v5h-4Z"/></g><path d="M33 51l8-3m26 3 8-3" stroke="#a4b1ef" stroke-width="2"/>',
+  `<g fill="none" stroke="#d49725" stroke-width="3.1" stroke-linejoin="round">
+    <path d="M43 36l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Zm34 0 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z"/>
+    <path d="M57 49h6"/>
+  </g>`,
+  `<g fill="none" stroke="#5184c3" stroke-width="3">
+    <rect x="28" y="37" width="30" height="27" rx="10"/><rect x="62" y="37" width="30" height="27" rx="10"/><path d="M58 48h4"/>
+    <path d="M33 44l4-3m31 3 4-3" stroke="#9cdef0" stroke-linecap="round"/>
+  </g>`,
 ]
 const neckwear = [
   '',
@@ -25,6 +51,45 @@ const neckwear = [
   '<path d="M35 76q25 12 50 0l-2 10q-24 9-46 0Zm34 12 13-4 4 23-11 2Z" fill="#35a8c0"/><path d="m76 103 9-2" stroke="#bcebe8" stroke-width="3"/>',
   '<path d="M38 77l22 16 22-16" fill="none" stroke="#e96086" stroke-width="5"/><circle cx="60" cy="95" r="9" fill="#ffd65a" stroke="#df9e36" stroke-width="2"/>',
   '<text x="60" y="96" text-anchor="middle" font-size="24">🌼</text>',
+  `<g>
+    <path d="M34 76q26 12 52 0l-2 10q-24 10-48 0Zm34 13 13-4 4 22-11 3Z" fill="#bb3652"/>
+    <path d="M45 80l-1 10m10-8-1 10m11-10-1 10m10-11-1 9m2 12 10-2" stroke="#ffedd1" stroke-width="2.7"/>
+  </g>`,
+  `<path d="M39 78q21 13 42 0" fill="none" stroke="#bf364a" stroke-width="5"/>
+    <path d="M53 94q4-5 4-9q3-5 6 0q1 6 4 9q-7 3-14 0Z" fill="#ffd660" stroke="#bf7c26" stroke-width="1.5"/><circle cx="60" cy="97" r="2" fill="#bf7c26"/>`,
+  `<path d="M60 83Q42 70 41 83t19 3Q80 97 80 82t-20 1Z" fill="#ffd273" stroke="#bb792e" stroke-width="2"/><circle cx="60" cy="84" r="4" fill="#eea645"/>`,
+  `<path d="M40 78q20 13 40 0" fill="none" stroke="#829fe9" stroke-width="4"/>
+    <path d="M60 83v16m-7-12 14 8m-14 0 14-8" stroke="#558ac0" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M60 83v16m-7-12 14 8m-14 0 14-8" stroke="#f2feff" stroke-width="1.8" stroke-linecap="round"/>`,
+]
+
+const clothing = [
+  '',
+  `<g>
+    <path d="M24 79q35 9 72 0l-2 15q-6 19-34 19T26 94Z" fill="#af3d51"/>
+    <path d="M28 94h64M35 105h50" stroke="#f6c7ad" stroke-width="3"/>
+    <path d="M60 88v17m-7-13 14 8m-14 0 14-8" stroke="#fff4dd" stroke-width="2.3" stroke-linecap="round"/>
+  </g>`,
+  `<g>
+    <path d="M24 78q37 17 72 0l-2 17q-7 18-34 18T26 95Z" fill="#cf384d"/>
+    <path d="M28 94q32 10 64 0" stroke="#593749" stroke-width="7" fill="none"/>
+    <rect x="54" y="94" width="12" height="9" rx="2" fill="#593749" stroke="#ffda76" stroke-width="3"/>
+    <path d="M33 105q27 13 54 0" stroke="#fff4e2" stroke-width="6" stroke-linecap="round" fill="none"/>
+  </g>`,
+  `<g>
+    <path d="M24 78q37 17 72 0l-2 17q-7 18-34 18T26 95Z" fill="#347859"/>
+    <path d="M40 84l20 12 19-12M59 96v15" fill="none" stroke="#efcc75" stroke-width="3"/>
+    <circle cx="66" cy="100" r="2" fill="#ffdd70"/><circle cx="66" cy="107" r="2" fill="#ffdd70"/>
+  </g>`,
+  `<g>
+    <path d="M31 76q29 18 58 0l11 30q-9-3-18 4q-12-5-22 2q-10-7-22-2q-9-7-18-4Z" fill="#889fe1" stroke="#577bb9" stroke-width="2"/>
+    <path d="M60 96v12m-5-9 10 6m-10 0 10-6" stroke="#e9faff" stroke-width="2" stroke-linecap="round"/>
+  </g>`,
+  `<g fill="#4a77b7">
+    <path d="M29 82l15 5 1 7h30l1-7 15-5 2 17q-9 14-33 14T27 99Z"/>
+    <path d="M51 99h18q0 10-9 10t-9-10Z" fill="#8bb4e1"/>
+    <circle cx="46" cy="94" r="2" fill="#ffdb7d"/><circle cx="74" cy="94" r="2" fill="#ffdb7d"/>
+  </g>`,
 ]
 
 export function mascotSvg() {
@@ -41,6 +106,7 @@ export function mascotSvg() {
       <ellipse cx="60" cy="68" rx="41" ry="45" fill="${feathers.color}"/>
       <ellipse cx="60" cy="85" rx="27" ry="24" fill="#ffd9a8"/>
       <path d="M47 80 q4.5 4.5 9 0 M64 80 q4.5 4.5 9 0 M55 91 q4.5 4.5 9 0" stroke="#eab37a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      ${clothing[optionIndex(clothing, owl?.clothes)]}
       <g class="owl-face"><g class="eyes">
         <circle cx="43" cy="51" r="15.5" fill="#fff"/>
         <circle cx="77" cy="51" r="15.5" fill="#fff"/>
