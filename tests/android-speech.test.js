@@ -55,3 +55,37 @@ it('attend le démarrage du moteur et signale un échec de lecture', async () =>
   expect(await say('Bonjour')).toBe(false)
   expect(tts.getSupportedVoices).toHaveBeenCalledTimes(2)
 })
+
+it('ne coupe pas une phrase qui attend la fin d’une longue phrase', async () => {
+  vi.useFakeTimers()
+  try {
+    const { say } = await import('../src/lib/speech.js')
+    let endFirst
+    tts.speak.mockImplementationOnce(() => new Promise((resolve) => (endFirst = resolve)))
+    const first = say('Une très longue phrase qui dure bien plus de huit secondes à dire.')
+    const second = say('Suite', { interrupt: false })
+    await vi.advanceTimersByTimeAsync(8000)
+    expect(tts.speak).toHaveBeenCalledTimes(1)
+    endFirst()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tts.speak).toHaveBeenLastCalledWith(expect.objectContaining({ text: 'Suite' }))
+    expect(await Promise.all([first, second])).toEqual([true, true])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('passe à la phrase suivante si le moteur ne répond plus', async () => {
+  vi.useFakeTimers()
+  try {
+    const { say } = await import('../src/lib/speech.js')
+    tts.speak.mockImplementationOnce(() => new Promise(() => {}))
+    const first = say('Bonjour')
+    const second = say('Suite', { interrupt: false })
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(tts.stop).toHaveBeenCalledOnce()
+    expect(await Promise.all([first, second])).toEqual([false, true])
+  } finally {
+    vi.useRealTimers()
+  }
+})

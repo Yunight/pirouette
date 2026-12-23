@@ -3,6 +3,7 @@ import { profiles,bindProfiles } from './profiles.js'
 import { syncMotion } from '../lib/animation.js'
 import { bilan } from './bilan.js'
 import { exportProgress, importProgress } from '../lib/backup.js'
+import { saveFile } from '../lib/save-file.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
@@ -324,12 +325,14 @@ export function renderParents(app) {
 
   const fileInput = $('[data-file]')
   const status = $('[data-backup-status]')
-  $('[data-export]').onclick = () => {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([exportProgress(store.state)], { type: 'application/json' }))
-    link.download = 'pirouette-' + new Date().toISOString().slice(0, 10) + '.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  $('[data-export]').onclick = async () => {
+    status.textContent = ''
+    const name = 'pirouette-' + new Date().toISOString().slice(0, 10) + '.json'
+    try {
+      if (await saveFile(name, exportProgress(store.state))) status.textContent = 'Sauvegarde enregistrée.'
+    } catch {
+      status.textContent = 'La sauvegarde n’a pas pu être enregistrée.'
+    }
   }
   $('[data-import]').onclick = () => fileInput.click()
   fileInput.onchange = async () => {

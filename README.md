@@ -329,10 +329,14 @@ Relancer cette dernière commande après chaque modification web.
   La version minimale est iOS 15.
 - **Web** — `npm run dev` reste disponible. Seule la version web enregistre le service worker.
 
-Le workflow GitHub Actions « APK de test Pirouette » produit l’artefact
-`Pirouette-Android-debug` sur la branche `codex/capacitor`. Décompresser le ZIP avant d’installer
-l’APK. La signature de test peut changer entre deux compilations. Sauvegarder la progression
-dans l’espace parents avant toute désinstallation.
+Le workflow GitHub Actions « APK de test Pirouette » compile l’APK pour chaque PR et chaque envoi
+sur `main`, puis lance les tests de `android/app/src/androidTest` sur une tablette émulée. Il fournit
+l’artefact `Pirouette-Android-debug`. Décompresser le ZIP avant d’installer l’APK. La signature de
+test peut changer entre deux compilations. Exporter la progression dans l’espace parents avant toute
+désinstallation : Android demande où enregistrer le fichier. L’export n’a pas été vérifié sur iOS.
+
+`npm ci` applique `patches/` au module de synthèse vocale : sans ce correctif, une phrase
+interrompue n’est jamais signalée comme terminée.
 
 L’identifiant provisoire est `io.github.yunight.pirouette`. La progression reste propre à
 chaque installation. Utiliser l’export et l’import de l’espace parents pour essayer un transfert.

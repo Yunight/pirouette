@@ -261,8 +261,9 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
       if (android) synth.expire(u)
       else finish(true)
     }
-    let fallback = setTimeout(timeout, 3000 + duration())
-    const startGuard = setTimeout(begin, 1500)
+    // Sur Android, une phrase peut attendre son tour : le délai part quand le moteur la reçoit (onstart).
+    let fallback = android ? null : setTimeout(timeout, 3000 + duration())
+    const startGuard = android ? null : setTimeout(begin, 1500)
     function begin() {
       if (done || started || mine !== epoch) return
       started = true

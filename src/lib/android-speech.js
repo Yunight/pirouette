@@ -20,10 +20,12 @@ export function androidSpeech(tts) {
     }
   }
   const ready = load()
+  // Si le moteur ne répond jamais, on tente quand même de parler.
+  const started = Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 3000))])
   tts.addListener('onRangeStart', ({ start }) => current?.onboundary({ charIndex: start, name: 'word' }))
 
   async function next() {
-    await ready
+    await started
     if (current || !pending.length) return
     const u = pending.shift()
     current = u
@@ -48,7 +50,6 @@ export function androidSpeech(tts) {
     getVoices: () => voices,
     addEventListener: (_, fn) => ready.then(fn),
     cancel() {
-      // Le plugin ne termine pas les promesses des phrases interrompues.
       for (const u of pending.splice(0)) u.onerror({ error: 'canceled' })
       if (!current) return
       const previous = current
@@ -56,16 +57,13 @@ export function androidSpeech(tts) {
       previous.onerror({ error: 'canceled' })
       tts.stop().catch(() => {})
     },
+    // Le délai ne court qu'à partir de onstart : la phrase est donc toujours celle en cours.
     expire(u) {
-      if (current === u) {
-        current = null
-        tts.stop().catch(() => {})
-        next()
-      } else {
-        const index = pending.indexOf(u)
-        if (index >= 0) pending.splice(index, 1)
-      }
+      if (current !== u) return
+      current = null
+      tts.stop().catch(() => {})
       u.onerror({ error: 'synthesis-failed' })
+      next()
     },
     speak(u) {
       pending.push(u)
