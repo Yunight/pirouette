@@ -112,6 +112,10 @@
     min-height: 52dvh;
   }
   .basket-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
     width: auto;
     min-width: 3.8rem;
     padding-inline: 0.5rem;
@@ -219,6 +223,7 @@
     gap: 0.4rem;
   }
   .kind-cz-place {
+    width: max-content;
     padding-inline: 0.5rem;
   }
   .kind-cz {
