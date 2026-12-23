@@ -5,13 +5,15 @@ import { letterPack, worldPack, LETTER_GAMES } from '../scripts/voix/morceaux.mj
 import index from '../src/data/voix/lettres.json'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
-import { clipKey } from '../src/lib/clip-plan.js'
-import { clipPlan, packName, stretchSamples } from '../src/lib/clips.js'
+import { clipKey, planClips } from '../src/lib/clip-plan.js'
+import { packName, stretchSamples } from '../src/lib/clips.js'
 import { hint } from '../src/lib/hints.js'
 import { cleanForSpeech, splitPauses } from '../src/lib/speech.js'
+import { outsidePhrases } from '../scripts/voix/dehors.mjs'
 import { worldPhrases } from '../scripts/voix/phrases.mjs'
 
-const plan = (text) => clipPlan(splitPauses(text).map(cleanForSpeech), 600, index)
+const planWith = (parts, entries) => planClips(parts, 600, (key) => Object.hasOwn(entries, key))
+const plan = (text) => planWith(splitPauses(text).map(cleanForSpeech), index)
 const said = (text) => plan(text)?.map((c) => c.key)
 
 describe('les morceaux enregistrés', () => {
@@ -21,7 +23,7 @@ describe('les morceaux enregistrés', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, folder), 'utf8'))
 
   it('chaque jeu qui pose des questions en français a son paquet', () => {
-    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName)
+    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('partout')
     expect([...new Set(silent)].filter((name) => !packs.includes(name))).toEqual([])
   })
 
@@ -42,7 +44,7 @@ describe('les morceaux enregistrés', () => {
     if (name !== 'lettres') {
       it(`${name} : toutes les phrases de ce monde sont dites par la voix enregistrée`, () => {
         const entries = read(name)
-        const missing = worldPhrases(worldOf(name), LETTER_GAMES).filter((parts) => !clipPlan(parts, 600, entries))
+        const missing = (name === 'partout' ? outsidePhrases() : worldPhrases(worldOf(name), LETTER_GAMES)).filter((parts) => !planWith(parts, entries))
         expect(missing.slice(0, 5)).toEqual([])
       })
     }
@@ -95,7 +97,6 @@ describe('l’assemblage', () => {
 
   it('un seul mot inconnu : toute la phrase revient à la voix de l’appareil', () => {
     expect(plan('Bravo ! Tu as gagné un autocollant !')).toBeNull()
-    expect(clipPlan(['Bravo !'], 600)).toBeNull() // aucun jeu ouvert
   })
 
   it('changer la vitesse garde la durée attendue et la hauteur', () => {

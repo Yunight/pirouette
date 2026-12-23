@@ -8,7 +8,8 @@ import { fitPieces } from '../src/lib/utils.js'
 import { scoreChineseVoice } from '../src/lib/speech.js'
 import { MAGIC_LEVELS, magicCalc, magicIntro, magicNumbers, potLine } from '../src/views/studio/coloriage.js'
 import { PUZZLE_GRIDS, mixed } from '../src/views/studio/puzzle.js'
-import { MEMORY_LEVELS, MEMORY_THEMES } from '../src/views/studio/memory.js'
+import { MEMORY_THEMES } from '../src/data/memory-cards.js'
+import { MEMORY_LEVELS } from '../src/views/studio/memory.js'
 import { FIGURE_EMOJI, dotLabel, figuresFor, labelSpot } from '../src/views/studio/relie-points.js'
 
 describe('dessins', () => {

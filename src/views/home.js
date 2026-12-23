@@ -152,7 +152,8 @@ export function renderHome(app) {
   if (shouldGreet(now, lastGreet())) {
     rememberGreet(now)
     const question = contextual ?? "À quoi on joue aujourd'hui ? Choisis un monde !"
-    say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
+    // La voix enregistrée ne connaît pas les prénoms.
+    say(name && !store.state.settings.recordedVoice ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
   }
 
   if (!opened) land(app)

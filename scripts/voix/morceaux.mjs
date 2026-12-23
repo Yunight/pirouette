@@ -8,6 +8,7 @@ import { SYLLABLES } from '../../src/data/syllables.js'
 import { HEADS, REAL, WITHOUT_FIRST, WITHOUT_LAST } from '../../src/games/gs/mots.js'
 import { clipKey } from '../../src/lib/clip-plan.js'
 import { cleanForSpeech } from '../../src/lib/speech-text.js'
+import { outsidePhrases } from './dehors.mjs'
 import { cutPhrases, worldPhrases } from './phrases.mjs'
 
 const NUMBERS = ['', '', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept']
@@ -104,9 +105,9 @@ const once = (pieces) => {
 /** Les morceaux des six premiers jeux de lettres, écrits à la main. */
 export const letterPack = () => once([...syllablePieces(), ...letterPieces()])
 
-/** Les morceaux d'un monde : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
+/** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
 export function worldPack(world) {
-  const texts = [...cutPhrases(worldPhrases(world, LETTER_GAMES)).values()].map((text) => {
+  const texts = [...cutPhrases(world === 'partout' ? outsidePhrases() : worldPhrases(world, LETTER_GAMES)).values()].map((text) => {
     const word = text.replace(/[\s.,!?…:;]+$/, '')
     if (/^\d+$/.test(word)) return { text: word, spoken: `Écoute bien ce nombre : ${word}.`, cut: true }
     // Un mot seul est dit trop vite.
