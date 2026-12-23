@@ -1,3 +1,4 @@
+import { fingerLens } from '../../components/finger-lens.js'
 import { game } from './kit.js'
 import { pick, escapeHtml } from '../../lib/utils.js'
 import { store } from '../../lib/store.js'
@@ -55,15 +56,16 @@ function write(l) {
         : `<text x="200" y="146" font-size="${Math.min(135, 500 / word.length)}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
       visual.innerHTML = `<div class="w-full max-w-2xl text-center">
         <svg viewBox="0 0 400 190" class="w-full rounded-3xl bg-white shadow-pop" style="touch-action:none">
-        <path stroke="#baddff" d="M0 40H400M0 95H400M0 146H400"/>
+        <g id="pen-layer"><path stroke="#baddff" d="M0 40H400M0 95H400M0 146H400"/>
         <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-width="${path ? 12 : 3}">${guide}</g>
-        <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg></div>`
+        <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></g></svg></div>`
       choices.innerHTML = `<div class="gs-row"><button class="btn btn-lg" data-clear>Effacer</button>
         ${path ? '<button class="btn btn-lg" data-demo aria-label="Voir le tracé">▶</button>' : ''}
         <button class="btn btn-lg btn-secondary" data-guide>Modèle</button>
         <button class="btn btn-lg btn-primary" data-done disabled>J’ai fini</button></div>`
       const svg = visual.querySelector('svg')
-      const guideGroup = svg.querySelector('g')
+      const guideGroup = svg.querySelector('#pen-layer > g')
+      const lens = fingerLens(svg)
       const ink = svg.querySelector('[data-ink]')
       const done = choices.querySelector('[data-done]')
       if (path) {
@@ -80,7 +82,7 @@ function write(l) {
         line.setAttribute('stroke-width', '5')
         line.setAttribute('fill', 'none')
         line.classList.add('trace-demo')
-        svg.insertBefore(line, ink)
+        ink.before(line)
         const distance = line.getTotalLength()
         line.style.strokeDasharray = distance
         line.style.strokeDashoffset = distance
@@ -110,6 +112,7 @@ function write(l) {
         if (last) length += Math.hypot(last.x - p.x, last.y - p.y)
         last = p
         stroke.points.appendItem(p)
+        lens.show(e, p)
         done.disabled = length < 45
       }
       svg.onpointerdown = (e) => {
@@ -122,7 +125,9 @@ function write(l) {
         draw(e)
       }
       svg.onpointermove = draw
-      svg.onlostpointercapture = () => {
+      svg.onpointerup = svg.onpointercancel = svg.onlostpointercapture = (e) => {
+        if (pointer !== e.pointerId) return
+        lens.hide()
         pointer = null
       }
       choices.querySelector('[data-guide]').onclick = () => {
