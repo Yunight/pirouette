@@ -5357,9 +5357,6 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
  #print-root p,#print-root div{break-inside:avoid;margin:12px 0}
  #print-root svg{display:inline-block}
 }
-.room-board{width:min(100%,45dvh,26rem);min-width:min(100%,205px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(var(--wall) 68%,#efc697 68%);border:7px solid white;border-radius:2rem;padding:.65rem;gap:.35rem}
-.room-board>*{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#ffffff55;border-radius:25%;font-size:clamp(24px,6dvh,54px);color:#55308d}
-.room-board svg.mascot{width:90%;height:auto}
 .island-map{position:relative;background:linear-gradient(165deg,#beeafc,#98e4cf);width:min(100%,42rem);margin:auto;height:180px;flex-shrink:0;border-radius:2rem}
 .island-map>svg{width:100%;height:100%}
 .island-map button,.island-map span[data-owl]{position:absolute;translate:-50% -50%;font-size:clamp(24px,6vw,42px);min-width:44px;min-height:44px;border-radius:50%;background:#fffadd}
