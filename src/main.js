@@ -7,6 +7,7 @@ import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
 import '@fontsource-variable/fredoka'
 import './style.css'
+import './telephone.css'
 
 import { store } from './lib/store.js'
 import { unlockSpeech } from './lib/speech.js'
