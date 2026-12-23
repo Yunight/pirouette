@@ -1,27 +1,28 @@
 // La voix enregistrée de Pirouette : les phrases d'un jeu sont assemblées à partir de morceaux
 // enregistrés à l'avance (voir scripts/voix/). Tous les morceaux d'un jeu sont dans un seul fichier.
-import index from '../data/voix/lettres.json'
-import url from '../data/voix/lettres.mp3?url'
-import { clipKey } from './clip-key.js'
+import { planClips } from './clip-plan.js'
 import { audioContext } from './sound.js'
 import { store } from './store.js'
 
-/** Les morceaux des jeux de lettres : { index: { morceau: [début, fin, moments des syllabes] }, url } */
-const LETTERS = { index, url }
-/** Les jeux qui ont une voix enregistrée. */
-export const RECORDED_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
+const files = import.meta.glob('../data/voix/*.json', { eager: true, import: 'default' })
+const urls = import.meta.glob('../data/voix/*.mp3', { eager: true, import: 'default', query: '?url' })
+/** Un paquet par monde : { nom: { index: { morceau: [début, fin, moments des syllabes] }, url } } */
+const PACKS = Object.fromEntries(
+  Object.entries(files).map(([path, index]) => [path.match(/([\w-]+)\.json$/)[1], { index, url: urls[path.replace('.json', '.mp3')] }]),
+)
+/** Six jeux de lettres ont leur propre paquet, « lettres » ; les autres jeux de ce monde ont « langage ». */
+const LETTER_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
+export const packName = ({ id, world }) => (LETTER_GAMES.includes(id) ? 'lettres' : world === 'lettres' ? 'langage' : world)
 /** Vitesse réglée par défaut dans l'espace parents : les morceaux sont enregistrés pour elle. */
 export const CLIP_RATE = 0.9
-const COMMA_MS = 40
-const SENTENCE_MS = 160
 
 let pack = null
 let playing = null
 
 /** Choisit les morceaux du jeu ouvert, ou aucun (les parents peuvent garder la voix de l'appareil) ; ils se chargent tout de suite. */
-export function useClips(gameId) {
+export function useClips(game) {
   stopClip()
-  pack = store.state.settings.recordedVoice && RECORDED_GAMES.includes(gameId) ? LETTERS : null
+  pack = (game && store.state.settings.recordedVoice && PACKS[packName(game)]) || null
   if (pack) load(pack)
 }
 
@@ -38,40 +39,8 @@ function load(p) {
   return p.data
 }
 
-/**
- * Les morceaux qui disent toute la phrase (déjà coupée à ses silences), ou null s'il en manque un :
- * on ne mélange pas deux voix dans une même phrase. Chaque morceau : { key, gap }, gap = silence avant, en ms.
- */
-export function clipPlan(parts, pauseMs, entries = pack?.index) {
-  if (!entries) return null
-  const plan = []
-  let gap = 0
-  for (const part of parts) {
-    const pieces = part.split(/(?<=[.!?…:,])\s+/).filter((p) => /[\p{L}\d]/u.test(p))
-    for (let i = 0; i < pieces.length; ) {
-      // Le plus long morceau enregistré : « cho, co, la » d'un seul souffle plutôt que trois sons.
-      let end = pieces.length
-      let key = ''
-      while (end > i && !Object.hasOwn(entries, (key = clipKey(pieces.slice(i, end).join(' '))))) end--
-      if (end === i) {
-        // « ou mouton », « fusée commence par la lettre effe » : le début enregistré le plus long, puis la suite.
-        const words = pieces[i].split(' ')
-        let n = words.length - 1
-        while (n && !Object.hasOwn(entries, clipKey(words.slice(0, n).join(' ')))) n--
-        if (!n) return null
-        plan.push({ key: clipKey(words.slice(0, n).join(' ')), gap })
-        gap = 0
-        pieces[i] = words.slice(n).join(' ')
-        continue
-      }
-      plan.push({ key, gap })
-      gap = /,$/.test(pieces[end - 1]) ? COMMA_MS : SENTENCE_MS
-      i = end
-    }
-    gap = plan.length ? Math.max(gap, 0) + pauseMs : 0
-  }
-  return plan.length ? plan : null
-}
+/** Les morceaux enregistrés qui disent la phrase dans le jeu ouvert (voir planClips), ou null. */
+export const clipPlan = (parts, pauseMs, entries = pack?.index) => planClips(parts, pauseMs, entries)
 
 /** Le moment (en secondes) où commence chaque syllabe d'un morceau. */
 export const clipTimes = (key) => pack?.index[key]?.[2] ?? [0]

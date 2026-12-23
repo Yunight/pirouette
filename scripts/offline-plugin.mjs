@@ -4,9 +4,13 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const swSource = (cache, files) => `// Généré par scripts/offline-plugin.mjs : ne pas modifier à la main.
+const swSource = (cache, files, voices) => `// Généré par scripts/offline-plugin.mjs : ne pas modifier à la main.
 const CACHE = ${JSON.stringify(cache)}
 const FILES = ${JSON.stringify(files)}
+// Les voix enregistrées pèsent lourd : à part, sans retarder l'installation, et jamais téléchargées deux fois
+// (leur nom change avec leur contenu).
+const VOICES = ${JSON.stringify(voices)}
+const VOICE_CACHE = 'voix'
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page rangée
@@ -22,7 +26,17 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pirouette-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
+  event.waitUntil(keepVoices())
 })
+
+async function keepVoices() {
+  const c = await caches.open(VOICE_CACHE)
+  const wanted = VOICES.map((f) => new URL(f, self.location.href).href)
+  const kept = (await c.keys()).map((r) => r.url)
+  await Promise.all(kept.filter((url) => !wanted.includes(url)).map((url) => c.delete(url)))
+  // Une par une ; un échec sera rattrapé quand un jeu demandera sa voix.
+  for (const url of wanted) if (!kept.includes(url)) await c.add(url).catch(() => {})
+}
 
 // Les images des Pokémon (dépôt de PokéAPI) : gardées dès qu'on les a vues une fois,
 // et à l'avance pour les prochains à gagner (src/lib/pokemon-cache.js).
@@ -60,6 +74,21 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(Promise.race([network, tooSlow]).catch(kept))
     return
   }
+  if (VOICES.some((f) => url.pathname.endsWith('/' + f))) {
+    event.respondWith(
+      caches.open(VOICE_CACHE).then((c) =>
+        c.match(req, { ignoreVary: true }).then(
+          (hit) =>
+            hit ||
+            fetch(req).then((res) => {
+              if (res.ok) event.waitUntil(c.put(req, res.clone()))
+              return res
+            }),
+        ),
+      ),
+    )
+    return
+  }
   // Le reste (scripts, polices, icônes) : la copie gardée, sinon le réseau.
   event.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)))
 })
@@ -76,8 +105,9 @@ export function offline({ publicDir = 'public' } = {}) {
       const hash = createHash('sha256')
       for (const f of built) hash.update(f)
       for (const f of pub) hash.update(f).update(readFileSync(join(publicDir, f)))
-      const files = ['./', 'index.html', ...pub, ...built]
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: swSource(`pirouette-${hash.digest('hex').slice(0, 10)}`, files) })
+      const voices = built.filter((f) => f.endsWith('.mp3'))
+      const files = ['./', 'index.html', ...pub, ...built.filter((f) => !voices.includes(f))]
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: swSource(`pirouette-${hash.digest('hex').slice(0, 10)}`, files, voices) })
     },
   }
 }

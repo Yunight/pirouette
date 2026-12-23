@@ -46,6 +46,7 @@ export function sequence(key, prompt, model, order, extra = [], given = 0, speak
     prompt,
     speech: prompt,
     order,
+    names: cards.map((c) => c.aria), // ce que la voix dit de chaque carte (voir scripts/voix/phrases.mjs)
     visual: `<div>${picture(model)}<div class="gs-row">${boxes}</div></div>`,
     mount(zones, api) {
       mountSequence({

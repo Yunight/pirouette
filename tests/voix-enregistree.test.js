@@ -1,30 +1,52 @@
 // La voix enregistrée des jeux de lettres : elle doit savoir dire chacun de ces jeux, seule.
-import { statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { allPieces } from '../scripts/voix/morceaux.mjs'
+import { letterPack, worldPack, LETTER_GAMES } from '../scripts/voix/morceaux.mjs'
 import index from '../src/data/voix/lettres.json'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
-import { GAMES_BY_ID } from '../src/games/index.js'
-import { clipKey } from '../src/lib/clip-key.js'
-import { clipPlan, RECORDED_GAMES, stretchSamples } from '../src/lib/clips.js'
+import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
+import { clipKey } from '../src/lib/clip-plan.js'
+import { clipPlan, packName, stretchSamples } from '../src/lib/clips.js'
 import { hint } from '../src/lib/hints.js'
-import { splitPauses } from '../src/lib/speech.js'
+import { cleanForSpeech, splitPauses } from '../src/lib/speech.js'
+import { worldPhrases } from '../scripts/voix/phrases.mjs'
 
-const plan = (text) => clipPlan(splitPauses(text), 600, index)
+const plan = (text) => clipPlan(splitPauses(text).map(cleanForSpeech), 600, index)
 const said = (text) => plan(text)?.map((c) => c.key)
 
 describe('les morceaux enregistrés', () => {
-  it('l’index et le fichier son correspondent à la liste', () => {
-    expect(Object.keys(index)).toEqual(allPieces().map((p) => clipKey(p.text)))
-    const size = statSync(new URL('../src/data/voix/lettres.mp3', import.meta.url)).size
-    let end = 0
-    for (const [from, to] of Object.values(index)) {
-      expect(from).toBe(end)
-      expect(to).toBeGreaterThan(from)
-      end = to
-    }
-    expect(end).toBe(size)
+  const folder = new URL('../src/data/voix/', import.meta.url)
+  const packs = readdirSync(folder).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''))
+  const worldOf = (name) => (name === 'langage' ? 'lettres' : name)
+  const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, folder), 'utf8'))
+
+  it('chaque jeu qui pose des questions en français a son paquet', () => {
+    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName)
+    expect([...new Set(silent)].filter((name) => !packs.includes(name))).toEqual([])
   })
+
+  for (const name of packs) {
+    it(`${name} : l’index et le fichier son correspondent à la liste`, () => {
+      const pieces = name === 'lettres' ? letterPack() : worldPack(worldOf(name))
+      const entries = read(name)
+      expect(Object.keys(entries)).toEqual(pieces.map((p) => clipKey(p.text)))
+      let end = 0
+      for (const [from, to] of Object.values(entries)) {
+        expect(from).toBe(end)
+        expect(to).toBeGreaterThan(from)
+        end = to
+      }
+      expect(end).toBe(statSync(new URL(`${name}.mp3`, folder)).size)
+    })
+
+    if (name !== 'lettres') {
+      it(`${name} : toutes les phrases de ce monde sont dites par la voix enregistrée`, () => {
+        const entries = read(name)
+        const missing = worldPhrases(worldOf(name), LETTER_GAMES).filter((parts) => !clipPlan(parts, 600, entries))
+        expect(missing.slice(0, 5)).toEqual([])
+      })
+    }
+  }
 
   it('chaque syllabe d’un mot découpé a son moment, dans l’ordre', () => {
     for (const { say } of SYLLABLE_WORDS.filter((x) => x.say.length > 1)) {
@@ -34,7 +56,7 @@ describe('les morceaux enregistrés', () => {
     }
   })
 
-  for (const id of RECORDED_GAMES) {
+  for (const id of LETTER_GAMES) {
     it(`${id} : toutes les phrases sont dites par la voix enregistrée, à tous les niveaux`, () => {
       const missing = new Set()
       const game = GAMES_BY_ID[id]
@@ -119,7 +141,7 @@ describe('la voix enregistrée dans le navigateur', () => {
   it('dans le jeu, elle parle à la place de l’appareil ; ailleurs, non', async () => {
     const { say, useClips, played, spoken } = await open()
     expect(await say('Bravo !')).toBe(true)
-    useClips('syllabes')
+    useClips(GAMES_BY_ID.syllabes)
     expect(await say('Super ! chat, 2 syllabes !')).toBe(true)
     expect(played).toEqual([size('super'), size('chat'), size('2 syllabes')])
     useClips(null)
@@ -131,7 +153,7 @@ describe('la voix enregistrée dans le navigateur', () => {
     const { say, useClips, played, spoken } = await open()
     const { store } = await import('../src/lib/store.js')
     store.updateSettings({ recordedVoice: false })
-    useClips('syllabes')
+    useClips(GAMES_BY_ID.syllabes)
     await say('Bravo !')
     expect(spoken).toEqual(['Bravo !'])
     expect(played).toEqual([])
@@ -140,7 +162,7 @@ describe('la voix enregistrée dans le navigateur', () => {
 
   it('le fichier ne se charge pas : la voix de l’appareil dit la phrase', async () => {
     const { say, sayList, useClips, played, spoken } = await open({ online: false })
-    useClips('syllabes')
+    useClips(GAMES_BY_ID.syllabes)
     expect(await say('Bravo !')).toBe(true)
     expect(await sayList(['ba', 'lon'])).toBe(true)
     expect(played).toEqual([])
@@ -149,7 +171,7 @@ describe('la voix enregistrée dans le navigateur', () => {
 
   it('une phrase coupée s’arrête et ne compte pas comme finie', async () => {
     const { say, stopSpeech, useClips, played } = await open()
-    useClips('syllabes')
+    useClips(GAMES_BY_ID.syllabes)
     const first = say('Super ! chat, 2 syllabes !')
     await vi.waitFor(() => expect(played).toHaveLength(1), { interval: 1 })
     stopSpeech()
@@ -159,7 +181,7 @@ describe('la voix enregistrée dans le navigateur', () => {
 
   it('frappe avec moi : chaque syllabe s’allume, une seule fois', async () => {
     const { sayList, useClips, played } = await open()
-    useClips('syllabes')
+    useClips(GAMES_BY_ID.syllabes)
     const lit = []
     expect(await sayList(['pa', 'pi', 'yon'], { rate: 0.75, onPart: (i) => lit.push(i) })).toBe(true)
     expect(played).toEqual([size('pa, pi, yon')])
