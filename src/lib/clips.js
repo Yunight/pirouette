@@ -1,12 +1,15 @@
 // La voix enregistrée de Pirouette : les phrases d'un jeu sont assemblées à partir de morceaux
 // enregistrés à l'avance (voir scripts/voix/). Tous les morceaux d'un jeu sont dans un seul fichier.
-import index from '../data/voix/syllabes.json'
-import url from '../data/voix/syllabes.mp3?url'
+import index from '../data/voix/lettres.json'
+import url from '../data/voix/lettres.mp3?url'
+import { clipKey } from './clip-key.js'
 import { audioContext } from './sound.js'
 import { store } from './store.js'
 
-/** Les jeux qui ont une voix enregistrée : { index: { morceau: [début, fin, moments des syllabes] }, url } */
-const PACKS = { syllabes: { index, url } }
+/** Les morceaux des jeux de lettres : { index: { morceau: [début, fin, moments des syllabes] }, url } */
+const LETTERS = { index, url }
+/** Les jeux qui ont une voix enregistrée. */
+export const RECORDED_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
 /** Vitesse réglée par défaut dans l'espace parents : les morceaux sont enregistrés pour elle. */
 export const CLIP_RATE = 0.9
 const COMMA_MS = 40
@@ -18,7 +21,7 @@ let playing = null
 /** Choisit les morceaux du jeu ouvert, ou aucun (les parents peuvent garder la voix de l'appareil) ; ils se chargent tout de suite. */
 export function useClips(gameId) {
   stopClip()
-  pack = (store.state.settings.recordedVoice && PACKS[gameId]) || null
+  pack = store.state.settings.recordedVoice && RECORDED_GAMES.includes(gameId) ? LETTERS : null
   if (pack) load(pack)
 }
 
@@ -34,15 +37,6 @@ function load(p) {
     })
   return p.data
 }
-
-/** « Bravo ! » et « bravo, » désignent le même morceau. */
-export const clipKey = (text) =>
-  text
-    .toLowerCase()
-    .replace(/’/g, "'")
-    .replace(/\s*[.!?…:,]+(\s+|$)/g, ', ')
-    .replace(/[,\s]+$/, '')
-    .trim()
 
 /**
  * Les morceaux qui disent toute la phrase (déjà coupée à ses silences), ou null s'il en manque un :
@@ -60,12 +54,14 @@ export function clipPlan(parts, pauseMs, entries = pack?.index) {
       let key = ''
       while (end > i && !Object.hasOwn(entries, (key = clipKey(pieces.slice(i, end).join(' '))))) end--
       if (end === i) {
-        // « ou mouton », « et la, pin » : le petit mot, puis la suite.
-        const [, link, rest] = pieces[i].match(/^(et|ou) (.+)$/i) ?? []
-        if (!link || !Object.hasOwn(entries, link.toLowerCase())) return null
-        plan.push({ key: link.toLowerCase(), gap })
+        // « ou mouton », « fusée commence par la lettre effe » : le début enregistré le plus long, puis la suite.
+        const words = pieces[i].split(' ')
+        let n = words.length - 1
+        while (n && !Object.hasOwn(entries, clipKey(words.slice(0, n).join(' ')))) n--
+        if (!n) return null
+        plan.push({ key: clipKey(words.slice(0, n).join(' ')), gap })
         gap = 0
-        pieces[i] = rest
+        pieces[i] = words.slice(n).join(' ')
         continue
       }
       plan.push({ key, gap })

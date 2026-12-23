@@ -1,4 +1,4 @@
-"""« Tape les syllabes » parle avec la voix enregistrée, dans un vrai navigateur, puis sans internet."""
+"""Les jeux de lettres parlent avec la voix enregistrée, dans un vrai navigateur, puis sans internet."""
 import os
 from playwright.sync_api import expect, sync_playwright
 from parents_access import open_parents
@@ -41,8 +41,13 @@ with sync_playwright() as pw:
         assert all(d > 0.1 for d in page.evaluate("window.clips"))
 
     play_game()
+    # Les autres jeux de lettres parlent aussi avec elle, sans rien demander à la voix de l'appareil.
+    for game in ["syllabes-magiques", "trouve-lettre", "jumelles", "premier-son", "lettre-cachee"]:
+        page.evaluate("game => { window.clips = []; window.utterances = []; location.hash = '#/jeu/' + game }", game)
+        page.wait_for_function("window.clips.length >= 2")
+        assert page.evaluate("window.utterances") == [], game
     page.evaluate("navigator.serviceWorker.ready")
-    page.wait_for_function("caches.keys().then(async (keys) => { for (const k of keys) for (const r of await (await caches.open(k)).keys()) if (/syllabes.*mp3/.test(r.url)) return true; return false })")
+    page.wait_for_function("caches.keys().then(async (keys) => { for (const k of keys) for (const r of await (await caches.open(k)).keys()) if (/lettres.*mp3/.test(r.url)) return true; return false })")
     page.context.set_offline(True)
     page.reload()
     page.locator("[data-start]").tap()

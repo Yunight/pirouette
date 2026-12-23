@@ -4,9 +4,10 @@ import { syncMotion } from '../lib/animation.js'
 import { bilan } from './bilan.js'
 import { exportProgress, importProgress } from '../lib/backup.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
-import { GAMES, WORLDS, gamesOf } from '../games/index.js'
+import { GAMES, GAMES_BY_ID, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
+import { RECORDED_GAMES } from '../lib/clips.js'
 import { store } from '../lib/store.js'
 import { englishVoice, chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
 import { sayZh } from '../lib/zh.js'
@@ -197,12 +198,12 @@ export function renderParents(app) {
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
             </label>
             <label class="fieldset">
-              <span class="fieldset-legend">Voix du jeu « Tape les syllabes »</span>
+              <span class="fieldset-legend">Voix des jeux de lettres</span>
               <select class="select w-full" data-recorded>
                 <option value="on">Maîtresse · voix enregistrée</option>
                 <option value="off">Voix de l’appareil</option>
               </select>
-              <span>Les autres jeux parlent avec la voix de l’appareil.</span>
+              <span>Pour ${RECORDED_GAMES.map((id) => `« ${GAMES_BY_ID[id].title} »`).join(', ')}. Les autres jeux parlent avec la voix de l’appareil.</span>
             </label>
             <label class="label justify-between w-full text-base-content">
               <span>Bruitages</span>

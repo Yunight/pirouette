@@ -50,8 +50,8 @@ const big = [...new Map([...WITHOUT_FIRST, ...WITHOUT_LAST].map(([w, e]) => [w, 
 const two = SYLLABLE_WORDS.filter((x) => x.s.length === 2 && x.w !== 'bébé')
 const three = SYLLABLE_WORDS.filter((x) => x.s.length === 3 && !x.w.includes(' '))
 // Le début d'un animal et la fin d'un autre, comme « poiris » (poisson et souris) dans le programme.
-const HEADS = ['poisson', 'lapin', 'mouton', 'cochon', 'panda', 'dragon']
-const REAL = ['coton', 'copin'] // ces mélanges-là existent, ou presque : le jeu serait trompeur
+export const HEADS = ['poisson', 'lapin', 'mouton', 'cochon', 'panda', 'dragon']
+export const REAL = ['coton', 'copin'] // ces mélanges-là existent, ou presque : le jeu serait trompeur
 const animal = (w) => SYLLABLE_WORDS.find((x) => x.w === w)
 const pairOf = (a, b) => [a.e + b.e, a.w + ' et ' + b.w]
 
