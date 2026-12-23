@@ -1,6 +1,7 @@
 """Lancer sur le build de production avec le même environnement que parcours.py."""
 import os
 from playwright.sync_api import sync_playwright, expect
+from parents_access import open_parents
 
 url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 
@@ -57,10 +58,8 @@ with sync_playwright() as pw:
         expect(p.locator("[data-mission]")).to_have_attribute("href","#/jeu/panier")
     p.set_viewport_size(dict(width=768,height=1024))
     route("",".home")
-    p.locator("[data-parents]").hover()
-    p.mouse.down()
+    open_parents(p)
     p.locator("[data-sheet]").wait_for()
-    p.mouse.up()
     p.evaluate("window.print=()=>{}")
     p.locator("[data-worksheet]").click()
     p.emulate_media(media="print")

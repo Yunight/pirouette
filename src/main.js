@@ -70,7 +70,6 @@ function splash() {
       const { profile } = store.state
       // replaceState ne déclenche pas « hashchange » : pas de double affichage.
       if (!profile.name && !profile.skipped) history.replaceState(null, '', '#/bienvenue')
-      else if (location.hash.startsWith('#/parents')) history.replaceState(null, '', '#/')
       startRouter(app)
       // Sur iPad, la toute première phrase doit partir pendant le toucher.
       unlockSpeech()

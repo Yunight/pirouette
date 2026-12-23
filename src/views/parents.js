@@ -13,6 +13,7 @@ import { sayZh } from '../lib/zh.js'
 import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
 import { lockParents, parentsUnlocked } from '../lib/gate.js'
+import { renderParentsAccess } from './parents-access.js'
 import { avatarGrid, bindAvatarGrid } from './welcome.js'
 import { icon } from '../components/icon.js'
 
@@ -110,8 +111,8 @@ const TROUBLES = {
 
 export function renderParents(app) {
   if (!parentsUnlocked()) {
-    location.hash = '#/'
-    return
+    renderParentsAccess(app, () => renderParents(app))
+    return lockParents
   }
   store.save() // pour savoir si la tablette enregistre encore
   const st = store.state

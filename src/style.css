@@ -1404,19 +1404,6 @@
     display: grid;
     place-items: center;
     cursor: pointer;
-    touch-action: none;
-  }
-  .hold-ring {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-  }
-  .parents-btn.holding .hold-ring {
-    opacity: 1;
   }
 
   /* ---------- Les cubes à jouer ---------- */

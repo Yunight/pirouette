@@ -2,6 +2,7 @@
 import json
 import os
 from playwright.sync_api import sync_playwright
+from parents_access import enter_pin
 
 URL = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 
@@ -74,10 +75,14 @@ with sync_playwright() as pw:
     page.locator("[data-start]").tap()
     page.locator(".quick-games > a[href='#/jeu/comparer']").wait_for()
     check_layout(page, "[data-parents]")
-    page.locator("[data-parents]").hover()
-    page.mouse.down()
-    page.locator("[data-export]").wait_for(timeout=6000)
-    page.mouse.up()
+    page.locator("[data-parents]").tap()
+    page.locator("[data-parents-access='setup']").wait_for()
+    enter_pin(page, "004", "004")
+    page.get_by_text("Le code doit contenir exactement quatre chiffres.").wait_for()
+    enter_pin(page, "0042", "1234")
+    page.get_by_text("Les deux codes doivent être identiques.").wait_for()
+    enter_pin(page, "0042", "0042")
+    page.locator("[data-export]").wait_for()
     with page.expect_download() as download:
         page.locator("[data-export]").click()
     data = json.loads(download.value.path().read_text())
@@ -88,6 +93,32 @@ with sync_playwright() as pw:
     page.once("dialog", lambda dialog: dialog.accept())
     page.locator("[data-file]").set_input_files(download.value.path())
     page.get_by_text("Progression restaurée.").wait_for(timeout=5000)
+    assert state(page)["stars"] == 5
+
+    page.locator('.parents a[href="#/"]').tap()
+    page.locator(".home").wait_for()
+    page.locator("[data-parents]").tap()
+    enter_pin(page, "1234")
+    page.get_by_text("Ce code n’est pas correct.", exact=False).wait_for()
+    assert page.locator("[data-export]").count() == 0
+    page.locator("[data-forgot]").tap()
+    recovery = page.locator("[data-parents-access='year']")
+    recovery.locator("[name='year']").fill("1900")
+    recovery.locator("[type='submit']").tap()
+    page.get_by_text("Entrez l’année en cours avec quatre chiffres.").wait_for()
+    recovery.locator("[name='year']").fill(str(page.evaluate("new Date().getFullYear()")))
+    recovery.locator("[type='submit']").tap()
+    page.locator("[data-parents-access='reset']").wait_for()
+    enter_pin(page, "0099", "0099")
+    page.locator("[data-export]").wait_for()
+
+    page.reload()
+    page.locator("[data-start]").tap()
+    page.locator("[data-parents-access='login']").wait_for()
+    enter_pin(page, "0042")
+    page.get_by_text("Ce code n’est pas correct.", exact=False).wait_for()
+    enter_pin(page, "0099")
+    page.locator("[data-export]").wait_for()
     assert state(page)["stars"] == 5
     assert not errors, errors
     browser.close()

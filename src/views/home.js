@@ -7,7 +7,6 @@ import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { pick, escapeHtml, typo } from '../lib/utils.js'
-import { bindHold, unlockParents } from '../lib/gate.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { starsBadge, worldCard } from '../components/ui.js'
 import { icon } from '../components/icon.js'
@@ -83,9 +82,8 @@ export function renderHome(app) {
             ${name ? `<span class="name">${escapeHtml(name)}</span>` : ''}
           </div>
           ${starsBadge(stars)}
-          <button type="button" class="parents-btn" data-parents aria-label="Espace parents : rester appuyé 2 secondes">
+          <button type="button" class="parents-btn" data-parents aria-label="Espace parents">
             ${icon('gear')}
-            <span class="radial-progress hold-ring text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="--value:0; --size:4.1rem; --thickness:5px" role="progressbar" aria-hidden="true"></span>
           </button>
         </div>
         <section class="mascot-row">
@@ -143,19 +141,10 @@ export function renderHome(app) {
 
   app.querySelectorAll('.world-card, .treasure').forEach((a) => a.addEventListener('click', () => sfx.tap()))
 
-  bindHold(
-    app.querySelector('[data-parents]'),
-    2000,
-    () => {
-      sfx.magic()
-      unlockParents()
-      location.hash = '#/parents'
-    },
-    () => {
-      const line = 'Cet espace est pour les grands. Demande à un adulte de rester appuyé dessus !'
-      tell(line, 'Cet espace est pour les grands 😉')
-    },
-  )
+  app.querySelector('[data-parents]').addEventListener('click', () => {
+    sfx.tap()
+    location.hash = '#/parents'
+  })
 
   // Pirouette ne pose la question qu'une fois toutes les 30 minutes : sinon elle la répète
   // à chaque retour au menu. La bulle, elle, reste affichée.

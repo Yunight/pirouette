@@ -1,6 +1,7 @@
 """Lancer sur le build de production avec le même environnement que parcours.py."""
 import os
 from playwright.sync_api import sync_playwright, expect
+from parents_access import open_parents
 
 url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 
@@ -20,10 +21,8 @@ with sync_playwright() as pw:
     p.wait_for_function("document.querySelector('.owl-pose').getAnimations().length > 0")
     expect(owl).not_to_have_attribute("data-mood", "love")
 
-    p.locator("[data-parents]").hover()
-    p.mouse.down()
+    open_parents(p)
     p.locator("[data-motion-mode]").wait_for()
-    p.mouse.up()
     p.locator("[data-motion-mode]").select_option("lively")
     expect(p.locator("html")).to_have_attribute("data-motion", "lively")
     p.emulate_media(reduced_motion="reduce")
@@ -33,12 +32,12 @@ with sync_playwright() as pw:
     p.reload()
     expect(p.locator("html")).to_have_attribute("data-motion", "calm")
     p.locator("[data-start]").tap()
+    p.locator("[data-parents-access='login']").wait_for()
+    p.locator('main header a[href="#/"]').tap()
     owl.tap()
     assert owl.get_attribute("data-mood") is None
-    p.locator("[data-parents]").hover()
-    p.mouse.down()
+    open_parents(p, create=False)
     p.locator("[data-motion-mode]").wait_for()
-    p.mouse.up()
     p.locator("[data-motion-mode]").select_option("lively")
     p.locator("[data-set=voice]").uncheck()
     p.set_viewport_size(dict(width=360, height=640))
