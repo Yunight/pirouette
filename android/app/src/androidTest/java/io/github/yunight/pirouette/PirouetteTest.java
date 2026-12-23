@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.intent.Intents;
@@ -77,13 +79,41 @@ public class PirouetteTest {
 
     @Test
     public void retourRevientALEcranPrecedent() {
-        String start = js("location.hash");
-        js("location.hash = '#/essai-retour'");
-        waitFor("location.hash === '#/essai-retour'");
+        tap("[data-start]");
+        waitFor("document.querySelector('[data-skip], a[href=\"#/album\"]')");
+        if ("true".equals(js("!!document.querySelector('[data-skip]')"))) tap("[data-skip]");
+        waitFor("document.querySelector('a[href=\"#/album\"]')");
+        String home = js("location.hash");
+        tap("a[href=\"#/album\"]");
+        waitFor("location.hash === '#/album'");
         scenario.onActivity((activity) -> activity.getOnBackPressedDispatcher().onBackPressed());
-        waitFor("location.hash !== '#/essai-retour'");
-        assertEquals(start, js("location.hash"));
+        waitFor("location.hash !== '#/album'");
+        assertEquals(home, js("location.hash"));
         assertEquals(Lifecycle.State.RESUMED, scenario.getState());
+    }
+
+    /** Un vrai toucher : sans lui, la WebView saute les écrans ouverts par du code au moment du retour. */
+    private void tap(String selector) {
+        String element = "document.querySelector('" + selector + "')";
+        waitFor(element);
+        js(element + ".scrollIntoView({ block: 'center', behavior: 'instant' })");
+        SystemClock.sleep(1500); // la fin des animations d'entrée
+        String[] at = js(
+            "(() => { const r = " + element + ".getBoundingClientRect();" +
+            "return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio].join() })()"
+        ).replace("\"", "").split(",");
+        int[] origin = new int[2];
+        scenario.onActivity((activity) -> activity.getBridge().getWebView().getLocationOnScreen(origin));
+        float x = origin[0] + Float.parseFloat(at[0]);
+        float y = origin[1] + Float.parseFloat(at[1]);
+        long down = SystemClock.uptimeMillis();
+        for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
+            event.recycle();
+            SystemClock.sleep(80);
+        }
     }
 
     private void waitFor(String condition) {
