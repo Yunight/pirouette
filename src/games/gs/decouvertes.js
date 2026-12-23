@@ -1,4 +1,4 @@
-import { game, quiz, sequence, picture } from './kit.js'
+import { game, opened, quiz, sequence, picture } from './kit.js'
 import { models } from '../../data/handwriting.js'
 import { ALPHABET, LETTER_NAMES } from '../../data/letters.js'
 import { OBJECTS } from '../../data/objects.js'
@@ -41,7 +41,7 @@ const dictionary = [
   ['🐌', 'escargot', 'un petit animal qui porte sa coquille'],
   ['🚲', 'vélo', 'un véhicule à deux roues avec des pédales'],
   ['🚂', 'train', 'un véhicule qui roule sur des rails'],
-  ['✈️', 'avion', 'un véhicule qui vole dans le ciel'],
+  ['✈️', 'avion', 'un appareil avec deux grandes ailes qui transporte des voyageurs dans le ciel'],
   ['⛵', 'voilier', 'un bateau poussé par le vent'],
   ['🥄', 'cuillère', 'un ustensile pour manger la soupe'],
   ['🔑', 'clé', 'un objet pour ouvrir une serrure'],
@@ -49,9 +49,27 @@ const dictionary = [
   ['🧤', 'gants', 'ce qui garde les mains au chaud'],
   ['🧦', 'chaussettes', 'ce que tu enfiles avant tes chaussures'],
   ['☂️', 'parapluie', 'un objet qui protège de la pluie'],
+  ['🔨', 'marteau', 'un outil pour enfoncer des clous'],
+  ['🦔', 'hérisson', 'un petit animal couvert de piquants'],
+  ['🌋', 'volcan', 'une montagne qui peut cracher du feu'],
+  ['🧹', 'balai', 'un objet pour nettoyer le sol'],
+  ['🐝', 'abeille', 'un insecte qui fabrique le miel'],
+  ['🚁', 'hélicoptère', 'un appareil qui vole avec une grande hélice'],
+  ['🪜', 'échelle', 'un objet pour grimper plus haut'],
+  ['🦘', 'kangourou', 'un animal qui saute et porte son petit dans une poche'],
+  ['🕯️', 'bougie', 'un objet en cire que l’on allume'],
+  ['🔭', 'télescope', 'un instrument pour observer les étoiles'],
+  ['🏝️', 'île', 'une terre entourée d’eau'],
+  ['🧭', 'boussole', 'un objet qui montre le nord'],
+  ['🌉', 'pont', 'une construction pour traverser une rivière'],
+  ['🦇', 'chauve-souris', 'un animal qui vole et dort la tête en bas'],
+  ['👨‍⚕️', 'médecin', 'une personne qui soigne les malades'],
+  ['🗺️', 'carte', 'un dessin qui montre les pays'],
+  ['⏳', 'sablier', 'un objet qui mesure le temps avec du sable'],
+  ['🥁', 'tambour', 'un instrument sur lequel on tape'],
 ]
 function vocab(l) {
-  const pool = dictionary.slice(0, 4 + l)
+  const pool = opened(dictionary, l)
   const [img, word, clue] = pick(pool)
   const q = quiz(
     word,

@@ -30,6 +30,11 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 👂 Le premier son | Trouver la lettre du début d'un mot, puis sa première syllabe (sans l'image aux derniers niveaux) |
 | 🧩 La lettre cachée | L'ordre de l'alphabet : à l'envers, « juste avant », « juste après », une lettre sur deux |
 | 👏 Tape les syllabes | Découper un mot en syllabes orales, trouver le mot le plus long, compter deux mots |
+| 👂 Écoute l’histoire | Comprendre une histoire lue : qui, où, ce que ressent le personnage, pourquoi, et la suite |
+| 🪄 Syllabes magiques | Coller, enlever, ajouter, inverser et mélanger les syllabes d'un mot entendu |
+| 📖 Je lis | Lire une syllabe, un mot simple, puis une petite phrase (la voix ne donne pas la réponse) |
+| ↕️ Les contraires | Vingt paires de mots contraires, puis sans image |
+| 🧺 La famille des mots | Nommer une famille (des fruits, des outils…), trouver l'intrus, le petit mot caché dans le grand (dentiste → dent) |
 | 📖 L'abécédaire | Découverte libre : nom des lettres, un mot par lettre, comptine |
 
 **Les nombres et les formes**
@@ -49,6 +54,18 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🎲 Les solides | Cube, boule, cylindre, pyramide, puis pavé et cône ; ce qui roule, le carré n'est pas un cube, les objets du quotidien, compter les faces, tracer le tour d'une face |
 | 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
+
+**Le monde** (repères de temps, vivant, matière, prudence)
+
+| Jeu | Ce que l'enfant travaille |
+| --- | --- |
+| 🐧 Qui habite où ? · 🍂 Les saisons · 🧍 Mon corps · 😊 Les émotions · 👃 Les cinq sens | Associer une scène à un milieu, une saison, une partie du corps, un sentiment, un sens |
+| 🌱 La petite graine · 🦋 Les transformations · 🌅 Ma journée · 📅 Ma semaine | Ranger des étapes, dire ce qui vient avant et après, hier et demain |
+| 🗓️ Les mois | Relier un mois à une fête, juste avant, juste après, ranger les mois |
+| 🛟 L’eau et les matières | Ce qui flotte ou coule, ce qui disparaît dans l'eau, liquide ou solide, bois, métal, tissu… |
+| 🦜 Le corps des animaux | Poils, plumes, écailles ; ailes, pattes, nageoires ; ce qu'ils mangent |
+| 🏙️ En ville et ailleurs | Les lieux du quartier, puis la ville, la campagne, la mer et la montagne |
+| 🦺 Attention, prudence ! | Reconnaître un danger, se protéger, prendre soin de la planète |
 
 **Les méthodes**
 
@@ -316,6 +333,9 @@ au toucher et l’ouverture de la récompense après cinq bonnes réponses.
 `python tests/fluidite.py`, dans les mêmes conditions, vérifie qu'aucune animation sans fin ne fait
 redessiner l'écran (seulement `transform` et `opacity`, jamais sur un morceau de SVG) et que le
 dessin libre reste juste après « annuler ».
+
+`python tests/programme.py`, dans les mêmes conditions, vérifie que les jeux du programme de grande section
+(histoires, syllabes, lecture, mois, matières…) tiennent entiers sur tablette et sur téléphone, à chaque niveau.
 
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.

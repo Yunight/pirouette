@@ -1725,6 +1725,9 @@
     .games-grid[data-size='xl'] {
       --cols: 4;
     }
+    .games-grid[data-size='xxl'] {
+      --cols: 5;
+    }
   }
   @media (orientation: landscape) and (min-width: 900px) {
     .games-grid[data-size='s'] {
@@ -1735,6 +1738,9 @@
     }
     .games-grid[data-size$='l'] {
       --cols: 5;
+    }
+    .games-grid[data-size='xxl'] {
+      --cols: 7;
     }
   }
   .game-entry {
@@ -5254,10 +5260,15 @@ button.level-chip { min-height: 44px; cursor: pointer; outline: 2px solid #e8def
 .practice-row button { width: 48px; height: 48px; font-size: 1.3rem; }
 .gs-row { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; align-items:center; }
 .gs-picture { font-size:clamp(2rem,7vmin,4rem); text-align:center; }
+/* Un à trois dessins, et des réponses que l'enfant reconnaît au dessin : on les voit de loin. */
+.gs-large { font-size:clamp(3.5rem,min(20vw,19dvh),8.5rem); }
+.kind-gs:has(small) { font-size:clamp(1.9rem,min(6.5vw,7.5dvh),3.4rem); }
+/* Ce que l'enfant lit lui-même (« Je lis ») : de grandes lettres, comme à l'école. */
+.read-word { font-family:var(--font-letter); font-weight:700; font-size:clamp(2.2rem,min(9vw,13dvh),6rem); line-height:1.15; text-align:center; overflow-wrap:anywhere; }
 .gs-slot { min-width: 3rem; padding:.45rem; border:3px dashed #9976dc; background:white; border-radius:1rem; font-size:clamp(1.25rem,5vw,2rem); }
 .gs-slot.is-filled { background:#dcfce7; border-style:solid; }
 .gs-cards .seq-card, .kind-gs { min-height:3.75rem; min-width:0; font-size:clamp(1.2rem,4.7vw,2.1rem); padding:.45rem; overflow-wrap:anywhere; }
-.gs-cards .seq-card, .kind-gs { min-width: 44px; }
+.gs-cards .seq-card, .kind-gs { min-width: 46px; }
 .kind-gs { line-height:1.2; min-height:clamp(5rem,15vh,9rem); }
 .kind-gs small { display:block; font-size:clamp(.85rem,2.4vw,1.15rem); }
 .gs-picture .emo, .kind-gs .emo { pointer-events:none; }

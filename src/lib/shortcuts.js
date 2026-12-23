@@ -12,7 +12,7 @@ export function shortcuts(games, date = new Date()) {
 }
 
 const pools = [
-  ['rimes', 'train-sons', 'detective', 'trouve-lettre', 'jumelles', 'phrase', 'syllabes'],
+  ['rimes', 'train-sons', 'detective', 'trouve-lettre', 'jumelles', 'phrase', 'syllabes', 'ecoute-histoire', 'syllabes-magiques', 'contraires', 'familles-mots', 'je-lis'],
   ['compter', 'comparer', 'formes', 'marchande', 'restaurant', 'additions', 'suites'],
   ['robot', 'disparu', 'musique', 'tri', 'miroir', 'architecte', 'recherche'],
 ]

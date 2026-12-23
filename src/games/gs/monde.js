@@ -1,4 +1,4 @@
-import { game, quiz, sequence, picture } from './kit.js'
+import { game, opened, quiz, sequence, picture } from './kit.js'
 import { pick, rand, sample } from '../../lib/utils.js'
 
 const lessons = [
@@ -19,6 +19,18 @@ const lessons = [
       '🐧 manchot_empereur 3',
       '🐖 cochon_domestique 4',
       '🐔 poule_domestique 4',
+      '🦈 requin 0',
+      '🦊 renard 1',
+      '🐄 vache 4',
+      '🐙 pieuvre 0',
+      '🦉 hibou 1',
+      '🐑 mouton 4',
+      '🪼 méduse 0',
+      '🐗 sanglier 1',
+      '🐴 cheval_de_trait 4',
+      '🦀 crabe 0',
+      '🐦 pic-vert 1',
+      '🦆 canard_domestique 4',
     ],
   ],
   [
@@ -36,6 +48,18 @@ const lessons = [
       '🎃 les_vacances_de_la_Toussaint 2',
       '🎄 Noël 3',
       '❄️ la_saison_la_plus_froide 3',
+      '🐝 les_abeilles_retrouvent_les_premières_fleurs 0',
+      '🌻 les_tournesols_fleurissent_en_juillet 1',
+      '🍇 on_récolte_le_raisin 2',
+      '🧤 on_met_des_gants_et_un_bonnet 3',
+      '🐦 les_oiseaux_font_leur_nid 0',
+      '🍉 on_mange_des_pastèques_bien_fraîches 1',
+      '🌰 on_ramasse_les_châtaignes 2',
+      '🛷 on_fait_de_la_luge 3',
+      '🥚 on_cherche_les_œufs_de_Pâques 0',
+      '🎆 on_regarde_le_feu_d’artifice_du_14_juillet 1',
+      '🎒 on_retourne_à_l’école_en_septembre 2',
+      '👑 on_mange_la_galette_des_Rois 3',
     ],
   ],
   [
@@ -43,7 +67,7 @@ const lessons = [
     'Mon corps',
     '🧍',
     'Quelle partie du corps utilises-tu pour…',
-    ['👁️ œil', '👂 oreille', '👃 nez', '🖐️ main', '🦶 pied', '👄 bouche'],
+    ['👁️ œil', '👂 oreille', '👃 nez', '🖐️ main', '🦶 pied', '👄 bouche', '🦵 genou', '💪 coude'],
     [
       '🌈 voir_un_arc-en-ciel 0',
       '🎵 entendre_la_musique 1',
@@ -53,6 +77,18 @@ const lessons = [
       '🎤 articuler_les_mots 5',
       '📖 regarder_les_images 0',
       '🔔 entendre_la_cloche 1',
+      '🚴 plier_la_jambe 6',
+      '🏋️ plier_le_bras 7',
+      '🍕 sentir_l’odeur_de_la_pizza 2',
+      '🥄 tenir_une_cuillère 3',
+      '🦘 sauter_à_cloche-pied 4',
+      '🥕 croquer_une_carotte 5',
+      '🧎 te_mettre_à_genoux 6',
+      '🤧 te_moucher 2',
+      '👏 applaudir 3',
+      '👣 laisser_une_empreinte_dans_le_sable 4',
+      '🎈 souffler_dans_un_ballon 5',
+      '🔭 regarder_les_étoiles 0',
     ],
   ],
   [
@@ -70,6 +106,16 @@ const lessons = [
       '🏆 je_saute_de_joie 0',
       '🧸 mon_doudou_me_manque_et_je_pleure 1',
       '🌙 je_suis_effrayé_par_une_ombre 3',
+      '🍦 je_mange_ma_glace_préférée 0',
+      '👋 mon_amie_déménage_très_loin 1',
+      '🧱 on_a_cassé_ma_tour_exprès 2',
+      '🕷️ une_grosse_araignée_me_fait_reculer 3',
+      '🎩 un_lapin_sort_du_chapeau_du_magicien 4',
+      '🤗 je_retrouve_mon_papa_après_l’école 0',
+      '🥀 ma_fleur_est_morte 1',
+      '🙅 on_m’a_pris_mon_jouet_sans_demander 2',
+      '🦖 j’ai_rêvé_d’un_monstre_et_je_tremble 3',
+      '📦 je_trouve_un_cadeau_que_je_n’attendais_pas 4',
     ],
   ],
   [
@@ -87,6 +133,16 @@ const lessons = [
       '🍯 je_reconnais_le_goût_sucré 4',
       '🔔 j’entends_la_cloche 1',
       '🧊 je_sens_le_froid_sur_mes_doigts 3',
+      '🌈 je_regarde_l’arc-en-ciel 0',
+      '🐦 j’écoute_les_oiseaux 1',
+      '🥖 je_respire_la_bonne_odeur_du_pain 2',
+      '🌵 je_sens_que_ça_pique_mes_doigts 3',
+      '🍫 je_savoure_le_chocolat 4',
+      '🌠 j’observe_une_étoile_filante 0',
+      '⏰ j’entends_le_réveil 1',
+      '🧀 je_trouve_que_ce_fromage_sent_fort 2',
+      '🪨 je_sens_que_le_caillou_est_rugueux 3',
+      '🧂 je_remarque_que_la_soupe_est_trop_salée 4',
     ],
   ],
 ]
@@ -101,7 +157,7 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
     prompt,
     ['Deux réponses illustrées', 'Trois réponses', 'Quatre réponses', 'Nouveaux exemples', 'Toutes les possibilités'],
     (l) => {
-      const item = pick(items.slice(0, 3 + l))
+      const item = pick(opened(items, l))
       const [image, , index] = item.split(' ')
       const q = quiz(
         item,
@@ -109,7 +165,7 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
         picture(image),
         answers[index],
         answers,
-        Math.min(answers.length, 2 + Math.floor(l / 2)),
+        Math.min(answers.length, 6, 2 + Math.floor(l / 2)),
         (a) => a.split(' ')[0] + '<small>' + names(a) + '</small>',
       )
       q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
@@ -135,6 +191,21 @@ const timelines = [
     ['L lundi', 'M mardi', 'Me mercredi', 'J jeudi', 'V vendredi', 'S samedi', 'D dimanche'],
   ],
 ]
+// D'autres suites pour les mêmes jeux : on retrouve l'idée, pas la réponse apprise par cœur.
+const MORE_STEPS = {
+  graine: [
+    ['🌰 gland', '🌱 jeune_pousse', '🌿 petit_arbre', '🌳 grand_chêne'],
+    ['🌱 pousse', '🌸 fleur_du_cerisier', '🍒 cerise', '🥧 tarte_aux_cerises'],
+  ],
+  cycle: [
+    ['🥚 œuf', '🐣 éclosion', '🐥 poussin', '🐔 poule'],
+    ['👶 bébé', '🧒 enfant', '🧑 adulte', '👵 personne_âgée'],
+  ],
+  journee: [
+    ['🛁 bain', '🍲 dîner', '🪥 brossage_des_dents', '📖 histoire_du_soir', '😴 sommeil'],
+    ['☀️ matin', '🍽️ midi', '🍪 goûter', '🌆 soir', '🌙 nuit'],
+  ],
+}
 for (const [id, title, icon, original] of timelines) {
   games.push(
     game(
@@ -146,8 +217,7 @@ for (const [id, title, icon, original] of timelines) {
       'Ordonner des étapes puis trouver ce qui précède ou suit.',
       ['Deux étapes', 'Trois étapes', 'Quatre étapes', 'Juste après', 'Juste avant'],
       (l) => {
-        const list =
-          id === 'cycle' && pick([true, false]) ? ['🥚 œuf', '🐣 éclosion', '🐥 poussin', '🐔 poule'] : original
+        const list = pick([original, ...(MORE_STEPS[id] ?? [])])
         const start = rand(0, list.length - 2)
         const n = Math.min(list.length, 2 + Math.floor((l - 1) / 2))
         const show = (s) => (id === 'semaine' ? names(s) : s.split(' ')[0])
@@ -177,6 +247,12 @@ for (const [id, title, icon, original] of timelines) {
           l % 2 ? 2 : 3,
           show,
         )
+        if (id === 'semaine') {
+          q.prompt = before
+            ? `Aujourd’hui, c’est ${names(from)}. Hier, c’était…`
+            : `Aujourd’hui, c’est ${names(from)}. Demain, ce sera…`
+          q.speech = q.prompt
+        }
         q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
         return q
       },
