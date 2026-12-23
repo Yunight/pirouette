@@ -1,8 +1,13 @@
+import {finishChapter} from './histoires.js'
+import { demo } from '../components/coach.js'
+import { bounce, calm, illustrate, lively, rewards, travel } from '../lib/animation.js'
+import { hint } from '../lib/hints.js'
+import { concept, reviewTarget } from '../lib/review.js'
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
 import { GAMES_BY_ID } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
-import { pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { englishVoice, pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
 import { nb, palettes, pick, sleep, typo } from '../lib/utils.js'
@@ -29,6 +34,7 @@ export function renderPlay(app, id) {
     return
   }
   if (game.studio) return renderStudio(app, game)
+  store.touch(id)
   if (game.explore) return renderExplore(app, game)
 
   let alive = true
@@ -41,7 +47,7 @@ export function renderPlay(app, id) {
     timers.add(t)
   }
 
-  const round = { index: 0, firstTry: 0, results: [], level: store.game(id).level, ctx: { recent: [] } }
+  const round = { index: 0, firstTry: 0, results: [], level: store.practice ?? store.game(id).level, ctx: { recent: [] } }
   let current = null
 
   app.innerHTML = `
@@ -49,13 +55,14 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <div class="level-chip">${levelStars(round.level, game.levels)}</div>
+        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-full">${levelStars(round.level, game.levels)}</span><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
       </header>
       <section class="mascot-row">
         <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
         <div class="bubble">
           <span data-prompt></span>
           <button type="button" class="btn btn-circle btn-secondary btn-lg text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
+          <button type="button" class="btn rounded-full" data-guide-game aria-label="Montre-moi">☝️<span>Montre-moi</span></button>
         </div>
       </section>
       <section class="visual-zone" data-visual></section>
@@ -63,21 +70,37 @@ export function renderPlay(app, id) {
     </div>`
 
   const $ = (s) => app.querySelector(s)
+  $('[data-guide-game]').onclick=()=>{
+    if(!current || current.locked)return
+    if($('[data-demo]')) return $('[data-demo]').click()
+    current.assisted=round.assisted=true
+    demo(app,game,current.q)
+  }
   const dotsEl = $('[data-dots]')
   const promptEl = $('[data-prompt]')
   const visualEl = $('[data-visual]')
   const choicesEl = $('[data-choices]')
   let mascot = bindMascot($('[data-mascot]'))
   const zones = { visual: visualEl, choices: choicesEl }
+  $('.play-screen').addEventListener('pointerdown', () => {
+    if (current) current.interacted = true
+  }, { passive: true })
 
-  // Jeux du chinois : la consigne en français, puis le mot en chinois.
-  // Le mot chinois vient après un petit silence : le temps d'écouter la consigne.
-  const speak = (text, q) =>
-    say(text).then(async (ended) => (ended && q?.zh ? (await pause()) && sayZh(q.zh, { interrupt: false }) : ended))
+  // Laisser un silence entre la consigne française et le mot à reconnaître.
+  const listen = (q, interrupt) => {
+    if (q.zh) return sayZh(q.zh, { interrupt })
+    if (!englishVoice()) return say(q.translation, { interrupt })
+    return say(q.en, { lang: 'en', rate: 0.8, interrupt })
+  }
+  const speak = async (text, q) => {
+    const ended = await say(text)
+    if (!ended || !(q?.zh || q?.en)) return ended
+    return (await pause()) && listen(q, false)
+  }
   const speakPrompt = () => current && speak(current.q.speech, current.q)
   $('[data-mascot]').addEventListener('click', () => {
     sfx.tap()
-    mascot.mood('happy', 700)
+    mascot.mood('love', 700)
     speakPrompt()
   })
   $('[data-repeat]').addEventListener('click', () => {
@@ -87,6 +110,8 @@ export function renderPlay(app, id) {
 
   // Ce que les jeux peuvent utiliser pour leurs interactions spéciales.
   const api = {
+    bounce, calm, travel,
+    sound: store.state.settings.sound,
     say: (text, opts) => (alive ? say(text, opts) : Promise.resolve(false)),
     sayList: (parts, opts) => (alive ? sayList(parts, opts) : Promise.resolve(false)),
     sleep,
@@ -129,7 +154,7 @@ export function renderPlay(app, id) {
 
   function next(first = false) {
     if (round.index >= TOTAL) return finish()
-    const q = nextQuestion(game, round.level, round.ctx)
+    const q = nextQuestion(game, round.level, round.ctx, reviewTarget(store.game(id).concepts, round.index))
     current = { q, attempts: 0, locked: false }
     renderDots()
 
@@ -149,9 +174,25 @@ export function renderPlay(app, id) {
       renderChoices(q)
     }
     q.onMount?.(zones, api)
+    illustrate(visualEl)
+    if (store.mode==='learn' && first) bounce($('[data-guide-game]'))
+    // Signaler la possibilité de réécouter, sans donner la réponse ni couper la voix.
+    if (lively()) {
+      const idle = () => current?.q === q && !current.locked && !document.hidden &&
+        !app.querySelector('dialog[open], .is-talking') && !current.interacted
+      later(() => {
+        if (idle()) mascot.mood('think')
+      }, 8000)
+      later(() => {
+        if (idle()) bounce($('[data-repeat]'))
+      }, 15000)
+      later(() => {
+        if (idle()) bounce(choicesEl.querySelector('[data-demo]'))
+      }, 25000)
+    }
     visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
       sfx.tap()
-      if (q.zh) sayZh(q.zh)
+      if (q.zh || q.en) listen(q, true)
       else speakPrompt()
     })
 
@@ -162,10 +203,12 @@ export function renderPlay(app, id) {
   async function onCorrect(el) {
     const q = current.q
     current.locked = true
-    const firstTry = current.attempts === 0
+    const firstTry = current.attempts === 0 && !current.assisted
     if (firstTry) round.firstTry++
     round.results[round.index] = firstTry ? 'star' : 'ok'
-    store.recordAnswer(id, firstTry)
+    store.recordAnswer(id, firstTry, concept(id,q))
+    // La partie est acquise même si on quitte pendant les félicitations.
+    if (round.index === TOTAL - 1) round.reward = saveReward()
 
     el?.classList.add('is-correct')
     choicesEl.querySelectorAll('.choice').forEach((b) => {
@@ -175,8 +218,11 @@ export function renderPlay(app, id) {
     sfx.correct()
     if (firstTry) later(() => sfx.star(), 380)
     burst(el)
-    mascot.mood('happy')
+    mascot.mood(lively() && round.results.slice(-3).join() === 'star,star,star' ? 'dance' : 'happy')
     renderDots()
+    const dot = dotsEl.children[round.index]
+    if (firstTry && el && lively()) travel(el, dot, .48)
+    else bounce(dot)
     if (q.afterHtml) visualEl.innerHTML = q.afterHtml
 
     const praise = pick(PRAISES)
@@ -201,31 +247,37 @@ export function renderPlay(app, id) {
     }
     sfx.wrong()
     mascot.mood('oops')
-    const msg = message ?? pick(OOPS)
+    const help = !message && store.mode!=="challenge" && hint(id,q)
+    if (help) promptEl.textContent = (q.reveal && !store.state.settings.voice ? q.reveal + ' · ' : '') + help
+    const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
     // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
-    if (current.attempts >= 2 && q.choices) {
+    if (current.attempts >= (store.mode==="learn"?1:store.mode==="challenge"?3:2) && q.choices) {
       const idx = q.choices.findIndex((c) => c.value === q.answer)
       choicesEl.querySelector(`.choice[data-i="${idx}"]`)?.classList.add('is-hint')
     }
   }
 
-  function finish() {
-    current = null
+  function saveReward() {
     const stars = round.firstTry
-    const change = store.finishRound(id, stars, TOTAL, game.levels)
+    const change = store.finishRound(id, stars, TOTAL, game.levels, round.assisted)
     const levelUp = change > 0 ? store.game(id).level : 0
     const sticker = store.awardSticker()
     if (!sticker) store.addStars(3)
     // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
     const pokemon = stars === TOTAL ? store.awardPokemon() : null
     if (pokemon) fillReserve(store.state.pokemon)
-    mascot.destroy()
-    renderReward({ stars, levelUp, sticker, pokemon })
+    return { stars, levelUp, sticker, pokemon, chapter:finishChapter(id) }
   }
 
-  function renderReward({ stars, levelUp, sticker, pokemon }) {
+  function finish() {
+    current = null
+    mascot.destroy()
+    renderReward(round.reward)
+  }
+
+  function renderReward({ stars, levelUp, sticker, pokemon,chapter }) {
     const title = stars >= 4 ? 'Bravo !' : stars >= 2 ? 'Bien joué !' : 'Tu as fini !'
     const text =
       stars === TOTAL
@@ -273,6 +325,7 @@ export function renderPlay(app, id) {
             }
           </div>
           <div class="reward-actions">
+            ${chapter?'<a class="btn btn-primary" href="#/histoires">📖 La suite</a>':''}
             <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${icon('replay')} Rejouer</button>
             <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${icon('games')} Autres jeux</a>
             <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>
@@ -281,6 +334,7 @@ export function renderPlay(app, id) {
       </div>`
 
     mascot = bindMascot(app.querySelector('[data-mascot]'))
+    rewards(app)
     sfx.fanfare()
     celebrate()
     for (let i = 0; i < stars; i++) later(() => sfx.star(), 450 + i * 300)
@@ -305,6 +359,7 @@ export function renderPlay(app, id) {
           <p class="text-xl font-bold">Nouvel autocollant !</p>
           <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
         </div>`
+      bounce(zone.querySelector('.sticker-big'))
       burst(zone)
       mascot.mood('happy')
       say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
@@ -318,6 +373,7 @@ export function renderPlay(app, id) {
           <p class="text-xl font-bold">${pokemon.name}</p>
           <a href="#/album/pokemon" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Mes Pokémon</a>
         </div>`
+      bounce(zone.querySelector('.sticker-big'))
       burst(zone)
       mascot.mood('happy')
       say(`Tu as gagné | ${pokemon.say} !`)

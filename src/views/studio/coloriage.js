@@ -144,7 +144,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
     // Un coloriage magique déjà fini repart à zéro : on peut le refaire.
     if (magic && regions.every((r) => fills[r.i] === r.color)) fills = {}
     const numbers = magic ? magicNumbers(drawing) : []
-    const level = magic ? store.game(game.id).level : 1
+    const level = magic ? store.practice ?? store.game(game.id).level : 1
     // Avec les additions, les pots commencent au 2 au moins : pas de « 1+0 » partout.
     const first = (MAGIC_LEVELS[level] ?? MAGIC_LEVELS[1]).first
     const potNum = (c) => numbers.indexOf(c) + first
@@ -172,7 +172,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
           back: backHere('Revenir aux dessins'),
           title: `<span class="capitalize">${bareName(drawing.name)}</span>`,
           right: magic
-            ? `<div class="level-chip">${levelStars(level, game.levels)}</div>`
+            ? `<button type="button" aria-label="Choisir le niveau" class="level-chip">${levelStars(level, game.levels)}</button>`
             : `<button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-undo aria-label="Annuler">${icon('undo')}</button>`,
         })}
         <div class="coloring-layout">

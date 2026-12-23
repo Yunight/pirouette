@@ -1,9 +1,14 @@
+import {carnet,bindCarnet} from './carnet.js'
+import { profiles,bindProfiles } from './profiles.js'
+import { syncMotion } from '../lib/animation.js'
+import { bilan } from './bilan.js'
+import { exportProgress, importProgress } from '../lib/backup.js'
 // Espace parents : réglages, progression par compétence, liens avec le programme.
 import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
-import { chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { englishVoice, chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
 import { sayZh } from '../lib/zh.js'
 import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
@@ -134,6 +139,9 @@ export function renderParents(app) {
         <span></span>
       </header>
       ${TROUBLES[store.trouble] ? `<div role="alert" class="alert alert-warning border-0 shadow-sm">${TROUBLES[store.trouble]}</div>` : ''}
+      ${profiles()}
+      ${carnet(st)}
+      ${bilan(st.games)}
 
       <div role="alert" class="alert bg-white border-0 shadow-sm items-start">
         ${icon('bulb', 'text-3xl text-accent shrink-0')}
@@ -173,7 +181,16 @@ export function renderParents(app) {
 
         <section class="card bg-white shadow-sm">
           <div class="card-body gap-3">
-            <h2 class="card-title">${icon('sound', 'text-secondary')} Voix et sons</h2>
+            <h2 class="card-title">${icon('sound', 'text-secondary')} Voix, sons et animations</h2>
+            <label class="fieldset">
+              <span class="fieldset-legend">Animations</span>
+              <select class="select w-full" data-motion-mode>
+                <option value="calm">Calme · mouvements réduits</option>
+                <option value="normal">Normal · réactions douces</option>
+                <option value="lively">Animé · gestes et fêtes</option>
+              </select>
+              <span>La réduction des animations de l’appareil reste prioritaire.</span>
+            </label>
             <label class="label justify-between w-full text-base-content">
               <span>Voix de Pirouette</span>
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
@@ -211,6 +228,9 @@ export function renderParents(app) {
                 : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start">${icon('lantern', 'text-xl shrink-0')}<span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
             }
             <button type="button" class="btn btn-outline btn-secondary" data-test-zh>${icon('play')} Tester le chinois (你好)</button>
+            <div class="divider my-0"></div>
+            <p>Voix anglaise · ${englishVoice() ? escapeHtml(englishVoice().name) : 'Installez une voix anglaise dans les réglages de synthèse vocale pour écouter les mots.'}</p>
+            <button type="button" class="btn btn-outline btn-secondary" data-test-en ${englishVoice() ? '' : 'disabled'}>${icon('play')} Tester l’anglais</button>
           </div>
         </section>
       </div>
@@ -231,6 +251,19 @@ export function renderParents(app) {
         </section>`,
         )
         .join('')}
+
+      <section class="card bg-white shadow-sm">
+        <div class="card-body">
+          <h2 class="card-title">Sauvegarder la progression</h2>
+          <p>Le fichier contient les niveaux, les résultats, les collections et les coloriages. Le prénom et les réglages restent sur cet appareil.</p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" data-export>Exporter</button>
+            <button type="button" class="btn btn-outline" data-import>Restaurer un fichier</button>
+            <input hidden type="file" accept=".json,application/json" data-file />
+          </div>
+          <p role="status" data-backup-status></p>
+        </div>
+      </section>
 
       <section class="card bg-white shadow-sm">
         <div class="card-body sm:flex-row sm:items-center sm:justify-between">
@@ -259,6 +292,14 @@ export function renderParents(app) {
 
   const $ = (s) => app.querySelector(s)
 
+  bindProfiles(app)
+  bindCarnet(app,st)
+  const mode = $('[data-motion-mode]')
+  mode.value = st.settings.motion ?? 'normal'
+  mode.onchange = () => {
+    store.updateSettings({ motion: mode.value })
+    syncMotion()
+  }
   $('[data-name]').addEventListener('input', (e) => store.updateProfile({ name: e.target.value.trim() }))
   bindAvatarGrid(app, (avatar) => store.updateProfile({ avatar }))
 
@@ -274,11 +315,47 @@ export function renderParents(app) {
     say('Bonjour ! Je suis Pirouette.')
   })
   $('[data-test]').addEventListener('click', () => say('Bonjour ! Je suis Pirouette, la petite chouette. On apprend en s’amusant !'))
+  $('[data-test-en]').addEventListener('click', () => say('Hello! Can you find the cat?', { lang: 'en', rate: 0.8 }))
   $('[data-test-zh]').addEventListener('click', () => sayZh(ZH_HELLO))
 
   app.querySelectorAll('[data-level]').forEach((sel) =>
     sel.addEventListener('change', () => store.setLevel(sel.dataset.level, Number(sel.value))),
   )
+
+  const fileInput = $('[data-file]')
+  const status = $('[data-backup-status]')
+  $('[data-export]').onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([exportProgress(store.state)], { type: 'application/json' }))
+    link.download = 'pirouette-' + new Date().toISOString().slice(0, 10) + '.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  }
+  $('[data-import]').onclick = () => fileInput.click()
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0]
+    if (!file) return
+    fileInput.value = ''
+    status.textContent = ''
+    let progress
+    try {
+      if (file.size > 5000000) throw new Error()
+      progress = importProgress(await file.text())
+    } catch {
+      status.textContent = 'Fichier invalide ou incompatible. La progression reste inchangée.'
+      return
+    }
+    if (!fileInput.isConnected || !parentsUnlocked()) return
+    if (!confirm(`Remplacer la progression actuelle par celle du fichier (${progress.stars} étoiles) ? Cette action est définitive.`)) return
+    try {
+      store.restoreProgress(progress)
+    } catch {
+      status.textContent = 'Stockage indisponible. La progression reste inchangée.'
+      return
+    }
+    renderParents(app)
+    $('[data-backup-status]').textContent = 'Progression restaurée.'
+  }
 
   const modal = $('[data-modal]')
   $('[data-reset]').addEventListener('click', () => modal.showModal())

@@ -4,10 +4,8 @@
 // (réglage d'accessibilité), rien ne bouge.
 import { animate, stagger } from 'motion'
 
-const reducedQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
-
-/** Vrai quand l'appareil demande moins d'animations. */
-export const calm = () => reducedQuery?.matches ?? false
+import { calm } from './animation.js'
+export { calm }
 
 /** Ressort vif, sans rebond : la carte s'enfonce dès que le doigt la touche. */
 const PRESS = { type: 'spring', visualDuration: 0.12, bounce: 0 }
@@ -19,7 +17,7 @@ const ARRIVE = { type: 'spring', visualDuration: 0.35, bounce: 0.25 }
 const CASCADE = 0.32
 
 /** Ce qui arrive en cascade quand un écran s'ouvre. */
-export const SCREEN_ITEMS = '.world-card, .treasure, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
+export const SCREEN_ITEMS = '.trail > section, .quick-games > a, .daily-plan, .world-card, .treasure, .game-entry, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
 
 // Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
 // Au plus tard après 1,5 s : une animation interrompue ne prévient pas toujours qu'elle a fini,

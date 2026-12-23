@@ -1,0 +1,93 @@
+"""Après npm run build et npm run preview, lancer python tests/parcours.py."""
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+URL = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
+
+
+def check_layout(page, selector):
+    box = page.locator(selector).bounding_box()
+    assert box and box["x"] >= 0 and box["y"] >= 0, (selector, box)
+    assert box["x"] + box["width"] <= page.viewport_size["width"] + 1, (selector, box)
+    assert box["y"] + box["height"] <= page.viewport_size["height"] + 1, (selector, box)
+
+
+def state(page):
+    return page.evaluate("JSON.parse(localStorage['pirouette:v1'])")
+
+
+sizes = [(320, 568), (360, 640), (390, 844), (568, 320), (768, 1024), (1024, 768)]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    page = browser.new_page(reduced_motion="reduce", has_touch=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL)
+    page.locator("[data-start]").tap()
+    page.locator("[data-go]").wait_for()
+    page.evaluate("document.fonts.ready")
+    for width, height in sizes:
+        page.set_viewport_size(dict(width=width, height=height))
+        check_layout(page, "[data-go]")
+        check_layout(page, "[data-skip]")
+    page.locator("[data-skip]").tap()
+    page.locator(".home").wait_for()
+    page.evaluate("""() => {
+      const s = JSON.parse(localStorage['pirouette:v1'])
+      s.settings.voice = false
+      localStorage['pirouette:v1'] = JSON.stringify(s)
+    }""")
+    page.goto(URL + "#/jeu/comparer")
+    page.reload()
+    page.locator("[data-start]").tap()
+    page.locator(".level-chip").wait_for()
+    for width, height in reversed(sizes):
+        page.set_viewport_size(dict(width=width, height=height))
+        check_layout(page, ".level-chip")
+        check_layout(page, ".dots")
+        for choice in page.locator(".choice").all():
+            box = choice.bounding_box()
+            assert box["y"] + box["height"] <= height
+    page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=10000)
+    page.context.set_offline(True)
+    for index in range(5):
+        choices = page.locator(".choice:enabled")
+        choices.first.wait_for()
+        counts = choices.evaluate_all("els => els.map(e => e.querySelectorAll('.obj-static').length)")
+        choices.nth(counts.index(max(counts))).tap()
+        if index == 0:
+            # Simuler la mise en veille au milieu des félicitations.
+            page.evaluate("Object.defineProperty(document, 'hidden', {value:true, configurable:true})")
+            page.wait_for_timeout(2100)
+            assert choices.count() == 0
+            page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+    page.reload()
+    page.locator("[data-start]").wait_for()
+    page.context.set_offline(False)
+    saved = state(page)
+    game = saved["games"]["comparer"]
+    assert game["rounds"] == 1 and game["level"] == 2 and saved["stars"] == 5
+    assert len(saved["stickers"]) == len(saved["pokemon"]) == 1
+    assert not errors, errors
+    page.goto(URL + "#/")
+    page.locator("[data-start]").tap()
+    page.locator(".quick-games > a[href='#/jeu/comparer']").wait_for()
+    check_layout(page, "[data-parents]")
+    page.locator("[data-parents]").hover()
+    page.mouse.down()
+    page.locator("[data-export]").wait_for(timeout=6000)
+    page.mouse.up()
+    with page.expect_download() as download:
+        page.locator("[data-export]").click()
+    data = json.loads(download.value.path().read_text())
+    assert data["stars"] == 5 and "profile" not in data
+    page.locator("[data-reset]").click()
+    page.locator("[data-confirm]").click()
+    assert state(page)["stars"] == 0
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("[data-file]").set_input_files(download.value.path())
+    page.get_by_text("Progression restaurée.").wait_for(timeout=5000)
+    assert state(page)["stars"] == 5
+    assert not errors, errors
+    browser.close()

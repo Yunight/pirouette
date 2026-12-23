@@ -129,7 +129,7 @@ export function renderMemory(app, game) {
   const life = lifecycle()
 
   function start() {
-    const level = store.game(game.id).level
+    const level = store.practice ?? store.game(game.id).level
     const [pairs, cols, rows] = MEMORY_LEVELS[level] ?? MEMORY_LEVELS[1]
     const theme = pickAvoiding(MEMORY_THEMES, [lastTheme], (t) => t.id)
     lastTheme = theme.id
@@ -141,7 +141,7 @@ export function renderMemory(app, game) {
 
     app.innerHTML = `
       <div class="screen studio memory-screen">
-        ${studioTop(game, { right: `<div class="level-chip">${levelStars(level, game.levels)}</div>` })}
+        ${studioTop(game, { right: `<button type="button" aria-label="Choisir le niveau" class="level-chip">${levelStars(level, game.levels)}</button>` })}
         <main class="mem-grid" style="--cols:${cols};--rows:${rows}">
           ${cards
             .map(

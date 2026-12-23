@@ -55,6 +55,22 @@ describe('la voix', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
+  it('préfère une voix anglaise locale et revient au français après le mot', async () => {
+    const { say, englishVoice } = await openVoice([
+      LOCAL, { ...ONLINE, lang: 'en-US' }, { ...LOCAL, lang: 'en-GB', voiceURI: 'english' },
+    ])
+    expect(englishVoice().voiceURI).toBe('english')
+    await say('Find an elephant.', { lang: 'en' })
+    await say('Bravo !')
+    expect(spoken).toEqual([['english', 'Find an elephant.'], ['hortense', 'Bravo !']])
+  })
+
+  it('sans réseau, une voix anglaise en ligne seule est indisponible', async () => {
+    const { englishVoice } = await openVoice([LOCAL, { ...ONLINE, lang: 'en-US' }])
+    online = false
+    expect(englishVoice()).toBeNull()
+  })
+
   it('avec internet, la belle voix en ligne parle', async () => {
     const { say } = await openVoice([ONLINE, LOCAL])
     expect(await say('Bonjour')).toBe(true)

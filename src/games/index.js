@@ -1,3 +1,12 @@
+import decouvertes from './gs/decouvertes.js'
+import monde from './gs/monde.js'
+import mandarin from './gs/mandarin.js'
+import maths from './gs/maths.js'
+import phrases from './gs/phrases.js'
+import robot from './gs/robot.js'
+import logique from './gs/logique.js'
+import cahier from './gs/cahier.js'
+import langage from './gs/langage.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
@@ -42,6 +51,7 @@ import histoire from './freinet/histoire.js'
 import nombreDuJour from './mhm/nombre-du-jour.js'
 import doigts from './mhm/doigts.js'
 import piste from './mhm/piste.js'
+import anglais from './anglais.js'
 import ecouteNombre from './chinois/ecoute-nombre.js'
 import ecouteCouleur from './chinois/ecoute-couleur.js'
 import { ZH_HELLO } from '../data/chinese.js'
@@ -186,6 +196,16 @@ const CHINOIS = [
 ]
 
 export const GAMES = [
+  studio('lettres', {id:'ecriture', title:'Mon écriture',icon:'✍️',tile:'tile-violet',skill:'Suivre le sens du tracé des lettres et des chiffres.'}),
+  ...decouvertes,
+  ...monde,
+  ...mandarin,
+  ...maths,
+  ...phrases,
+  ...robot,
+  ...logique,
+  ...cahier,
+  ...langage,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
   cadreDix, liensNombres, barres,
@@ -197,6 +217,7 @@ export const GAMES = [
   nombreDuJour, doigts, piste,
   ...ATELIER,
   ...CHINOIS,
+  ...anglais,
 ]
 
 export const GAMES_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]))
@@ -206,6 +227,8 @@ const RODS = '<span class="mini-rods" aria-hidden="true"><i></i><i></i><i></i><i
 const PLATE = '<span class="mini-plate" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'
 
 export const WORLDS = {
+  monde: { id:'monde', title:'Le monde', subtitle:'nature et quotidien', big:'🌍', cubes:['🌱', '🌍', '🐞'], css:'world-life', speech:'Le monde ! Choisis un jeu.' },
+  logique: { id:'logique', title:'La logique', subtitle:'et la mémoire', big:'🧠', cubes:['🤖', '🧠', '🧩'], css:'world-logic', speech:'La logique ! Choisis un jeu.' },
   lettres: {
     id: 'lettres',
     title: 'Les lettres',
@@ -303,10 +326,19 @@ export const WORLDS = {
     css: 'world-atelier',
     speech: "Bienvenue à l'atelier ! On colorie, on fait des puzzles… Choisis une activité !",
   },
+  anglais: {
+    id: 'anglais',
+    title: 'L’anglais',
+    subtitle: 'mes premiers mots',
+    big: '💂',
+    cubes: ['🐶', '💂', '🍎'],
+    css: 'world-english',
+    speech: 'Bienvenue dans le monde de l’anglais ! Choisis un jeu pour écouter et répéter les mots.',
+  },
   chinois: {
     id: 'chinois',
     title: 'Le chinois',
-    subtitle: 'couleurs et nombres',
+    subtitle: 'mots et couleurs',
     big: '你好',
     cubes: ['你', '好'],
     css: 'world-chinese',

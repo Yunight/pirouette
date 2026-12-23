@@ -81,7 +81,7 @@ export function renderDots(app, game) {
   const life = lifecycle()
 
   function start() {
-    const level = store.game(game.id).level
+    const level = store.practice ?? store.game(game.id).level
     const fig = pickAvoiding(figuresFor(level), [lastFigure], (f) => f.id)
     lastFigure = fig.id
     const n = fig.pts.length
@@ -97,7 +97,7 @@ export function renderDots(app, game) {
 
     app.innerHTML = `
       <div class="screen studio dots-screen">
-        ${studioTop(game, { right: `<div class="level-chip">${levelStars(level, game.levels)}</div>` })}
+        ${studioTop(game, { right: `<button type="button" aria-label="Choisir le niveau" class="level-chip">${levelStars(level, game.levels)}</button>` })}
         <div class="dots-board">
           <svg class="dots-svg ${letters ? 'is-letters' : ''}" viewBox="-10 -10 120 120" role="img" aria-label="Relie les points de ${first.text} à ${last.text}">
             <polygon class="dots-fill" points="${ptsAttr(fig.pts)}" fill="${COLORS[fig.color].hex}" />

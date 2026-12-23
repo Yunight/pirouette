@@ -124,6 +124,13 @@ niveaux 6 à 10 pour aller plus loin.
 | ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à T, de a à t, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
 
+**L’anglais**
+
+Quatre jeux pour retrouver les animaux, les fruits, les couleurs et les nombres de 1 à 10.
+Chaque jeu propose dix niveaux, des premiers mots aux phrases courtes. Le haut-parleur
+répète le mot ou la phrase. Installer une voix anglaise sur l’appareil pour entendre
+la prononciation anglaise. Sans cette voix, Pirouette donne un indice en français.
+
 **Le chinois** (mandarin)
 
 | Activité | Ce que l'enfant fait |
@@ -253,3 +260,50 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   à l'écran par leur dessin, et `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
+
+### Vérifier le parcours tactile
+
+Après `npm run build`, lancer `npm run preview`. Dans un autre terminal, avec Python et
+Playwright (`python -m pip install playwright`, puis `python -m playwright install chromium`),
+exécuter `python tests/parcours.py`. Les variables `CHROMIUM` et `PIROUETTE_URL` permettent de
+choisir un navigateur déjà installé et une autre URL de prévisualisation.
+
+Le test utilise un profil temporaire. Il vérifie le premier lancement, les formats téléphone et
+tablette, une partie hors connexion, la reprise après une veille simulée, les récompenses après
+rechargement et la restauration d’un export après effacement.
+
+### Transférer la progression
+
+Dans l’espace parents, choisir **Exporter**, puis **Restaurer un fichier** sur l’autre appareil.
+La restauration remplace les résultats, les niveaux, les collections et les coloriages après
+confirmation. Le prénom, l’avatar et les réglages de l’appareil de destination sont conservés.
+
+### Parcours de grande section
+
+Toucher les étoiles du niveau en cours pour choisir un entraînement de 1 à 10.
+Le mode auto reprend le niveau enregistré. Changer de niveau recommence la série.
+Les activités libres sans niveaux restent accessibles directement. Les deux derniers
+paliers proposent des défis facultatifs, parfois au-delà de la grande section.
+
+La mission propose un jeu de langage, un jeu mathématique et un jeu de logique par jour.
+Les erreurs de phonologie, de lettres et de calcul alimentent des révisions ciblées
+lorsque la notion revient au niveau en cours. Les intervalles après réussite sont
+de 1, 3 puis 7 jours. Les statistiques restent locales et figurent dans les exports.
+Le cahier repose sur la validation par l’enfant, sans reconnaissance de l’écriture.
+Dans Mon aventure, chaque lieu complété décore le jardin. Les parties déjà terminées
+comptent, y compris les entraînements. Tous les chemins restent ouverts.
+
+Pour vérifier le robot, le tracé, le choix du niveau, la mission et la carte, lancer
+`python tests/grande_section.py` dans les mêmes conditions que `tests/parcours.py`.
+
+### Animations de Pirouette
+
+Dans l’espace parents, **Voix, sons et animations** propose trois réglages enregistrés
+sur l’appareil. Le mode normal anime les réactions de la chouette et les manipulations.
+Le mode animé ajoute le suivi du pointeur, les rappels visuels et des célébrations.
+Le mode calme garde les indications nécessaires au jeu, notamment la couleur des notes.
+La préférence système de réduction des mouvements reste prioritaire.
+
+Sur le serveur de prévisualisation, lancer `python tests/animations.py` avec la même
+configuration que `tests/parcours.py`. Ce parcours vérifie les réglages, les réactions
+au toucher et l’ouverture de la récompense après cinq bonnes réponses.
