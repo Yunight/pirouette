@@ -299,6 +299,15 @@
     rotate: 45deg;
   }
 
+  /* La pointe reste à gauche du texte avec les marges compactes sur tablette. */
+  .play-screen .bubble::before {
+    left: -0.75rem;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    border-radius: 0.25rem;
+  }
+
   /* ---------- Zone de jeu ---------- */
   .visual-zone {
     flex: 1 1 auto;
