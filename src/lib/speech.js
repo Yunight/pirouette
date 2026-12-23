@@ -5,9 +5,12 @@
 // - on choisit d'abord une voix « naturelle » (neuronale) quand le navigateur en a ;
 // - une consigne = une phrase ; seul « | » la coupe, pour un silence voulu avant le mot important ;
 // - les comptines sont dites d'un seul souffle, et l'écran suit la voix mot à mot.
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import { androidSpeech } from './android-speech.js'
 import { store } from './store.js'
 
-const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
+const android = Capacitor.getPlatform() === 'android'
+const synth = android ? androidSpeech(registerPlugin('TextToSpeech')) : globalThis.window?.speechSynthesis
 let voices = []
 let chosen = null
 let enVoices = []
@@ -92,6 +95,12 @@ function loadVoices() {
     .getVoices()
     .filter((v) => scoreChineseVoice(v) >= 0)
     .sort((a, b) => scoreChineseVoice(b) - scoreChineseVoice(a))
+  // Sur Android, préférer les voix locales sans changer les indices du moteur.
+  if (android) {
+    const localFirst = (a, b) => Number(isOnline(a)) - Number(isOnline(b))
+    voices.sort(localFirst)
+    zhVoices.sort(localFirst)
+  }
   chooseVoice()
 }
 
@@ -227,14 +236,14 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
   return new Promise((resolve) => {
     // Écran éteint : la chouette se tait, même si une minuterie du jeu tourne encore.
     if (!canSpeak() || !spoken || globalThis.document?.hidden) return resolve(false)
-    const busy = synth.speaking || synth.pending
+    const busy = !android && (synth.speaking || synth.pending)
     // Une nouvelle phrase annule aussi un silence en cours (voir pause()).
     if (interrupt) {
       epoch++
       setTalking(-talking)
     }
     const mine = epoch
-    const u = new SpeechSynthesisUtterance(spoken)
+    const u = android ? { text: spoken } : new SpeechSynthesisUtterance(spoken)
     const voice = voiceFor(lang)
     u.lang = voice?.lang || (lang === 'en' ? 'en-GB' : lang === 'zh' ? 'zh-CN' : 'fr-FR')
     if (voice) u.voice = voice
@@ -248,15 +257,20 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     const perChar = lang === 'zh' ? 450 : 120
     const duration = () => 2000 + (spoken.length * perChar) / (u.rate || 1)
     // Secours si le navigateur oublie de prévenir la fin de la phrase.
-    let fallback = setTimeout(() => finish(true), 3000 + duration())
-    const startGuard = setTimeout(begin, 1500)
+    function timeout() {
+      if (android) synth.expire(u)
+      else finish(true)
+    }
+    // Sur Android, une phrase peut attendre son tour : le délai part quand le moteur la reçoit (onstart).
+    let fallback = android ? null : setTimeout(timeout, 3000 + duration())
+    const startGuard = android ? null : setTimeout(begin, 1500)
     function begin() {
       if (done || started || mine !== epoch) return
       started = true
       setTalking(1)
       clearTimeout(startGuard)
       clearTimeout(fallback)
-      fallback = setTimeout(() => finish(true), duration())
+      fallback = setTimeout(timeout, duration())
       onStart?.()
     }
     function finish(ok, retry) {
@@ -284,7 +298,10 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     }
 
     if (synth.paused) synth.resume()
-    if (interrupt && busy) {
+    if (android) {
+      if (interrupt) synth.cancel()
+      synth.speak(u)
+    } else if (interrupt && busy) {
       synth.cancel()
       // Chrome perd parfois une phrase lancée juste après cancel().
       setTimeout(() => (mine === epoch ? synth.speak(u) : finish(false)), 60)
@@ -374,7 +391,7 @@ export async function sayVerses(verses, { onPart, ...opts } = {}) {
 
 /** Sur iPad, la toute première phrase doit partir pendant un toucher de l'enfant. */
 export function unlockSpeech() {
-  if (!canSpeak() || synth.speaking || synth.pending) return
+  if (android || !canSpeak() || synth.speaking || synth.pending) return
   const u = new SpeechSynthesisUtterance(' ')
   u.volume = 0
   live.add(u)

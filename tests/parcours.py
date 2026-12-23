@@ -6,6 +6,12 @@ from playwright.sync_api import sync_playwright
 URL = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 
 
+def resize(page, width, height):
+    page.set_viewport_size(dict(width=width, height=height))
+    # Attendre le premier rendu à la nouvelle taille avant de mesurer les boutons.
+    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+
+
 def check_layout(page, selector):
     box = page.locator(selector).bounding_box()
     assert box and box["x"] >= 0 and box["y"] >= 0, (selector, box)
@@ -28,7 +34,7 @@ with sync_playwright() as pw:
     page.locator("[data-go]").wait_for()
     page.evaluate("document.fonts.ready")
     for width, height in sizes:
-        page.set_viewport_size(dict(width=width, height=height))
+        resize(page, width, height)
         check_layout(page, "[data-go]")
         check_layout(page, "[data-skip]")
     page.locator("[data-skip]").tap()
@@ -43,7 +49,7 @@ with sync_playwright() as pw:
     page.locator("[data-start]").tap()
     page.locator(".level-chip").wait_for()
     for width, height in reversed(sizes):
-        page.set_viewport_size(dict(width=width, height=height))
+        resize(page, width, height)
         check_layout(page, ".level-chip")
         check_layout(page, ".dots")
         for choice in page.locator(".choice").all():

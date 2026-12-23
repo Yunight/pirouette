@@ -314,3 +314,33 @@ dessin libre reste juste après « annuler ».
 
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.
+
+## Prototype Android et iOS avec Capacitor 8
+
+Utiliser Node.js 22 ou supérieur. Après le clonage, exécuter `npm ci`, puis
+`npm run mobile:sync` pour compiler le site et copier les ressources dans les deux projets.
+Relancer cette dernière commande après chaque modification web.
+
+- **Android** — `npm run mobile:android` ouvre Android Studio. Avec le JDK 21 et le SDK Android 36,
+  exécuter `cd android && ./gradlew :app:assembleDebug` pour obtenir
+  `android/app/build/outputs/apk/debug/app-debug.apk` (Android 7 ou supérieur).
+- **iOS** — sur macOS avec Xcode 26, lancer `npm run mobile:ios`, sélectionner le schéma App
+  et un simulateur iPhone ou iPad. Pour un appareil physique, configurer la signature dans Xcode.
+  La version minimale est iOS 15.
+- **Web** — `npm run dev` reste disponible. Seule la version web enregistre le service worker.
+
+Le workflow GitHub Actions « APK de test Pirouette » compile l’APK pour chaque PR et chaque envoi
+sur `main`, puis lance les tests de `android/app/src/androidTest` sur une tablette émulée. Il fournit
+l’artefact `Pirouette-Android-debug`. Décompresser le ZIP avant d’installer l’APK. La signature de
+test peut changer entre deux compilations. Exporter la progression dans l’espace parents avant toute
+désinstallation : Android demande où enregistrer le fichier. L’export n’a pas été vérifié sur iOS.
+
+`npm ci` applique `patches/` au module de synthèse vocale : sans ce correctif, une phrase
+interrompue n’est jamais signalée comme terminée.
+
+L’identifiant provisoire est `io.github.yunight.pirouette`. La progression reste propre à
+chaque installation, sauf si la sauvegarde Google de l’appareil est active : Android peut alors
+restaurer la progression et le prénom après une réinstallation. Utiliser l’export et l’import de l’espace parents pour essayer un transfert.
+Vérifier sur appareil les voix française et chinoise, la rotation, le retour Android,
+la reprise après mise en veille et la conservation des progrès en mode avion.
+Les voix et images distantes peuvent nécessiter une connexion.
