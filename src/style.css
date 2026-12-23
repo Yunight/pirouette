@@ -3000,6 +3000,24 @@
   50% { transform: translateY(-3px); }
 }
 
+/* Tablette en paysage, quelle que soit la hauteur laissée par le navigateur.
+   Plus bas que 481 px, c'est un téléphone couché : voir telephone.css. */
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 481px) {
+  /* Une famille compte jusqu'à 17 dessins : 3 rangées de 6, entières sous les onglets.
+     16.5rem : la barre du haut, les onglets et la consigne ; la largeur en découle (dessins carrés). */
+  .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    width: clamp(36rem, (100dvh - 16.5rem) * 2 + 1rem, 100%);
+    margin-inline: auto;
+    padding-bottom: 0;
+  }
+  /* Deux mots à additionner : côte à côte, pour laisser la hauteur aux réponses. */
+  .play-screen .picture:has(> .emoji-xl + .emoji-xl) {
+    flex-direction: row;
+  }
+}
+
 /* Tablette en paysage dans le navigateur (barres d'adresse et d'onglets) : on gagne un peu de hauteur. */
 @media (orientation: landscape) and (max-height: 760px) and (min-width: 900px) {
   .emoji-xl {
