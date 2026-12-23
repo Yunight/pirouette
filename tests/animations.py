@@ -16,6 +16,18 @@ with sync_playwright() as pw:
     p.locator("[data-start]").tap()
     p.locator("[data-skip]").tap()
     owl = p.locator("[data-mascot]")
+    # Un bouton s'enfonce un peu sous le doigt, sans jamais disparaître : sinon le toucher se perd.
+    smallest = p.locator("[data-library]").evaluate("""async el => {
+      const width = el.offsetWidth, seen = []
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+      for (let i = 0; i < 20; i++) {
+        await new Promise(requestAnimationFrame)
+        seen.push(el.getBoundingClientRect().width / width)
+      }
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+      return Math.min(...seen)
+    }""")
+    assert 0.9 < smallest < 0.99, smallest
     owl.tap()
     expect(owl).to_have_attribute("data-mood", "love")
     p.wait_for_function("document.querySelector('.owl-pose').getAnimations().length > 0")

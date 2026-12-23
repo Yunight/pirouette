@@ -1,5 +1,5 @@
 # Met Pirouette en ligne sur GitHub Pages à chaque envoi sur main :
-# les tests doivent passer, puis l'appli est compilée et publiée.
+# la vérification (tests et parcours dans le navigateur) doit passer, puis l'appli est compilée et publiée.
 name: Mise en ligne
 
 on:
@@ -18,7 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verification:
+    uses: ./.github/workflows/verification.yml
+
   build:
+    needs: verification
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +31,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
       - run: touch dist/.nojekyll
       - uses: actions/configure-pages@v5

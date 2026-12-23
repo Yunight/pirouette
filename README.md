@@ -272,6 +272,11 @@ Le test utilise un profil temporaire. Il vérifie le premier lancement, les form
 tablette, une partie hors connexion, la reprise après une veille simulée, les récompenses après
 rechargement et la restauration d’un export après effacement.
 
+`python tests/navigateur.py`, dans les mêmes conditions, lance tous les parcours du dossier `tests`
+(environ deux minutes). Un parcours qui échoue est relancé une fois pour distinguer une vraie panne d'un
+parcours instable. GitHub lance `npm test`, la compilation et ces parcours sur chaque pull request, puis
+de nouveau sur `main` : si l'un échoue, la mise en ligne n'a pas lieu et le site garde sa version.
+
 ### Transférer la progression
 
 Dans l’espace parents, choisir **Exporter**, puis **Restaurer un fichier** sur l’autre appareil.

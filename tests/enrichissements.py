@@ -29,6 +29,8 @@ with sync_playwright() as pw:
 
     for w,h in [(768,1024),(320,568),(568,320)]:
         p.set_viewport_size(dict(width=w,height=h))
+        # Attendre le recalcul de la mise en page après un changement de taille.
+        p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
         route("jeu/ecriture",".pen-paper")
         route("maison", ".house-scene")
         p.locator("[data-category='wall']").tap()

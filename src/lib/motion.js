@@ -79,7 +79,9 @@ export function installPress() {
       if (calm() || (e.pointerType === 'mouse' && e.button !== 0)) return
       const el = e.target.closest(PRESSABLE)
       if (!el || el.matches(SKIP)) return
-      animate(el, { transform: pose(0.96) }, PRESS)
+      // Le départ est écrit : sans lui, Motion part d'une taille nulle, le bouton disparaît sous le doigt
+      // et, sur une tablette lente, le toucher tombe à côté.
+      animate(el, { transform: [pose(), pose(0.96)] }, PRESS)
       const up = () => {
         el.removeEventListener('pointerup', up)
         el.removeEventListener('pointercancel', up)
