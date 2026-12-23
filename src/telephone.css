@@ -322,8 +322,8 @@
   .tangram {
     width: 46dvh;
   }
-  .visual-zone svg[viewBox='0 0 400 190'] {
-    max-height: 74dvh;
+  .visual-zone .trace-paper {
+    width: min(100%, 155dvh);
   }
 
   /* ---------- Écrans à explorer : la fiche à gauche, les touches à droite ---------- */
@@ -452,45 +452,18 @@
     gap: 0.35rem;
   }
 
-  /* Mon écriture : le choix de l'alphabet dans la barre du haut, la feuille à gauche, les lettres à droite. */
-  .pen {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+  /* Mon écriture : la feuille prend toute la hauteur, le bouton retour passe au-dessus des flèches. */
+  .pen .topbar {
+    position: absolute;
   }
-  .pen > .gs-row {
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    gap: 0.4rem;
+  .pen .world-heading {
+    display: none;
+  }
+  .pen .pen-nav {
+    padding-top: 3.6rem;
   }
   .pen .btn:not(.btn-circle) {
     font-size: 0.95rem;
     padding-inline: 0.7rem;
-  }
-  .pen .world-heading {
-    font-size: 1.3rem;
-  }
-  .pen-work {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 0.8rem;
-  }
-  .pen-book {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.7rem;
-  }
-  .pen-book .pen-paper {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    width: min(calc(100dvh - 6.5rem), 40vw);
-  }
-  .pen-pick {
-    max-height: calc(100dvh - 6rem);
-    overflow-y: auto;
-    padding: 4px;
-    gap: 0.35rem;
-  }
-  .pen-pick svg {
-    height: 46px;
   }
 }
