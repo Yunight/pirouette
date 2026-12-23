@@ -339,7 +339,8 @@ désinstallation : Android demande où enregistrer le fichier. L’export n’a 
 interrompue n’est jamais signalée comme terminée.
 
 L’identifiant provisoire est `io.github.yunight.pirouette`. La progression reste propre à
-chaque installation. Utiliser l’export et l’import de l’espace parents pour essayer un transfert.
+chaque installation, sauf si la sauvegarde Google de l’appareil est active : Android peut alors
+restaurer la progression et le prénom après une réinstallation. Utiliser l’export et l’import de l’espace parents pour essayer un transfert.
 Vérifier sur appareil les voix française et chinoise, la rotation, le retour Android,
 la reprise après mise en veille et la conservation des progrès en mode avion.
 Les voix et images distantes peuvent nécessiter une connexion.

@@ -89,3 +89,21 @@ it('passe à la phrase suivante si le moteur ne répond plus', async () => {
     vi.useRealTimers()
   }
 })
+
+it('retrouve les voix d’un moteur lent sans bloquer la première phrase', async () => {
+  vi.useFakeTimers()
+  try {
+    const { voices } = await tts.getSupportedVoices()
+    tts.getSupportedVoices.mockResolvedValue({ voices: [] })
+    const { say, hasChineseVoice } = await import('../src/lib/speech.js')
+    const first = say('Bonjour')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await first).toBe(true)
+    expect(hasChineseVoice()).toBe(false)
+    tts.getSupportedVoices.mockResolvedValue({ voices })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(hasChineseVoice()).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})

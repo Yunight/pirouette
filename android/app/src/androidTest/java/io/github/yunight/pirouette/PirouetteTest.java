@@ -59,9 +59,10 @@ public class PirouetteTest {
             "window.fin = null; Capacitor.Plugins.TextToSpeech" +
             ".speak({ text: 'One two three four five six seven eight nine ten eleven twelve', lang: 'en-US' })" +
             ".then(() => window.fin = 'dite', () => window.fin = 'coupee');" +
-            "setTimeout(() => Capacitor.Plugins.TextToSpeech.stop(), 300)"
+            "setTimeout(() => { window.enCours = window.fin === null; Capacitor.Plugins.TextToSpeech.stop() }, 300)"
         );
         waitFor("window.fin");
+        assertEquals("La phrase devait durer jusqu'à l'interruption", "true", js("window.enCours"));
         assertEquals("\"coupee\"", js("window.fin"));
     }
 
@@ -97,7 +98,14 @@ public class PirouetteTest {
         String element = "document.querySelector('" + selector + "')";
         waitFor(element);
         js(element + ".scrollIntoView({ block: 'center', behavior: 'instant' })");
-        SystemClock.sleep(1500); // la fin des animations d'entrée
+        // Attendre que l'élément soit immobile et que rien ne le recouvre.
+        js("window.position = null");
+        waitFor(
+            "(() => { const e = " + element + ", r = e.getBoundingClientRect(), p = [r.x, r.y].join();" +
+            "const still = p === window.position; window.position = p;" +
+            "return still && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) })()"
+        );
+        js("window.touche = 'aucun'; addEventListener('click', (e) => window.touche = e.target.outerHTML.slice(0, 200), { capture: true, once: true })");
         String[] at = js(
             "(() => { const r = " + element + ".getBoundingClientRect();" +
             "return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio].join() })()"
@@ -119,7 +127,10 @@ public class PirouetteTest {
     private void waitFor(String condition) {
         long end = SystemClock.uptimeMillis() + 30000;
         while (!"true".equals(js("!!(" + condition + ")"))) {
-            assertTrue("Toujours faux : " + condition, SystemClock.uptimeMillis() < end);
+            if (SystemClock.uptimeMillis() > end) {
+                String state = js("[location.hash, innerWidth, innerHeight, devicePixelRatio, 'dernier toucher : ' + window.touche].join(' | ')");
+                fail("Toujours faux : " + condition + " ; page : " + state);
+            }
             SystemClock.sleep(200);
         }
     }

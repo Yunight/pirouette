@@ -4,9 +4,10 @@ export function androidSpeech(tts) {
   let current = null
   const pending = []
 
-  // Android initialise le moteur de manière asynchrone au lancement.
+  // Android initialise le moteur de manière asynchrone au lancement, parfois lentement :
+  // on cherche les voix souvent au début, puis toutes les deux secondes pendant deux minutes.
   async function load() {
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 70; attempt++) {
       try {
         const result = await tts.getSupportedVoices()
         if (result.voices.length) {
@@ -16,11 +17,11 @@ export function androidSpeech(tts) {
       } catch {
         // Le service peut encore être en cours de connexion.
       }
-      await new Promise((resolve) => setTimeout(resolve, 150))
+      await new Promise((resolve) => setTimeout(resolve, attempt < 10 ? 150 : 2000))
     }
   }
   const ready = load()
-  // Si le moteur ne répond jamais, on tente quand même de parler.
+  // Sans voix trouvée après trois secondes, on tente quand même de parler.
   const started = Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 3000))])
   tts.addListener('onRangeStart', ({ start }) => current?.onboundary({ charIndex: start, name: 'word' }))
 
