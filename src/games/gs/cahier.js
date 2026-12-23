@@ -1,4 +1,4 @@
-import { fingerLens } from '../../components/finger-lens.js'
+import { advance, samplePath, traceStar, zoomTo } from '../../components/trace-star.js'
 import { game } from './kit.js'
 import { pick, escapeHtml } from '../../lib/utils.js'
 import { store } from '../../lib/store.js'
@@ -51,23 +51,30 @@ function write(l) {
     prompt,
     speech: prompt + '. Pars du point vert quand tu le vois.',
     mount({ visual, choices }, api) {
+      const size = Math.min(135, 500 / word.length)
       const guide = path
         ? `<path d="${path}"/>`
-        : `<text x="200" y="146" font-size="${Math.min(135, 500 / word.length)}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
-      visual.innerHTML = `<div class="w-full max-w-2xl text-center">
-        <svg viewBox="0 0 400 190" class="w-full rounded-3xl bg-white shadow-pop" style="touch-action:none">
-        <g id="pen-layer"><path stroke="#baddff" d="M0 40H400M0 95H400M0 146H400"/>
+        : `<text x="200" y="146" font-size="${size}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
+      visual.innerHTML = `<div class="w-full text-center">
+        <svg viewBox="0 0 400 190" class="trace-paper rounded-3xl bg-white shadow-pop" style="touch-action:none">
+        <path stroke="#baddff" d="M-900 40H1300M-900 95H1300M-900 146H1300"/>
         <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-width="${path ? 12 : 3}">${guide}</g>
-        <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></g></svg></div>`
+        <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg></div>`
       choices.innerHTML = `<div class="gs-row"><button class="btn btn-lg" data-clear>Effacer</button>
         ${path ? '<button class="btn btn-lg" data-demo aria-label="Voir le tracé">▶</button>' : ''}
         <button class="btn btn-lg btn-secondary" data-guide>Modèle</button>
         <button class="btn btn-lg btn-primary" data-done disabled>J’ai fini</button></div>`
       const svg = visual.querySelector('svg')
-      const guideGroup = svg.querySelector('#pen-layer > g')
-      const lens = fingerLens(svg)
+      const guideGroup = svg.querySelector('g')
+      const box = guideGroup.getBBox()
+      // La boîte d'un texte compte aussi le vide autour des lettres : on garde des capitales, accents compris.
+      if (path) zoomTo(svg, box, { pad: 24, width: 170 })
+      else zoomTo(svg, { x: box.x, width: box.width, y: 146 - size * 0.86, height: size * 0.86 }, { pad: 14 })
       const ink = svg.querySelector('[data-ink]')
       const done = choices.querySelector('[data-done]')
+      const points = path ? samplePath(guideGroup.firstElementChild) : []
+      const star = traceStar(svg)
+      let index = 0
       if (path) {
         const start = guideGroup.firstElementChild.getPointAtLength(0)
         guideGroup.insertAdjacentHTML(
@@ -93,12 +100,27 @@ function write(l) {
           api.say('Pars du point vert et suis la ligne.')
         }
       }
+      let scale = svg.getScreenCTM().a
+      // L'étoile ne montre le chemin que s'il y a un modèle à suivre.
+      function guideStar() {
+        if (path && mode !== 2) star.place(points, index, scale)
+        else star.hide()
+      }
       let mode = l >= 9 ? 2 : l >= 3 ? 1 : 0
       function show() {
         guideGroup.style.opacity = mode === 2 ? 0 : 1
         guideGroup.style.strokeDasharray = mode === 1 ? '2 14' : 'none'
+        guideStar()
       }
       show()
+      // Tablette tournée : la feuille change de taille, l'étoile garde la sienne.
+      new ResizeObserver(() => {
+        const matrix = svg.getScreenCTM()
+        if (!matrix) return
+        scale = matrix.a
+        toPaper = matrix.inverse()
+        guideStar()
+      }).observe(svg)
       let pointer,
         toPaper, // la place de la feuille à l'écran, mesurée au début de chaque trait
         stroke,
@@ -113,7 +135,8 @@ function write(l) {
         if (last) length += Math.hypot(last.x - p.x, last.y - p.y)
         last = p
         stroke.points.appendItem(p)
-        lens.show(e, p)
+        if (path) index = advance(points, index, p, 20)
+        guideStar()
         done.disabled = length < 45
       }
       svg.onpointerdown = (e) => {
@@ -129,7 +152,6 @@ function write(l) {
       svg.onpointermove = draw
       svg.onpointerup = svg.onpointercancel = svg.onlostpointercapture = (e) => {
         if (pointer !== e.pointerId) return
-        lens.hide()
         pointer = null
       }
       choices.querySelector('[data-guide]').onclick = () => {
@@ -140,6 +162,8 @@ function write(l) {
       choices.querySelector('[data-clear]').onclick = () => {
         ink.replaceChildren()
         length = 0
+        index = 0
+        guideStar()
         done.disabled = true
       }
       done.onclick = () => {

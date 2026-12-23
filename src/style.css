@@ -5234,22 +5234,24 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
 .piece.is-placed { transition:none; animation:none; }
 .robot-player { display:grid; place-items:center; position:relative; z-index:1; }
 
-.pen-work { display:grid; grid-template-columns: minmax(0,1.6fr) minmax(17rem,1fr); align-items:center; gap:1rem; }
-.pen-book { display:grid; justify-items:center; gap:.7rem; }
-.pen-paper { width:min(100%,57dvh,34rem); background:white; border-radius:1.75rem; touch-action:none; box-shadow:0 6px 0 #45358219; }
-.pen-pick { display:grid; grid-template-columns:repeat(auto-fit,minmax(48px,1fr)); gap:.5rem; }
+.pen { height:100dvh; }
+.pen-desk { flex:1; min-height:0; display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr); gap:.8rem; }
+.pen-nav, .pen-tools { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; align-items:center; }
+.pen-paper { width:100%; height:100%; background:white; border-radius:1.75rem; touch-action:none; box-shadow:0 6px 0 #45358219; }
+.pen .btn { min-height:46px; }
+/* L'étoile à attraper : même taille à l'écran quel que soit l'agrandissement de la feuille. */
+.trace-star { fill:#ffc531; stroke:#a55b00; stroke-width:2px; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+.trace-paper { display:block; margin-inline:auto; aspect-ratio:400/190; width:min(100%,(100dvh - 20rem)*2.1,56rem); }
+@media (orientation:portrait) { .trace-paper { aspect-ratio:1.1; width:min(100%,(100dvh - 21rem)*1.1,42rem); } }
+.pen-dialog { margin:auto; width:min(94vw,54rem); max-height:92dvh; padding:1rem; border:0; border-radius:1.75rem; background:#fff8ec; }
+.pen-dialog::backdrop { background:#3b2a4a80; }
+.pen-pick { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:.5rem; margin-top:.9rem; }
 .pen-pick button { background:white;color:#433069;border-radius:1rem;box-shadow:0 4px 0 #56348519; }
 .pen-pick button[aria-pressed=true] { background:#ffdca8;outline:3px solid #ff7a59; }
 .pen-pick svg { width:100%;height:clamp(48px,7vw,72px); }
-.pen .btn { min-height:44px; }
-@media(max-width:740px), (orientation:portrait) {
-  .pen-work {grid-template-columns: minmax(0,1fr);}
-  .pen-paper {width:min(100%,49dvh);}
-}
-@media(max-height:500px) and (orientation:landscape) {
-  .pen-book {grid-template-columns:1fr minmax(180px,55dvh) 1fr;}
-  .pen-paper {width:100%;}
-  .pen-work {grid-template-columns:1fr;}
+@media (orientation:landscape) {
+  .pen-desk { grid-template:minmax(0,1fr) / auto minmax(0,1fr) auto; }
+  .pen-nav, .pen-tools { flex-direction:column; flex-wrap:nowrap; }
 }
 .coach-cards .gs-slot {max-width:100%; overflow-wrap:anywhere;}
 .coach-cards svg:not(.emo) {max-width:6rem;max-height:6rem;}
@@ -5298,12 +5300,8 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
  .play-screen [data-prompt]{min-width:0;overflow-wrap:anywhere}
  .play-screen .mascot-row{grid-template-columns:48px minmax(0,1fr)}
  .play-screen .mascot-row .mascot-wrap{width:48px}
- .pen [data-alphabet]{font-size:.85rem;padding-inline:.6rem;min-height:44px;height:44px}
- .pen .pen-book>.gs-row:first-child{gap:.3rem}
- .pen .pen-book>.gs-row:first-child .btn{min-width:44px;padding-inline:.4rem;font-size:.95rem;width:auto}
 }
 @media(max-height:610px) and (orientation:portrait){
- .pen-paper{width:min(100%,44dvh)}
  .pen .topbar .btn{width:44px;height:44px;min-height:44px}
 }
 
@@ -5356,16 +5354,4 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
 @media (max-width: 560px) {
   .play-screen .mascot-row { gap: .6rem; }
   .play-screen .bubble { flex: 0 1 auto; padding: .6rem .5rem .6rem .85rem; }
-}
-
-.pen-lens {
-  position: fixed;
-  inset: 0 auto auto 0;
-  z-index: 1000;
-  pointer-events: none;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 0 0 2px #8664cd, 0 6px 16px #39245938;
 }
