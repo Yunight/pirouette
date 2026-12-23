@@ -1,13 +1,15 @@
+import { WORLDS } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
-import { pick, escapeHtml } from '../lib/utils.js'
+import { pick, escapeHtml, typo } from '../lib/utils.js'
 import { bindHold, unlockParents } from '../lib/gate.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
-import { starsBadge } from '../components/ui.js'
+import { starsBadge, worldCard } from '../components/ui.js'
 import { icon } from '../components/icon.js'
+import { land, pop } from '../lib/motion.js'
 
 const FUN = [
   'Je suis Pirouette, la petite chouette !',
@@ -20,96 +22,83 @@ const FUN = [
   'Touche un grand bouton pour commencer !',
 ]
 
+// Les méthodes ont leur propre écran : sur l'accueil, une seule carte les range toutes.
+const METHODES = {
+  id: 'methodes',
+  href: '#/methodes',
+  title: 'Les méthodes',
+  subtitle: 'Singapour, Montessori…',
+  cubes: ['🧮', '✋', '💡'],
+  css: 'world-methods',
+}
+const HOME_WORLDS = [WORLDS.lettres, WORLDS.nombres, METHODES, WORLDS.atelier, WORLDS.chinois]
+
+/** Un des deux albums : son image, son nom, et une barre qui se remplit (l'enfant ne lit pas « 12 / 40 »). */
+const album = (href, picture, title, n, total) => `
+  <a href="${href}" class="treasure" aria-label="${title} : ${n} sur ${total}">
+    <span class="treasure-pic" aria-hidden="true">${picture}</span>
+    <span class="treasure-info">
+      <span class="treasure-title">${title}</span>
+      <span class="treasure-line">
+        <span class="treasure-bar" style="--p:${n ? Math.max(4, Math.round((n / total) * 100)) : 0}%"></span>
+        <span class="treasure-count">${n} / ${total}</span>
+      </span>
+    </span>
+  </a>`
+
+let opened = false // l'accueil a-t-il déjà été montré depuis l'ouverture de l'appli ?
+
 export function renderHome(app) {
   const { profile, stars, stickers, pokemon } = store.state
   const name = profile.name.trim()
 
   app.innerHTML = `
     <div class="screen home">
-      <header class="topbar">
-        <div class="flex items-center gap-3">
-          <div class="avatar-bubble" aria-hidden="true">${profile.avatar}</div>
-          <div>
-            <p class="hello">Coucou</p>
-            <p class="name">${name ? escapeHtml(name) : 'toi !'}</p>
+      <header class="home-top">
+        <div class="home-tools">
+          <div class="home-child">
+            <span class="avatar-bubble" aria-hidden="true">${profile.avatar}</span>
+            ${name ? `<span class="name">${escapeHtml(name)}</span>` : ''}
           </div>
-        </div>
-        <div class="flex items-center gap-3">
           ${starsBadge(stars)}
           <button type="button" class="parents-btn" data-parents aria-label="Espace parents : rester appuyé 2 secondes">
             ${icon('gear')}
             <span class="radial-progress hold-ring text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="--value:0; --size:4.1rem; --thickness:5px" role="progressbar" aria-hidden="true"></span>
           </button>
         </div>
+        <section class="mascot-row">
+          <button type="button" class="mascot-wrap" data-mascot aria-label="Parler avec Pirouette">${mascotSvg()}</button>
+          <div class="bubble" data-bubble>À quoi on joue aujourd'hui\u00a0?</div>
+        </section>
       </header>
 
-      <section class="chat chat-start mascot-row">
-        <div class="chat-image">
-          <button type="button" class="mascot-wrap" data-mascot aria-label="Parler avec Pirouette">${mascotSvg()}</button>
-        </div>
-        <div class="chat-bubble bubble bg-white" data-bubble>À quoi on joue aujourd'hui ?</div>
-      </section>
-
       <main class="worlds home-worlds">
-        <a href="#/monde/lettres" class="world-card world-letters" data-world="lettres">
-          <span class="deco" aria-hidden="true">✏️</span>
-          <span class="big">ABC</span>
-          <span class="world-title">Les lettres</span>
-          <span class="world-sub">et les sons</span>
-        </a>
-        <a href="#/monde/nombres" class="world-card world-numbers" data-world="nombres">
-          <span class="deco" aria-hidden="true">🎲</span>
-          <span class="big">123</span>
-          <span class="world-title">Les nombres</span>
-          <span class="world-sub">et les formes</span>
-        </a>
-        <a href="#/methodes" class="world-card world-methods" data-world="methodes">
-          <span class="deco" aria-hidden="true">🧮</span>
-          <span class="big big-emoji">🧭</span>
-          <span class="world-title">Les méthodes</span>
-          <span class="world-sub">Singapour, Montessori, Kumon…</span>
-        </a>
-        <a href="#/monde/atelier" class="world-card world-atelier" data-world="atelier">
-          <span class="deco" aria-hidden="true">🧩</span>
-          <span class="big big-emoji">🎨</span>
-          <span class="world-title">L'atelier</span>
-          <span class="world-sub">coloriage, puzzle…</span>
-        </a>
-        <a href="#/monde/chinois" class="world-card world-chinese" data-world="chinois">
-          <span class="deco" aria-hidden="true">🏮</span>
-          <span class="big big-zh" lang="zh-CN">你好</span>
-          <span class="world-title">Le chinois</span>
-          <span class="world-sub">couleurs et nombres</span>
-        </a>
+        ${HOME_WORLDS.map(worldCard).join('')}
+        <nav class="treasures" aria-label="Mes albums">
+          ${album('#/album', '📒', 'Mes autocollants', stickers.length, STICKERS.length)}
+          ${album('#/album/pokemon', '⚡', 'Mes Pokémon', pokemon.length, POKEMON.length)}
+        </nav>
       </main>
-
-      <nav class="flex flex-wrap justify-center gap-3 pb-2">
-        <a href="#/album" class="extra-card shadow-pop">
-          <span class="text-3xl" aria-hidden="true">📒</span>
-          <span>Mes autocollants</span>
-          <span class="badge badge-lg badge-primary font-bold">${stickers.length} / ${STICKERS.length}</span>
-        </a>
-        <a href="#/album/pokemon" class="extra-card shadow-pop">
-          <span class="text-3xl" aria-hidden="true">⚡</span>
-          <span>Mes Pokémon</span>
-          <span class="badge badge-lg badge-primary font-bold">${pokemon.length} / ${POKEMON.length}</span>
-        </a>
-      </nav>
     </div>`
 
   const mascotEl = app.querySelector('[data-mascot]')
   const mascot = bindMascot(mascotEl)
   const bubble = app.querySelector('[data-bubble]')
 
+  /** Pirouette dit une phrase, et sa bulle la montre (ou une version plus courte). */
+  const tell = (line, shown = line) => {
+    bubble.textContent = typo(shown)
+    pop(bubble, 0.94)
+    say(line)
+  }
+
   mascotEl.addEventListener('click', () => {
     sfx.tap()
     mascot.mood('happy')
-    const line = pick(FUN)
-    bubble.textContent = line
-    say(line)
+    tell(pick(FUN))
   })
 
-  app.querySelectorAll('[data-world]').forEach((a) => a.addEventListener('click', () => sfx.tap()))
+  app.querySelectorAll('.world-card, .treasure').forEach((a) => a.addEventListener('click', () => sfx.tap()))
 
   bindHold(
     app.querySelector('[data-parents]'),
@@ -121,8 +110,7 @@ export function renderHome(app) {
     },
     () => {
       const line = 'Cet espace est pour les grands. Demande à un adulte de rester appuyé dessus !'
-      bubble.textContent = 'Cet espace est pour les grands 😉'
-      say(line)
+      tell(line, 'Cet espace est pour les grands 😉')
     },
   )
 
@@ -134,6 +122,9 @@ export function renderHome(app) {
     const question = "À quoi on joue aujourd'hui ? Choisis un monde !"
     say(name ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
   }
+
+  if (!opened) land(app)
+  opened = true
 
   return () => mascot.destroy()
 }

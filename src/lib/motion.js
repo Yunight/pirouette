@@ -12,12 +12,14 @@ export const calm = () => reducedQuery?.matches ?? false
 /** Ressort vif, sans rebond : la carte s'enfonce dès que le doigt la touche. */
 const PRESS = { type: 'spring', visualDuration: 0.12, bounce: 0 }
 /** Ressort joyeux : la carte remonte avec un petit rebond. */
-const RELEASE = { type: 'spring', visualDuration: 0.35, bounce: 0.5 }
+const RELEASE = { type: 'spring', visualDuration: 0.3, bounce: 0.4 }
 /** Ressort des arrivées à l'écran. */
-const ARRIVE = { type: 'spring', visualDuration: 0.45, bounce: 0.3 }
+const ARRIVE = { type: 'spring', visualDuration: 0.35, bounce: 0.25 }
+/** Toute la cascade part en un tiers de seconde, qu'il y ait 5 cartes ou 40 autocollants. */
+const CASCADE = 0.32
 
 /** Ce qui arrive en cascade quand un écran s'ouvre. */
-export const SCREEN_ITEMS = '.world-card, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
+export const SCREEN_ITEMS = '.world-card, .treasure, .game-tile, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
 
 // Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
 // Au plus tard après 1,5 s : une animation interrompue ne prévient pas toujours qu'elle a fini,
@@ -40,8 +42,18 @@ export function enter(root, selector = SCREEN_ITEMS) {
   if (!els.length) return
   // Cachés tout de suite : sinon ils clignotent avant leur tour dans la cascade.
   els.forEach((el) => (el.style.opacity = '0'))
-  const anim = animate(els, { opacity: [0, 1], y: [26, 0], scale: [0.9, 1] }, { ...ARRIVE, delay: stagger(0.045, { startDelay: 0.04 }) })
-  settle(anim, els, 1500 + els.length * 45) // le dernier de la cascade part plus tard
+  const step = Math.min(0.045, CASCADE / els.length)
+  const anim = animate(els, { opacity: [0, 1], y: [18, 0], scale: [0.94, 1] }, { ...ARRIVE, delay: stagger(step) })
+  settle(anim, els)
+}
+
+/** Les cubes tombent sur leur carte, l'un après l'autre : une seule fois, à l'ouverture de l'appli. */
+export function land(root) {
+  if (calm() || !root) return
+  const els = [...root.querySelectorAll('.cube')]
+  els.forEach((el) => (el.style.opacity = '0'))
+  const drop = { type: 'spring', visualDuration: 0.4, bounce: 0.4, delay: stagger(0.035, { startDelay: 0.22 }) }
+  settle(animate(els, { opacity: [0, 1], y: [-36, 0] }, drop), els, 2500)
 }
 
 /** Petit bond, pour attirer l'œil (bulle de Pirouette qui change de texte…). */
@@ -64,7 +76,7 @@ export function installPress() {
       if (calm() || (e.pointerType === 'mouse' && e.button !== 0)) return
       const el = e.target.closest(PRESSABLE)
       if (!el || el.matches(SKIP)) return
-      animate(el, { scale: 0.93 }, PRESS)
+      animate(el, { scale: 0.96 }, PRESS)
       const up = () => {
         el.removeEventListener('pointerup', up)
         el.removeEventListener('pointercancel', up)

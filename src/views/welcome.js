@@ -36,18 +36,22 @@ export function renderWelcome(app) {
   let avatar = store.state.profile.avatar
 
   app.innerHTML = `
-    <div class="screen justify-center">
-      <div class="card bg-white shadow-xl rounded-[2.5rem] w-full max-w-xl mx-auto pop-in">
-        <div class="card-body items-center text-center gap-4">
+    <div class="screen">
+      <div class="welcome-card pop-in">
+        <div class="welcome-who">
           <div class="mascot-wrap w-32">${mascotSvg()}</div>
-          <h1 class="text-3xl font-bold text-info">Bonjour ! Je suis Pirouette</h1>
+          <h1 class="text-3xl font-bold text-info text-balance">Bonjour ! Je suis Pirouette</h1>
           <label class="w-full">
-            <span class="block text-lg font-semibold mb-2">Comment tu t'appelles ?</span>
+            <span class="welcome-label block mb-2">Comment tu t'appelles ?</span>
             <input class="input input-xl w-full text-center rounded-full font-bold" maxlength="20" placeholder="Ton prénom" autocomplete="off" data-name value="" />
           </label>
-          <p class="text-lg font-semibold">Choisis ton animal :</p>
+        </div>
+        <div class="welcome-pet">
+          <p class="welcome-label">Choisis ton animal :</p>
           ${avatarGrid(avatar)}
-          <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop w-full mt-2" data-go>C'est parti ! 🚀</button>
+        </div>
+        <div class="welcome-go">
+          <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop w-full" data-go>C'est parti ! 🚀</button>
           <button type="button" class="btn btn-ghost" data-skip>Plus tard</button>
         </div>
       </div>

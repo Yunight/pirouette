@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { GAMES } from '../src/games/index.js'
 import { DRAWINGS } from '../src/data/drawings.js'
 import { cleanForSpeech } from '../src/lib/speech.js'
-import { bareName, de, itIs, nb } from '../src/lib/utils.js'
+import { bareName, de, itIs, nb, typo } from '../src/lib/utils.js'
 import { SEQUENCES, playByTrial } from './helpers.js'
 
 /** Le texte sans les balises ni les pauses « | » : « de | étoiles » devient « de étoiles ». */
@@ -112,6 +112,12 @@ describe('le français des jeux', () => {
     expect(bareName("l'avion")).toBe('avion')
     expect(bareName('le lézard')).toBe('lézard')
     for (const d of DRAWINGS) expect(bareName(d.name), d.name).toMatch(/^\p{L}{2,}/u)
+  })
+
+  it('le signe de ponctuation ne part pas seul à la ligne', () => {
+    expect(typo('Combien ?')).toBe('Combien\u00a0?')
+    expect(typo('Bravo ! Où est « a » ?')).toBe('Bravo\u00a0! Où est «\u00a0a\u00a0»\u00a0?')
+    expect(typo('<b style="color: red">Trouve le 3</b>')).toBe('<b style="color: red">Trouve le 3</b>')
   })
 
   it('« de » devant un nom', () => {

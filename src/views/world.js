@@ -22,20 +22,22 @@ export function renderWorld(app, worldId) {
         ${starsBadge(store.state.stars)}
       </header>
       ${worldId === 'chinois' ? approxNote() : ''}
-      <main class="games-grid">
+      <main class="games-grid" data-size="${games.length <= 4 ? 's' : games.length <= 6 ? 'm' : games.length <= 12 ? 'l' : 'xl'}" style="--n:${games.length}">
         ${games
           .map(
-            (g, i) => `
-          <a href="#/jeu/${g.id}" class="game-tile ${g.tile}" style="--i:${i}" data-title="${g.title}">
-            <span class="icon ${g.iconIsText ? 'icon-text' : ''}" aria-hidden="true">${g.icon}</span>
-            <span class="tile-title">${g.title}</span>
-            ${
-              g.explore
-                ? '<span class="tile-badge">Découvrir</span>'
-                : g.studio && !g.levels
-                  ? '<span class="tile-badge">Créer</span>'
-                  : `<span class="tile-badge">${levelStars(store.game(g.id).level, g.levels)}</span>`
-            }
+            (g) => `
+          <a href="#/jeu/${g.id}" class="game-tile ${g.tile}" data-title="${g.title}">
+            <span class="tile-pic" aria-hidden="true"><span class="cube ${g.iconIsText ? 'cube-text' : ''}">${g.icon}</span></span>
+            <span class="tile-label">
+              <span class="tile-title">${g.title}</span>
+              ${
+                g.explore
+                  ? '<span class="tile-badge">Découvrir</span>'
+                  : g.studio && !g.levels
+                    ? '<span class="tile-badge">Créer</span>'
+                    : levelStars(store.game(g.id).level, g.levels)
+              }
+            </span>
           </a>`,
           )
           .join('')}

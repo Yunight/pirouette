@@ -5,7 +5,7 @@ import { store } from '../lib/store.js'
 import { pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
-import { nb, palettes, pick, sleep } from '../lib/utils.js'
+import { nb, palettes, pick, sleep, typo } from '../lib/utils.js'
 import { refresh } from '../lib/router.js'
 import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
@@ -51,13 +51,11 @@ export function renderPlay(app, id) {
         <div class="dots" data-dots aria-label="Progression"></div>
         <div class="level-chip">${levelStars(round.level, game.levels)}</div>
       </header>
-      <section class="chat chat-start mascot-row">
-        <div class="chat-image">
-          <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
-        </div>
-        <div class="chat-bubble bubble bg-white">
+      <section class="mascot-row">
+        <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
+        <div class="bubble">
           <span data-prompt></span>
-          <button type="button" class="btn btn-circle btn-secondary btn-lg align-middle ml-1 text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
+          <button type="button" class="btn btn-circle btn-secondary btn-lg text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
         </div>
       </section>
       <section class="visual-zone" data-visual></section>
@@ -136,7 +134,7 @@ export function renderPlay(app, id) {
     renderDots()
 
     const voiceOn = speechAvailable() && store.state.settings.voice
-    promptEl.innerHTML = voiceOn ? q.prompt : (q.reveal ?? q.prompt)
+    promptEl.innerHTML = typo(voiceOn ? q.prompt : (q.reveal ?? q.prompt))
     visualEl.innerHTML =
       q.visual ??
       (q.listen
@@ -182,7 +180,7 @@ export function renderPlay(app, id) {
     if (q.afterHtml) visualEl.innerHTML = q.afterHtml
 
     const praise = pick(PRAISES)
-    promptEl.innerHTML = `${praise} ${firstTry ? '⭐' : '🎉'}`
+    promptEl.innerHTML = `${typo(praise)} ${firstTry ? '⭐' : '🎉'}`
     pop(promptEl.closest('.bubble'), 0.9)
     const said = say(`${praise} ${q.success ?? ''}`).then((ended) => ended && q.zhAfter && sayZh(q.zhAfter, { interrupt: false }))
     await Promise.all([said, sleep(1300)])
