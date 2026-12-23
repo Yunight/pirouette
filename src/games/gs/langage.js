@@ -2,20 +2,22 @@ import { game, quiz, sequence, picture } from './kit.js'
 import { pick, sample, shuffle } from '../../lib/utils.js'
 
 const families = [
-  ['chat🐱', 'rat🐀', 'chocolat🍫', 'panda🐼'],
-  ['bateau⛵', 'vélo🚲', 'chapeau🎩', 'cadeau🎁'],
-  ['lapin🐰', 'train🚂', 'pain🍞', 'sapin🎄'],
-  ['poisson🐟', 'maison🏠', 'ballon🎈', 'cochon🐷'],
-  ['souris🐭', 'lit🛏️', 'kiwi🥝', 'fourmi🐜'],
-  ['loup🐺', 'hibou🦉', 'chou🥬', 'bijou💍'],
+  ['chat🐱', 'rat🐀', 'chocolat🍫', 'panda🐼', 'lama🦙'],
+  ['bateau⛵', 'vélo🚲', 'chapeau🎩', 'cadeau🎁', 'château🏰', 'robot🤖'],
+  ['lapin🐰', 'train🚂', 'pain🍞', 'sapin🎄', 'requin🦈', 'poussin🐥'],
+  ['poisson🐟', 'maison🏠', 'ballon🎈', 'cochon🐷', 'mouton🐑', 'dragon🐉', 'papillon🦋'],
+  ['souris🐭', 'lit🛏️', 'kiwi🥝', 'fourmi🐜', 'spaghetti🍝'],
+  ['loup🐺', 'hibou🦉', 'chou🥬', 'bijou💍', 'kangourou🦘'],
+  ['fusée🚀', 'bébé👶', 'clé🔑', 'café☕', 'dé🎲'],
+  ['trompette🎺', 'raquette🏸', 'assiette🍽️', 'chaussette🧦'],
 ]
-const split = (s) => s.match(/^([a-zé]+)(.*)$/u).slice(1)
+const split = (s) => s.match(/^(\p{L}+)(.*)$/u).slice(1)
 const name = (s) => split(s)[0]
 const label = (s) => `${split(s)[1]}<small>${name(s)}</small>`
 const words = families.flat()
 
 function rhyme(l) {
-  const family = pick(families.slice(0, Math.min(6, l + 2)))
+  const family = pick(families.slice(0, l + 2))
   const [target, good, other] = shuffle(family)
   const bad = words.filter((w) => !family.includes(w))
   const odd = l >= 7 && l <= 8
@@ -54,6 +56,19 @@ const trains = [
   '🍍 A NA NAS',
   '🐘 É LÉ PHANT',
   '📷 CA MÉ RA',
+  '🏍️ MO TO',
+  '🤖 RO BOT',
+  '🐑 MOU TON',
+  '🏠 MAI SON',
+  '🍋 CI TRON',
+  '🚀 FU SÉE',
+  '🐉 DRA GON',
+  '🦘 KAN GOU ROU',
+  '🦋 PA PI LLON',
+  '🥦 BRO CO LI',
+  '🐊 CRO CO DILE',
+  '🦕 DI NO SAURE',
+  '🥑 A VO CAT',
 ]
 function train(l) {
   const [icon, ...parts] = pick(trains.filter((x) => x.split(' ').length === (l < 7 ? 3 : 4))).split(' ')
@@ -71,13 +86,13 @@ function train(l) {
 
 // Les listes suivent les sons entendus, indépendamment de l’orthographe.
 const sounds = [
-  ['a', 'chat rat chocolat panda bateau cadeau chapeau lapin sapin ballon'],
-  ['i', 'souris lit kiwi fourmi bijou hibou'],
-  ['ou', 'loup hibou chou bijou souris fourmi'],
-  ['on', 'poisson maison ballon cochon'],
-  ['in', 'lapin train pain sapin'],
-  ['ch', 'chat chocolat chapeau cochon chou'],
-  ['l', 'lit loup lapin chocolat vélo ballon'],
+  ['a', 'chat rat chocolat panda bateau cadeau chapeau lapin sapin ballon lama château dragon papillon café raquette assiette'],
+  ['i', 'souris lit kiwi fourmi bijou hibou papillon spaghetti'],
+  ['ou', 'loup hibou chou bijou souris fourmi poussin mouton kangourou'],
+  ['on', 'poisson maison ballon cochon mouton dragon papillon trompette'],
+  ['in', 'lapin train pain sapin requin poussin'],
+  ['ch', 'chat chocolat chapeau cochon chou château chaussette'],
+  ['l', 'lit loup lapin chocolat vélo ballon lama clé'],
 ]
 function detective(l) {
   const [sound, list] = pick(sounds.slice(0, Math.min(7, l + 1)))

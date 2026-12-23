@@ -7,6 +7,8 @@ import robot from './gs/robot.js'
 import logique from './gs/logique.js'
 import cahier from './gs/cahier.js'
 import langage from './gs/langage.js'
+import mots from './gs/mots.js'
+import explorer from './gs/explorer.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
@@ -199,6 +201,7 @@ export const GAMES = [
   studio('lettres', {id:'ecriture', title:'Mon écriture',icon:'✍️',tile:'tile-violet',skill:'Suivre le sens du tracé des lettres et des chiffres.'}),
   ...decouvertes,
   ...monde,
+  ...explorer,
   ...mandarin,
   ...maths,
   ...phrases,
@@ -206,6 +209,7 @@ export const GAMES = [
   ...logique,
   ...cahier,
   ...langage,
+  ...mots,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
   cadreDix, liensNombres, barres,

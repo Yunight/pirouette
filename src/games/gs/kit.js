@@ -62,3 +62,31 @@ export function sequence(key, prompt, model, order, extra = [], given = 0, speak
     },
   }
 }
+
+/** Une réponse illustrée : le dessin, et son nom en petit pour les parents (la voix le dit à l'enfant). */
+export const captioned = (emoji, name) => `${emoji}<small>${name}</small>`
+
+/**
+ * La part d'une liste ouverte au niveau l : le vocabulaire s'élargit de niveau en niveau,
+ * et la liste entière est disponible au niveau 8.
+ */
+export const opened = (items, l) => items.slice(0, Math.max(6, Math.ceil((items.length * (l + 2)) / 10)))
+
+/**
+ * Une question dont les réponses sont des dessins nommés [dessin, nom] : la voix lit la question puis les réponses.
+ * spoken : ce qui est dit s'il faut en dire plus que ce qui est écrit ; picture vide : on écoute seulement.
+ */
+export function named({ key, prompt, spoken = prompt, image, good, bads, count, success, hint, again }) {
+  const q = quiz(key, prompt, image ? `<div class="gs-picture gs-large">${image}</div>` : undefined, good, bads, count, (a) => captioned(...a))
+  for (const c of q.choices) c.aria = c.value[1]
+  q.speech = [spoken, ...q.choices.map((c) => c.value[1])].join(' | ')
+  if (!image) {
+    q.listen = true
+    q.reveal = spoken.replaceAll(' |', '')
+  }
+  q.success = success ?? good[1] + '.'
+  q.concept = key
+  q.hint = hint
+  q.again = again
+  return q
+}
