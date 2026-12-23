@@ -307,3 +307,7 @@ La préférence système de réduction des mouvements reste prioritaire.
 Sur le serveur de prévisualisation, lancer `python tests/animations.py` avec la même
 configuration que `tests/parcours.py`. Ce parcours vérifie les réglages, les réactions
 au toucher et l’ouverture de la récompense après cinq bonnes réponses.
+
+`python tests/fluidite.py`, dans les mêmes conditions, vérifie qu'aucune animation sans fin ne fait
+redessiner l'écran (seulement `transform` et `opacity`, jamais sur un morceau de SVG) et que le
+dessin libre reste juste après « annuler ».

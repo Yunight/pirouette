@@ -231,9 +231,7 @@ export function renderColoring(app, game, { mode = 'libre' } = {}) {
       } else {
         const el = shapeOf(i)
         el.setAttribute('fill', c ? COLORS[c].hex : '#ffffff')
-        el.classList.remove('just-filled')
-        void el.getBoundingClientRect()
-        el.classList.add('just-filled')
+        restartAnim(el, 'just-filled')
       }
       if (c) fills[i] = c
       else delete fills[i]

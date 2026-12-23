@@ -33,7 +33,10 @@ export function worldCard({ id, href = `#/monde/${id}`, css, cubes, title, subti
 
 /** Relance une animation CSS sur un élément. */
 export function restartAnim(el, cls) {
-  el.classList.remove(cls)
-  void el.offsetWidth
+  if (el.classList.contains(cls)) {
+    el.classList.remove(cls)
+    // Relire le style suffit à relancer l'animation ; relire une taille referait toute la mise en page.
+    void getComputedStyle(el).animationName
+  }
   el.classList.add(cls)
 }

@@ -68,17 +68,27 @@
   body {
     font-family: var(--font-display);
     background-color: var(--color-base-100);
-    background-image:
-      radial-gradient(circle at 6% 10%, #ffe3bf 0 9rem, transparent 9.1rem),
-      radial-gradient(circle at 96% 6%, #dcefff 0 12rem, transparent 12.1rem),
-      radial-gradient(circle at 90% 94%, #ffe0ec 0 10rem, transparent 10.1rem),
-      radial-gradient(circle at 3% 90%, #e1f7e6 0 8rem, transparent 8.1rem);
-    background-attachment: fixed;
+    isolation: isolate; /* les bulles (z-index: -1) passent devant cette couleur */
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     overscroll-behavior: none;
+  }
+  /* Les bulles de couleur ne bougent pas quand on fait défiler. Un calque à part, plutôt que
+     « background-attachment: fixed » : le fond n'est plus redessiné à chaque image. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 6% 10%, #ffe3bf 0 9rem, transparent 9.1rem),
+      radial-gradient(circle at 96% 6%, #dcefff 0 12rem, transparent 12.1rem),
+      radial-gradient(circle at 90% 94%, #ffe0ec 0 10rem, transparent 10.1rem),
+      radial-gradient(circle at 3% 90%, #e1f7e6 0 8rem, transparent 8.1rem);
+    will-change: transform;
   }
   input,
   textarea,
@@ -226,7 +236,9 @@
     transform-origin: center;
   }
   .mascot-body, .owl-pose { transform-origin: 50% 100%; }
-  .mascot-body { animation: owl-breathe 4s ease-in-out infinite; }
+  /* Sur le dessin entier : la carte graphique le fait seule. Sur un morceau du SVG, il était
+     redessiné 60 fois par seconde, sur tous les écrans. */
+  .mascot { transform-origin: 50% 95%; animation: owl-breathe 4s ease-in-out infinite; }
   .mascot .wing-l { transform-origin: 85% 15%; }
   .mascot .wing-r { transform-origin: 15% 15%; }
   .jaw { transform-origin: 50% 0; }
@@ -545,8 +557,33 @@
     scale: 0.94;
   }
   .choice.is-hint {
-    animation: hint 1.1s ease-in-out infinite;
     border-color: var(--color-accent);
+  }
+
+  /* Le halo qui attire l'œil. Seule son opacité change : la carte graphique s'en charge,
+     alors qu'une ombre animée fait redessiner la case à chaque image. */
+  .slot-missing,
+  .cell-missing,
+  .seq-card.is-hint {
+    position: relative;
+  }
+  .choice.is-hint::after,
+  .seq-card.is-hint::after,
+  .slot-missing::after,
+  .cell-missing::after,
+  .hint-ring {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 8px rgb(255 200 61 / 0.9);
+    pointer-events: none;
+    opacity: 0;
+    animation: halo 1.4s ease-in-out infinite;
+  }
+  .choice.is-hint::after,
+  .seq-card.is-hint::after {
+    animation-duration: 1.1s;
   }
 
   .pal-0 { background: #e3f2ff; color: #1c6ed4; }
@@ -735,7 +772,6 @@
     border: 4px dashed var(--color-primary);
     color: var(--color-primary);
     background: #fff6ef;
-    animation: hint 1.4s infinite;
   }
   .slot-found {
     background: var(--color-success);
@@ -981,11 +1017,14 @@
   .wagon::after {
     right: 16%;
   }
+  .wagon-missing::before,
+  .wagon-missing::after {
+    z-index: 1; /* les roues devant le halo */
+  }
   .wagon-missing {
     background: #fff6ef;
     color: var(--color-primary);
     border: 4px dashed var(--color-primary);
-    animation: hint 1.4s infinite;
   }
   .wagon-found {
     background: var(--color-success);
@@ -1037,7 +1076,6 @@
     border: 4px dashed var(--color-primary);
     color: var(--color-primary);
     font-weight: 700;
-    animation: hint 1.4s infinite;
   }
   .cell-found {
     background: #d9f7e4;
@@ -2933,6 +2971,10 @@
   0%, 100% { box-shadow: 0 0 0 0 rgb(255 200 61 / 0.9), 0 8px 0 rgb(59 42 74 / 0.14); }
   50% { box-shadow: 0 0 0 12px rgb(255 200 61 / 0), 0 8px 0 rgb(59 42 74 / 0.14); }
 }
+@keyframes halo {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0; }
+}
 @keyframes ring-out {
   from { transform: scale(1); opacity: 0.6; }
   70%, to { transform: scale(var(--ring, 1.25)); opacity: 0; }
@@ -4053,7 +4095,6 @@ html[data-nav='back']::view-transition-new(screen) {
     cursor: default;
   }
   .seq-card.is-hint {
-    animation: hint 1.1s ease-in-out infinite;
     border-color: var(--color-accent);
   }
   .seq-card.is-correct {

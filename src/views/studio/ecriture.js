@@ -84,6 +84,14 @@ export function renderWriting(app, game) {
       demo = $('[data-show]'),
       marker = $('[data-start-point]')
     const ahead = board.querySelector('[data-ahead]')
+    const stepEl = $('[data-step]')
+    // La place de la feuille à l'écran, mesurée au début de chaque trait : elle ne bouge pas sous le doigt.
+    let matrix = null
+    let toPaper = null
+    function measure() {
+      matrix = board.getScreenCTM()
+      toPaper = matrix.inverse()
+    }
     const lens = fingerLens(board)
     function hideLens() {
       lens.hide()
@@ -94,7 +102,7 @@ export function renderWriting(app, game) {
       if (e.pointerType !== 'touch') return
       const pts = dots()
       const target = pts[index]
-      const scale = board.getScreenCTM().a
+      const scale = matrix.a
       // Le guide suit la courbe au-delà de la zone masquée, sans changer la validation.
       const count = Math.ceil(48 / scale / 3)
       if (mode !== 2) {
@@ -126,7 +134,8 @@ export function renderWriting(app, game) {
       const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI
       marker.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle})`)
       marker.querySelector('path').style.display = pts.length < 4 ? 'none' : ''
-      $('[data-step]').textContent = `Trait ${step + 1}/${paths.length}`
+      const text = `Trait ${step + 1}/${paths.length}`
+      if (stepEl.textContent !== text) stepEl.textContent = text
     }
     function choose(c) {
       letter = c
@@ -197,7 +206,7 @@ export function renderWriting(app, game) {
       const p = board.createSVGPoint()
       p.x = e.clientX
       p.y = e.clientY
-      return p.matrixTransform(board.getScreenCTM().inverse())
+      return p.matrixTransform(toPaper)
     }
     function draw(e) {
       if (pointer !== e.pointerId || done) return
@@ -243,6 +252,7 @@ export function renderWriting(app, game) {
       stop()
       demo.replaceChildren()
       cue()
+      measure()
       if (dist(position(e), dots()[index]) > 18) {
         say('Pars du point vert.')
         return

@@ -7,23 +7,30 @@ export function fingerLens(board) {
   const cursor = lens.querySelector('circle')
   // Le côté choisi vaut pour tout le trait : la loupe ne saute pas pendant que l'enfant trace.
   let side = null
+  // Mesurés une fois par trait : la feuille ne bouge pas sous le doigt, et mesurer à chaque
+  // mouvement oblige la tablette à refaire toute la mise en page.
+  let scale = 1
+  let paper = null
   const observer = new MutationObserver(() => {
     if (!board.isConnected) hide()
   })
   function hide() {
     observer.disconnect()
     side = null
+    paper = null
     lens.remove()
   }
   function show(e, point, target = point) {
     if (e.pointerType !== 'touch') return
-    const scale = board.getScreenCTM().a
+    if (!paper) {
+      scale = board.getScreenCTM().a
+      paper = board.getBoundingClientRect()
+    }
     const size = Math.min(148, innerWidth * 0.4, innerHeight * 0.4)
     const span = Math.min(74, size / (scale * 1.4))
     lens.setAttribute('viewBox', [target.x - span / 2, target.y - span / 2, span, span].join(' '))
     cursor.setAttribute('cx', point.x)
     cursor.setAttribute('cy', point.y)
-    const paper = board.getBoundingClientRect()
     // Le haut de la feuille reste presque toujours vide, d'où la marge de 10 %.
     side ??= paper.top + paper.height * 0.1 >= size + 44 ? 'above' : 'left'
     if (side === 'above' && e.clientY < size + 24) side = 'left'

@@ -57,54 +57,115 @@ export function renderDrawing(app, game) {
   const rainbow = (i) => `hsl(${(i * 7) % 360} 90% 55%)`
   const colorOf = (s, i) => (s.c === 'arc-en-ciel' ? rainbow(i) : s.c)
 
-  function drawSegment(s, i) {
+  function drawSegment(g, s, i) {
     const [x0, y0] = s.p[Math.max(0, i - 1)]
     const [x1, y1] = s.p[i]
-    ctx.strokeStyle = colorOf(s, i)
-    ctx.lineWidth = s.w * unit()
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.beginPath()
-    ctx.moveTo(x0 * W, y0 * H)
-    ctx.lineTo(x1 * W + (i === 0 ? 0.01 : 0), y1 * H)
-    ctx.stroke()
+    g.strokeStyle = colorOf(s, i)
+    g.lineWidth = s.w * unit()
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    g.beginPath()
+    g.moveTo(x0 * W, y0 * H)
+    g.lineTo(x1 * W + (i === 0 ? 0.01 : 0), y1 * H)
+    g.stroke()
+  }
+
+  /** Un trait entier : une seule ligne quand il n'a qu'une couleur (bien plus rapide que bout à bout). */
+  function drawLine(g, s) {
+    if (s.c === 'arc-en-ciel' || s.p.length < 2) return s.p.forEach((_, i) => drawSegment(g, s, i))
+    g.strokeStyle = s.c
+    g.lineWidth = s.w * unit()
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    g.beginPath()
+    g.moveTo(s.p[0][0] * W, s.p[0][1] * H)
+    for (let i = 1; i < s.p.length; i++) g.lineTo(s.p[i][0] * W, s.p[i][1] * H)
+    g.stroke()
   }
 
   // Les dessins des tampons se préparent tout de suite : ils sont prêts au premier toucher.
-  STAMPS.forEach((e) => emojiImage(e, redraw))
+  // Quand ils arrivent, on ne refait la feuille que si elle a des tampons, et une seule fois pour tous.
+  let redrawing = 0
+  function stampReady() {
+    if (!life.alive()) return
+    prepareStamps()
+    if (redrawing || !strokes.some((s) => s.t === 'stamp')) return
+    redrawing = requestAnimationFrame(() => {
+      redrawing = 0
+      basedOn = null
+      redraw()
+    })
+  }
+  const prepareStamps = () => STAMPS.forEach((e) => emojiImage(e, stampReady))
+  prepareStamps()
+  life.onEnd(() => cancelAnimationFrame(redrawing))
 
-  function drawStamp(s) {
+  function drawStamp(g, s) {
     const px = s.w * unit()
     // Le même dessin que sur le bouton du tampon (sinon, l'émoji de la tablette).
-    const img = emojiImage(s.e, redraw)
-    if (img) return ctx.drawImage(img, s.x * W - px / 2, s.y * H - px / 2, px, px)
-    ctx.font = `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(s.e, s.x * W, s.y * H)
+    const img = emojiImage(s.e, stampReady)
+    if (img) return g.drawImage(img, s.x * W - px / 2, s.y * H - px / 2, px, px)
+    g.font = `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(s.e, s.x * W, s.y * H)
+  }
+  const drawAll = (g, list) => list.forEach((s) => (s.t === 'stamp' ? drawStamp(g, s) : drawLine(g, s)))
+
+  // Le fond : une image des anciens traits, tous sauf les derniers. Sur un dessin bien rempli, la
+  // flèche « annuler » ne redessine alors que quelques traits, au lieu de figer l'écran.
+  const RECENT = 12
+  let baseCtx = null // créé seulement quand il y a assez de traits
+  let based = 0 // combien de traits sont déjà dans le fond
+  let basedOn = null // la liste à laquelle il correspond (null : à refaire)
+
+  function startPaper(g) {
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.fillStyle = PAPER
+    g.fillRect(0, 0, canvas.width, canvas.height)
+    const dpr = canvas.width / W
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+
+  /** Range les anciens traits dans le fond (jamais pendant qu'un doigt trace : son trait n'est pas fini). */
+  function updateBase() {
+    if (basedOn !== strokes || based > strokes.length) {
+      based = 0
+      basedOn = strokes
+    }
+    if (active.size || strokes.length - based <= RECENT) return
+    baseCtx ??= document.createElement('canvas').getContext('2d')
+    if (!based) {
+      baseCtx.canvas.width = canvas.width
+      baseCtx.canvas.height = canvas.height
+      startPaper(baseCtx)
+    }
+    const upTo = strokes.length - RECENT
+    drawAll(baseCtx, strokes.slice(based, upTo))
+    based = upTo
   }
 
   function redraw() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.fillStyle = PAPER
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    const dpr = canvas.width / W
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    for (const s of strokes) {
-      if (s.t === 'stamp') drawStamp(s)
-      else s.p.forEach((_, i) => drawSegment(s, i))
-    }
+    updateBase()
+    startPaper(ctx)
+    if (based) ctx.drawImage(baseCtx.canvas, 0, 0, W, (W * canvas.height) / canvas.width)
+    drawAll(ctx, strokes.slice(based))
   }
 
   function resize() {
     const r = paper.getBoundingClientRect()
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    W = Math.max(1, Math.round(r.width))
-    H = Math.max(1, Math.round(r.height))
+    const w = Math.max(1, Math.round(r.width))
+    const h = Math.max(1, Math.round(r.height))
+    // Même taille qu'avant : la feuille est déjà bonne.
+    if (w === W && h === H && canvas.width === Math.floor(w * dpr)) return
+    W = w
+    H = h
     canvas.width = W * dpr
     canvas.height = H * dpr
     canvas.style.width = `${W}px`
     canvas.style.height = `${H}px`
+    basedOn = null
     redraw()
   }
   const ro = new ResizeObserver(resize)
@@ -137,7 +198,8 @@ export function renderDrawing(app, game) {
     if (tool.kind === 'stamp') {
       const s = { t: 'stamp', e: tool.stamp, x, y, w: 0.1 + size * 0.04 }
       strokes.push(s)
-      drawStamp(s)
+      drawStamp(ctx, s)
+      updateBase()
       sfx.pop()
       saveSoon()
       return
@@ -145,7 +207,7 @@ export function renderDrawing(app, game) {
     const s = { t: 'line', c: tool.kind === 'eraser' ? PAPER : tool.color === 'arc-en-ciel' ? 'arc-en-ciel' : COLORS[tool.color].hex, w: SIZES[size] * (tool.kind === 'eraser' ? 2 : 1), p: [[x, y]] }
     strokes.push(s)
     active.set(e.pointerId, s)
-    drawSegment(s, 0)
+    drawSegment(ctx, s, 0)
   })
   canvas.addEventListener('pointermove', (e) => {
     const s = active.get(e.pointerId)
@@ -156,11 +218,13 @@ export function renderDrawing(app, game) {
       const last = s.p[s.p.length - 1]
       if (Math.hypot((p[0] - last[0]) * W, (p[1] - last[1]) * H) < 2) continue
       s.p.push(p)
-      drawSegment(s, s.p.length - 1)
+      drawSegment(ctx, s, s.p.length - 1)
     }
   })
   const end = (e) => {
-    if (active.delete(e.pointerId)) saveSoon()
+    if (!active.delete(e.pointerId)) return
+    updateBase()
+    saveSoon()
   }
   canvas.addEventListener('pointerup', end)
   canvas.addEventListener('pointercancel', end)
