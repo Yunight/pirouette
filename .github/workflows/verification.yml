@@ -1,0 +1,39 @@
+# Vérifie chaque pull request, et chaque envoi sur main avant la mise en ligne (voir deploy.yml) :
+# les tests, la compilation, puis les parcours dans un vrai navigateur sur l'appli compilée.
+name: Vérification
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests et parcours
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Un nouvel envoi sur la même pull request remplace la vérification en cours.
+    concurrency:
+      group: verification-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: pip install playwright==1.66.1
+      - run: python -m playwright install --with-deps chromium
+      - name: Parcours dans le navigateur
+        run: |
+          npm run preview -- --port 4173 --strictPort &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:4173/
+          python tests/navigateur.py

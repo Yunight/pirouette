@@ -14,6 +14,12 @@ def check_layout(page, selector):
     assert box["y"] + box["height"] <= page.viewport_size["height"] + 1, (selector, box)
 
 
+def resize(page, width, height):
+    page.set_viewport_size(dict(width=width, height=height))
+    # Attendre le recalcul de la mise en page après un changement de taille.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
+
 def state(page):
     return page.evaluate("JSON.parse(localStorage['pirouette:v1'])")
 
@@ -29,7 +35,7 @@ with sync_playwright() as pw:
     page.locator("[data-go]").wait_for()
     page.evaluate("document.fonts.ready")
     for width, height in sizes:
-        page.set_viewport_size(dict(width=width, height=height))
+        resize(page, width, height)
         check_layout(page, "[data-go]")
         check_layout(page, "[data-skip]")
     page.locator("[data-skip]").tap()
@@ -44,7 +50,7 @@ with sync_playwright() as pw:
     page.locator("[data-start]").tap()
     page.locator(".level-chip").wait_for()
     for width, height in reversed(sizes):
-        page.set_viewport_size(dict(width=width, height=height))
+        resize(page, width, height)
         check_layout(page, ".level-chip")
         check_layout(page, ".dots")
         for choice in page.locator(".choice").all():
