@@ -56,7 +56,11 @@ export function refresh() {
   const a = depth(from)
   const b = depth(hash)
   document.documentElement.dataset.nav = b > a ? 'forward' : b < a ? 'back' : 'fade'
-  document.startViewTransition(() => show(hash, arrive))
+  const transition = document.startViewTransition(() => show(hash, arrive))
+  // Une navigation rapide peut remplacer la transition avant son démarrage.
+  transition.ready.catch((error) => {
+    if (error.name !== 'AbortError') throw error
+  })
 }
 
 function show(hash, arrive) {

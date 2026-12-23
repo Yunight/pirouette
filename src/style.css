@@ -1350,6 +1350,13 @@
       justify-content: space-between;
       gap: 1.5rem;
     }
+    .home .mascot-wrap {
+      width: clamp(3.5rem, 9dvh, 5rem);
+    }
+    .home .bubble {
+      font-size: clamp(1rem, 1.8vw, 1.4rem);
+      padding: 0.55rem 1rem;
+    }
     .home-tools {
       flex-shrink: 0;
     }
@@ -1586,6 +1593,10 @@
     }
   }
   @media (orientation: landscape) and (min-width: 700px) {
+    .home {
+      max-width: 90rem;
+      padding-inline: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    }
     .home-worlds {
       --rows: 2;
     }
@@ -1593,14 +1604,13 @@
       --cube: clamp(2.6rem, min(27cqi, 11vh), 7.5rem);
     }
     .home-worlds .world-card {
-      padding-inline: 1.1rem;
+      padding-inline: clamp(0.55rem, 1.25vw, 1.1rem);
     }
     .home-worlds .world-title {
       font-size: clamp(1.3rem, 2.4vw, 2.1rem);
     }
     .home-worlds .world-sub {
-      white-space: nowrap;
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      font-size: clamp(0.875rem, 7.5cqi, 1.15rem);
     }
   }
   @media (max-width: 560px) {
@@ -2684,7 +2694,7 @@
       --cols: 7;
     }
   }
-  @media (orientation: landscape) and (min-width: 900px) {
+  @media (orientation: landscape) and (min-width: 800px) {
     .abc-grid {
       --cols: 9;
     }
@@ -3003,6 +3013,45 @@
 /* Tablette en paysage, quelle que soit la hauteur laissée par le navigateur.
    Plus bas que 481 px, c'est un téléphone couché : voir telephone.css. */
 @media (orientation: landscape) and (min-width: 800px) and (min-height: 481px) {
+  /* Une seule ligne pour le retour, la consigne, les cinq étapes et le niveau.
+     Le matériel et les réponses gardent chacun toute la largeur. */
+  .screen.play-screen {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto 1fr auto;
+    --cz-u: clamp(1.15rem, min(2.4vw, 3.8dvh), 2.1rem);
+  }
+  .play-screen .topbar { display: contents; }
+  .play-screen .topbar > * { align-self: center; }
+  .play-screen .mascot-row {
+    grid-area: 1 / 2;
+    justify-content: center;
+  }
+  .play-screen .mascot-wrap { width: clamp(3.5rem, 11dvh, 6rem); }
+  .play-screen .bubble {
+    font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+    padding: .5rem .75rem;
+    gap: .5rem;
+  }
+  .play-screen .level-chip { min-height: 46px; }
+  @media (max-width: 1000px) {
+    .play-screen .level-full, .play-screen [data-guide-game] span { display: none; }
+    .play-screen .level-short { display: block; white-space: nowrap; line-height: 1.2; }
+    .play-screen .dot { width: 1.45rem; height: 1.45rem; }
+    .play-screen [data-guide-game] { width: 46px; padding: 0; }
+  }
+  .play-screen :is(.visual-zone, .choices-zone) { grid-column: 1 / -1; }
+  .play-screen .choices-2:has(.kind-emoji, .kind-number) { max-width: min(100dvh, 56rem); }
+  .play-screen .bond { max-width: 46dvh; }
+
+  /* Les touches de chinois restent sur deux rangées, même avec la note audio. */
+  .zh-key { aspect-ratio: auto; min-height: clamp(7rem, 20dvh, 11rem); }
+  .zh-detail { min-height: min(10rem, 21dvh); padding-block: .4rem; }
+
+  /* La réserve se dimensionne à partir du plateau, sans l'agrandir au chargement. */
+  .puzzle-board { width: min(calc(100dvh - 8rem), 56vw); }
+  .puzzle-tray { contain: size; }
+
   /* Une famille compte jusqu'à 17 dessins : 3 rangées de 6, entières sous les onglets.
      16.5rem : la barre du haut, les onglets et la consigne ; la largeur en découle (dessins carrés). */
   .gallery-grid {
@@ -5345,6 +5394,24 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
   .daily-list { left: auto; right: 0; }
   .home-dock { flex-basis: 100%; }
   .dock-btn { flex: 1 1 0; flex-direction: column; gap: 0; padding: .3rem .1rem; font-size: .82rem; line-height: 1.15; }
+}
+
+/* Garder les raccourcis sur une ligne, même après la première partie. */
+@media (orientation: landscape) and (min-width: 700px) {
+  .quick-games { flex-wrap: nowrap; }
+  .quick-games > .quick-game { flex: 1 1 20%; padding-inline: .6rem; }
+  .quick-games > .quick-game > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@media (orientation: landscape) and (min-width: 700px) and (max-width: 999px) {
+  .home .name { max-width: 14vw; font-size: 1.2rem; }
+  .quick-games { font-size: .9rem; }
+  .daily-plan summary { padding-inline: .5rem; }
+  .dock-btn { flex-direction: column; gap: 0; padding-inline: .35rem; line-height: 1.2; }
 }
 
 /* ---------- La bienvenue sur les petits écrans : tout tient sans défiler ---------- */

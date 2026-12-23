@@ -214,7 +214,7 @@ export function renderPuzzle(app, game) {
       if (selected) select(null)
     })
 
-    requestAnimationFrame(layoutTray)
+    layoutTray()
     say(
       level === 1
         ? 'Fais glisser chaque pièce à sa place sur le dessin !'

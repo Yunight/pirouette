@@ -1,11 +1,11 @@
-"""Tablette en paysage : toutes les familles de coloriages et les réponses des syllabes tiennent à l'écran.
+"""Tablette en paysage : l’accueil, les coloriages et les exercices tiennent à l'écran.
 Lancer sur le build de production avec le même environnement que parcours.py."""
 import os
 from playwright.sync_api import sync_playwright
 
 url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 # De la petite tablette à la grande, avec et sans les barres du navigateur.
-SIZES = [(960, 600), (1024, 690), (1024, 768), (1180, 740), (1180, 820), (1280, 720), (1366, 950)]
+SIZES = [(960, 600), (1024, 690), (1024, 768), (1180, 740), (1180, 820), (1280, 680), (1280, 720), (1280, 800), (1366, 950)]
 # Ce qui dépasse de la page, et le plus petit côté des boutons mesurés.
 MEASURE = """selector => {
   const boxes = [...document.querySelectorAll(selector)].map(e => e.getBoundingClientRect())
@@ -28,6 +28,44 @@ with sync_playwright() as pw:
             m = p.evaluate(MEASURE, selector)
             if m["over"] > 1 or m["side"] > 1 or m["bottom"] > 0 or m["smallest"] < 46:
                 failures.append((f"{width}x{height}", name, m))
+
+        # Accueil au premier lancement, puis au retour avec le dernier jeu.
+        controls = ".home-worlds a, .home-dock > *, .daily-plan summary, .quick-games > a"
+        check("accueil", controls)
+        p.evaluate("""() => {
+          const state = JSON.parse(localStorage['pirouette:v1'])
+          state.games.escalier = { level: 10 }
+          state.games.puzzle = { level: 10 }
+          state.profile.name = 'Alexandrine'
+          state.games.coloriage = { last: Date.now() }
+          localStorage['pirouette:v1'] = JSON.stringify(state)
+        }""")
+        p.reload()
+        p.locator("[data-start]").click()
+        p.locator(".quick-games > a").wait_for()
+        p.evaluate("document.fonts.ready")
+        extra = [(800, 600)] if (width, height) == SIZES[0] else []
+        for w, h in [*extra, (width, height)]:
+            p.set_viewport_size(dict(width=w, height=h))
+            # Attendre le recalcul des unités dvh après un changement de hauteur.
+            p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            check(f"accueil {w}×{h}, dernier jeu", controls)
+            assert p.locator(".home-worlds .world-card").count() == 8
+            assert p.locator(".quick-games").evaluate("nav => [...nav.children].every(el => el.offsetTop === 0)"), (w, h)
+            p.locator(".daily-plan summary").click()
+            check("mission ouverte", ".daily-list a")
+            p.locator(".daily-plan summary").click()
+
+        # Deux grandes réponses en anglais, puis dix réglettes et les pièces du puzzle.
+        for game in ["en-nombres", "en-couleurs", "en-animaux", "en-fruits", "escalier", "puzzle",
+                     "zh-nombres", "zh-couleurs"]:
+            p.evaluate("game => location.hash = '#/jeu/' + game", game)
+            p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            selector = ".zh-key" if game.startswith("zh-") else ".piece" if game == "puzzle" else ".choice"
+            p.locator(selector).first.wait_for()
+            if game.startswith("zh-"):
+                p.locator(selector).last.click()
+            check(game, selector)
 
         for game in ["coloriage", "coloriage-magique", "zh-coloriage"]:
             p.evaluate("game => location.hash = '#/jeu/' + game", game)
@@ -57,4 +95,4 @@ with sync_playwright() as pw:
 for failure in failures:
     print(*failure if isinstance(failure, tuple) else [failure])
 assert not failures, f"{len(failures)} écrans coupés"
-print("Tablette en paysage : coloriages et syllabes entiers")
+print("Tablette en paysage : accueil, coloriages et exercices entiers")
