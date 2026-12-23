@@ -1,6 +1,7 @@
 """« Tape les syllabes » parle avec la voix enregistrée, dans un vrai navigateur, puis sans internet."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
+from parents_access import open_parents
 
 url = os.getenv("PIROUETTE_URL", "http://localhost:4173/")
 SPY = """
@@ -46,6 +47,18 @@ with sync_playwright() as pw:
     page.reload()
     page.locator("[data-start]").tap()
     play_game()
+
+    # Les parents remettent la voix de l'appareil : le jeu ne joue plus aucun morceau, et le choix est gardé.
+    page.evaluate("location.hash = '#/'")
+    page.locator(".home").wait_for()
+    open_parents(page)
+    expect(page.locator("[data-recorded]")).to_have_value("on")
+    page.locator("[data-recorded]").select_option("off")
+    page.reload()
+    page.locator("[data-start]").tap()
+    page.evaluate("window.clips = []; window.utterances = []; location.hash = '#/jeu/syllabes'")
+    page.wait_for_function("window.utterances.some((text) => text.startsWith('Écoute'))")
+    assert page.evaluate("window.clips") == []
     assert not errors, errors
     browser.close()
 print("voix enregistrée : OK")

@@ -117,6 +117,17 @@ describe('la voix enregistrée dans le navigateur', () => {
     expect(spoken).toEqual(['Bravo !', 'Génial !'])
   })
 
+  it('les parents peuvent remettre la voix de l’appareil', async () => {
+    const { say, useClips, played, spoken } = await open()
+    const { store } = await import('../src/lib/store.js')
+    store.updateSettings({ recordedVoice: false })
+    useClips('syllabes')
+    await say('Bravo !')
+    expect(spoken).toEqual(['Bravo !'])
+    expect(played).toEqual([])
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('le fichier ne se charge pas : la voix de l’appareil dit la phrase', async () => {
     const { say, sayList, useClips, played, spoken } = await open({ online: false })
     useClips('syllabes')

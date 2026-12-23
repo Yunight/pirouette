@@ -196,6 +196,14 @@ export function renderParents(app) {
               <span>Voix de Pirouette</span>
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
             </label>
+            <label class="fieldset">
+              <span class="fieldset-legend">Voix du jeu « Tape les syllabes »</span>
+              <select class="select w-full" data-recorded>
+                <option value="on">Maîtresse · voix enregistrée</option>
+                <option value="off">Voix de l’appareil</option>
+              </select>
+              <span>Les autres jeux parlent avec la voix de l’appareil.</span>
+            </label>
             <label class="label justify-between w-full text-base-content">
               <span>Bruitages</span>
               <input type="checkbox" class="toggle toggle-primary" data-set="sound" ${st.settings.sound ? 'checked' : ''} />
@@ -301,6 +309,9 @@ export function renderParents(app) {
     store.updateSettings({ motion: mode.value })
     syncMotion()
   }
+  const recorded = $('[data-recorded]')
+  recorded.value = st.settings.recordedVoice ? 'on' : 'off'
+  recorded.onchange = () => store.updateSettings({ recordedVoice: recorded.value === 'on' })
   $('[data-name]').addEventListener('input', (e) => store.updateProfile({ name: e.target.value.trim() }))
   bindAvatarGrid(app, (avatar) => store.updateProfile({ avatar }))
 

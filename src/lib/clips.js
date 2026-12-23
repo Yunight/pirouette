@@ -3,6 +3,7 @@
 import index from '../data/voix/syllabes.json'
 import url from '../data/voix/syllabes.mp3?url'
 import { audioContext } from './sound.js'
+import { store } from './store.js'
 
 /** Les jeux qui ont une voix enregistrée : { index: { morceau: [début, fin, moments des syllabes] }, url } */
 const PACKS = { syllabes: { index, url } }
@@ -14,10 +15,10 @@ const SENTENCE_MS = 160
 let pack = null
 let playing = null
 
-/** Choisit les morceaux du jeu ouvert, ou aucun ; ils se chargent tout de suite. */
+/** Choisit les morceaux du jeu ouvert, ou aucun (les parents peuvent garder la voix de l'appareil) ; ils se chargent tout de suite. */
 export function useClips(gameId) {
   stopClip()
-  pack = PACKS[gameId] ?? null
+  pack = (store.state.settings.recordedVoice && PACKS[gameId]) || null
   if (pack) load(pack)
 }
 

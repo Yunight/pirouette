@@ -189,7 +189,8 @@ comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 
 **« Tape les syllabes » a sa propre voix enregistrée** (essai) : la voix « Maîtresse », faite avec
 Qwen3-TTS. L'appli enchaîne des morceaux enregistrés (`src/lib/clips.js`). S'il en manque un seul
-pour une phrase, ou si le son ne se charge pas, la voix de l'appareil dit la phrase entière. Pour
+pour une phrase, ou si le son ne se charge pas, la voix de l'appareil dit la phrase entière. L'espace
+parents permet de garder la voix de l'appareil dans ce jeu aussi. Pour
 changer ce que dit le jeu, compléter `scripts/voix/morceaux.mjs`, puis lancer `enregistrer.py` et
 `paquet.py` du même dossier.
 
