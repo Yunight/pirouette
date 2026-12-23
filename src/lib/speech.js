@@ -5,6 +5,7 @@
 // - on choisit d'abord une voix « naturelle » (neuronale) quand le navigateur en a ;
 // - une consigne = une phrase ; seul « | » la coupe, pour un silence voulu avant le mot important ;
 // - les comptines sont dites d'un seul souffle, et l'écran suit la voix mot à mot.
+import { clipPlan, clipTimes, CLIP_RATE, playClip, prepareClips, stopClip } from './clips.js'
 import { store } from './store.js'
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
@@ -120,6 +121,7 @@ export function setVoice(uri) {
 export function stopSpeech() {
   epoch++
   setTalking(-talking)
+  stopClip()
   synth?.cancel()
 }
 
@@ -209,6 +211,36 @@ export function pause(ms = PAUSE_MS) {
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
+  // Un jeu qui a une voix enregistrée : une seule voix du début à la fin de la phrase.
+  const plan = (opts.lang ?? 'fr') === 'fr' ? clipPlan(parts, PAUSE_MS) : null
+  return plan ? sayClips(plan, opts, () => sayByDevice(parts, opts)) : sayByDevice(parts, opts)
+}
+
+/**
+ * La voix enregistrée dit la phrase ; si le fichier ou le son manque, fallback() la fait dire par l'appareil.
+ * Une vitesse demandée par le jeu ne compte pas : les syllabes sont déjà enregistrées lentement.
+ */
+async function sayClips(plan, { interrupt = true, onStart, onClip }, fallback) {
+  if (!store.state.settings.voice || globalThis.document?.hidden) return false
+  if (interrupt) stopSpeech()
+  const mine = epoch
+  const sounds = await prepareClips(plan, store.state.settings.rate ?? CLIP_RATE)
+  if (mine !== epoch) return false
+  if (!sounds) return fallback()
+  setTalking(1)
+  onStart?.()
+  for (const [i, { gap }] of plan.entries()) {
+    if (gap && !(await pause(gap))) return false
+    talkListeners.forEach((fn) => fn(true, 'word'))
+    onClip?.(i)
+    await playClip(sounds[i])
+    if (mine !== epoch) return false
+  }
+  setTalking(-1)
+  return true
+}
+
+function sayByDevice(parts, opts) {
   if (parts.length < 2) return sayOne(parts[0] ?? '', opts)
   return (async () => {
     // Le premier morceau coupe ce qui se disait ; si la phrase commence par un silence, on le coupe aussi.
@@ -232,6 +264,7 @@ function sayOne(text, { rate, pitch = 1, interrupt = true, onStart, onBoundary, 
     if (interrupt) {
       epoch++
       setTalking(-talking)
+      stopClip()
     }
     const mine = epoch
     const u = new SpeechSynthesisUtterance(spoken)
@@ -317,7 +350,7 @@ export function partAt(starts, charIndex) {
  * au moment où chaque élément est prononcé, pour l'allumer à l'écran.
  * Les voix qui ne donnent pas leur position mot à mot suivent un tempo estimé.
  */
-export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = {}) {
+export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true, recorded = true } = {}) {
   const items = parts.map((p) => cleanForSpeech(p))
   const r = rate ?? store.state.settings.rate ?? 1
   const starts = partStarts(items, sep)
@@ -334,6 +367,20 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = 
   const follow = () => items.forEach((_, i) => timers.push(setTimeout(() => !tracked && show(i), at(i))))
   const stop = () => timers.forEach(clearTimeout)
 
+  // Voix enregistrée : on connaît le moment exact de chaque syllabe.
+  const plan = recorded && store.state.settings.voice ? clipPlan(splitPauses(items.join(sep)), PAUSE_MS) : null
+  const times = plan?.length === 1 ? clipTimes(plan[0].key) : []
+  if (times.length === items.length) {
+    const speed = (store.state.settings.rate ?? CLIP_RATE) / CLIP_RATE
+    const onClip = () => times.forEach((t, i) => timers.push(setTimeout(() => show(i), (t * 1000) / speed)))
+    const byDevice = () => sayList(parts, { onPart, rate, sep, interrupt: false, recorded: false })
+    return sayClips(plan, { interrupt, onClip }, byDevice).then((ended) => {
+      stop()
+      if (ended) show(items.length - 1)
+      return ended
+    })
+  }
+
   if (!canSpeak()) {
     // Sans voix, l'écran avance quand même en rythme.
     follow()
@@ -344,7 +391,7 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true } = 
     })
   }
 
-  return say(items.join(sep), {
+  return sayByDevice(splitPauses(items.join(sep)), {
     rate: r,
     interrupt,
     onStart: follow,

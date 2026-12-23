@@ -1,0 +1,158 @@
+// La voix enregistrée de « Tape les syllabes » : elle doit savoir dire tout le jeu, seule.
+import { statSync } from 'node:fs'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { syllablePieces } from '../scripts/voix/morceaux.mjs'
+import index from '../src/data/voix/syllabes.json'
+import { SYLLABLE_WORDS } from '../src/data/words.js'
+import { GAMES_BY_ID } from '../src/games/index.js'
+import { clipKey, clipPlan, stretchSamples } from '../src/lib/clips.js'
+import { hint } from '../src/lib/hints.js'
+import { splitPauses } from '../src/lib/speech.js'
+
+const plan = (text) => clipPlan(splitPauses(text), 600, index)
+const said = (text) => plan(text)?.map((c) => c.key)
+
+describe('les morceaux enregistrés', () => {
+  it('l’index et le fichier son correspondent à la liste', () => {
+    expect(Object.keys(index)).toEqual(syllablePieces().map((p) => clipKey(p.text)))
+    const size = statSync(new URL('../src/data/voix/syllabes.mp3', import.meta.url)).size
+    let end = 0
+    for (const [from, to] of Object.values(index)) {
+      expect(from).toBe(end)
+      expect(to).toBeGreaterThan(from)
+      end = to
+    }
+    expect(end).toBe(size)
+  })
+
+  it('chaque syllabe d’un mot découpé a son moment, dans l’ordre', () => {
+    for (const { say } of SYLLABLE_WORDS.filter((x) => x.say.length > 1)) {
+      const times = index[say.join(', ')][2]
+      expect(times, say.join()).toHaveLength(say.length)
+      times.slice(1).forEach((t, i) => expect(t, say.join()).toBeGreaterThan(times[i] + 0.1))
+    }
+  })
+
+  it('toutes les phrases du jeu sont dites par la voix enregistrée, à tous les niveaux', () => {
+    const missing = new Set()
+    for (let level = 1; level <= 10; level++) {
+      for (let n = 0; n < 400; n++) {
+        const q = GAMES_BY_ID.syllabes.makeQuestion(level, { recent: [] })
+        const help = hint('syllabes', q)
+        for (const text of [q.speech, `Bravo ! ${q.success}`, `${help} ${q.again}`, `Oups ! Essaie encore. ${q.again}`, `${help} | ${q.speech}`]) {
+          if (!plan(text)) missing.add(text)
+        }
+      }
+    }
+    expect([...missing].slice(0, 5)).toEqual([])
+  })
+})
+
+describe('l’assemblage', () => {
+  it('prend le plus long morceau, et sépare « et » et « ou » du mot qui suit', () => {
+    expect(said('cho, co, la ! 3 syllabes !')).toEqual(['cho, co, la', '3 syllabes'])
+    expect(said('ba, lon, et la, pin ! 4 syllabes en tout !')).toEqual(['ba, lon', 'et', 'la, pin', '4 syllabes en tout'])
+    expect(said('chat, panda, ou mouton ?')).toEqual(['chat', 'panda', 'ou', 'mouton'])
+  })
+
+  it('garde les silences voulus', () => {
+    const [first, word] = plan('Écoute : | chat.')
+    expect(first.gap).toBe(0)
+    expect(word.gap).toBeGreaterThanOrEqual(600)
+  })
+
+  it('un seul mot inconnu : toute la phrase revient à la voix de l’appareil', () => {
+    expect(plan('Bravo ! Tu as gagné un autocollant !')).toBeNull()
+    expect(clipPlan(['Bravo !'], 600)).toBeNull() // aucun jeu ouvert
+  })
+
+  it('changer la vitesse garde la durée attendue et la hauteur', () => {
+    const rate = 24000
+    const tone = Float32Array.from({ length: rate }, (_, i) => Math.sin((2 * Math.PI * 220 * i) / rate))
+    const crossings = (s) => s.reduce((n, x, i) => n + (i > 0 && s[i - 1] < 0 && x >= 0 ? 1 : 0), 0)
+    for (const speed of [0.67, 1.33]) {
+      const out = stretchSamples(tone, speed, rate)
+      expect(out.length / rate).toBeCloseTo(1 / speed, 1)
+      expect(crossings(out) / (1 / speed)).toBeGreaterThan(205)
+      expect(crossings(out) / (1 / speed)).toBeLessThan(235)
+    }
+  })
+})
+
+describe('la voix enregistrée dans le navigateur', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** Un faux appareil : played = sons joués, spoken = phrases de la voix de l'appareil. */
+  async function open({ online = true } = {}) {
+    vi.resetModules()
+    const played = []
+    const spoken = []
+    const synth = { getVoices: () => [], addEventListener() {}, resume() {}, cancel() {}, speak(u) { spoken.push(u.text); setTimeout(() => (u.onstart(), u.onend()), 5) } }
+    class Context {
+      state = 'running'
+      decodeAudioData = async (data) => ({ duration: 0.01, size: data.byteLength })
+      createBufferSource() {
+        const source = { connect() {}, start() { played.push(source.buffer.size); source.t = setTimeout(() => source.onended?.(), 10) }, stop() { clearTimeout(source.t) } }
+        return source
+      }
+    }
+    vi.stubGlobal('window', { speechSynthesis: synth, AudioContext: Context })
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(text) { this.text = text } })
+    vi.stubGlobal('fetch', vi.fn(async () => (online ? { ok: true, arrayBuffer: async () => new ArrayBuffer(9e6) } : Promise.reject(new Error('hors ligne')))))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const speech = await import('../src/lib/speech.js')
+    const { useClips } = await import('../src/lib/clips.js')
+    return { ...speech, useClips, played, spoken }
+  }
+  const size = (k) => index[k][1] - index[k][0]
+
+  it('dans le jeu, elle parle à la place de l’appareil ; ailleurs, non', async () => {
+    const { say, useClips, played, spoken } = await open()
+    expect(await say('Bravo !')).toBe(true)
+    useClips('syllabes')
+    expect(await say('Super ! chat, 2 syllabes !')).toBe(true)
+    expect(played).toEqual([size('super'), size('chat'), size('2 syllabes')])
+    useClips(null)
+    await say('Génial !')
+    expect(spoken).toEqual(['Bravo !', 'Génial !'])
+  })
+
+  it('les parents peuvent remettre la voix de l’appareil', async () => {
+    const { say, useClips, played, spoken } = await open()
+    const { store } = await import('../src/lib/store.js')
+    store.updateSettings({ recordedVoice: false })
+    useClips('syllabes')
+    await say('Bravo !')
+    expect(spoken).toEqual(['Bravo !'])
+    expect(played).toEqual([])
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('le fichier ne se charge pas : la voix de l’appareil dit la phrase', async () => {
+    const { say, sayList, useClips, played, spoken } = await open({ online: false })
+    useClips('syllabes')
+    expect(await say('Bravo !')).toBe(true)
+    expect(await sayList(['ba', 'lon'])).toBe(true)
+    expect(played).toEqual([])
+    expect(spoken).toEqual(['Bravo !', 'ba, lon'])
+  })
+
+  it('une phrase coupée s’arrête et ne compte pas comme finie', async () => {
+    const { say, stopSpeech, useClips, played } = await open()
+    useClips('syllabes')
+    const first = say('Super ! chat, 2 syllabes !')
+    await vi.waitFor(() => expect(played).toHaveLength(1), { interval: 1 })
+    stopSpeech()
+    expect(await first).toBe(false)
+    expect(played).toHaveLength(1)
+  })
+
+  it('frappe avec moi : chaque syllabe s’allume, une seule fois', async () => {
+    const { sayList, useClips, played } = await open()
+    useClips('syllabes')
+    const lit = []
+    expect(await sayList(['pa', 'pi', 'yon'], { rate: 0.75, onPart: (i) => lit.push(i) })).toBe(true)
+    expect(played).toEqual([size('pa, pi, yon')])
+    expect(lit).toEqual([0, 1, 2])
+  })
+})
