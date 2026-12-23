@@ -17,6 +17,20 @@ export function starsBadge(stars) {
   return `<a href="#/album" class="stars-badge shadow-pop" aria-label="${stars} étoiles"><span class="mask mask-star-2 bg-accent w-7 h-7"></span><span>${stars}</span></a>`
 }
 
+/**
+ * La carte d'un monde : des cubes à jouer (A B C, 1 2 3, des images) posés au-dessus de son nom.
+ * Les cubes sont blancs : ce qu'ils portent se voit bien, quelle que soit la couleur de la carte.
+ */
+export function worldCard({ id, href = `#/monde/${id}`, css, cubes, title, subtitle }) {
+  return `<a href="${href}" class="world-card ${css}" data-world="${id}">
+    <span class="cubes" aria-hidden="true">${cubes.map((c) => `<span class="cube">${c}</span>`).join('')}</span>
+    <span class="world-name">
+      <span class="world-title">${title}</span>
+      <span class="world-sub">${subtitle}</span>
+    </span>
+  </a>`
+}
+
 /** Relance une animation CSS sur un élément. */
 export function restartAnim(el, cls) {
   el.classList.remove(cls)

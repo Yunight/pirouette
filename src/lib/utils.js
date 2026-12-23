@@ -25,6 +25,11 @@ export function pickAvoiding(arr, recent = [], key = (x) => x) {
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** Espace insécable devant ? ! : ; et dans les guillemets : le signe ne part pas seul à la ligne. */
+export function typo(s) {
+  return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
+}
+
 export function escapeHtml(s) {
   return String(s).replace(
     /[&<>"']/g,
