@@ -5310,3 +5310,9 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
   .welcome-card .welcome-go { grid-column: 1; width: 100%; }
   .welcome-card .avatar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Téléphone : la bulle prend toute la largeur, la consigne ne gagne pas une ligne de trop. */
+@media (max-width: 560px) {
+  .play-screen .mascot-row { gap: .6rem; }
+  .play-screen .bubble { flex: 0 1 auto; padding: .6rem .5rem .6rem .85rem; }
+}
