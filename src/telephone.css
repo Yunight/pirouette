@@ -1,0 +1,496 @@
+/* Téléphone tenu couché : l'écran est large mais très bas (de 320 à 440 px environ).
+   Chaque jeu doit montrer sa question et ses réponses sans défiler.
+   La limite de 960 px laisse les tablettes en dehors, même quand leur clavier est ouvert.
+   À charger après style.css. */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) and (max-width: 960px) {
+  :root {
+    font-size: clamp(12px, 3.6dvh, 14px);
+    --cz-u: clamp(1rem, 5dvh, 1.6rem);
+  }
+  .screen {
+    gap: 0.5rem;
+    padding-block: max(0.45rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-bottom));
+  }
+  .world-heading {
+    font-size: 1.6rem;
+  }
+  /* Assez de largeur pour garder le titre sur la ligne des boutons. */
+  .topbar > h1.world-heading {
+    order: 0;
+    flex: 1 1 0;
+  }
+  .screen .btn,
+  .choice,
+  .seq-card {
+    min-height: 44px;
+  }
+  .screen .btn-circle,
+  .choice,
+  .seq-card {
+    min-width: 44px;
+  }
+
+  /* ---------- Tous les jeux : la consigne à côté de la barre du haut ---------- */
+  .play-screen {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .play-screen:has(.choices) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .play-screen .mascot-row {
+    grid-column: 2 / -1;
+    padding-block: 0;
+  }
+  .play-screen .visual-zone {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .play-screen .choices-zone {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  /* Les jeux à manipuler : l'image à gauche, les boutons à droite. */
+  .play-screen:has(.choices-zone :is([data-validate], [data-erase], [data-clear], .robot-steps)) .visual-zone {
+    grid-column: 1 / 3;
+  }
+  .play-screen .choices-zone:has([data-validate], [data-erase], [data-clear], .robot-steps) {
+    grid-column: 3;
+    align-self: center;
+  }
+  .choices-zone [data-validate] {
+    font-size: 1.3rem;
+    padding-inline: 1.2rem;
+  }
+  .choices-zone .gs-row:has([data-clear]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .choices-zone:has(.robot-steps) {
+    width: 13rem;
+  }
+  .robot-grid {
+    width: min(62dvh, 50vw);
+  }
+  .robot-grid span {
+    font-size: 8dvh;
+  }
+  .play-screen:has(.choices) .robot-grid {
+    width: 40dvh;
+  }
+  .play-screen:has(.choices) .robot-grid span {
+    font-size: 6dvh;
+  }
+
+  /* ---------- Lettres ---------- */
+  .play-screen .choices-3 {
+    max-width: 82dvh;
+  }
+  .play-screen .kind-letter {
+    font-size: 15dvh;
+    line-height: 1;
+  }
+  .play-screen .picture:has(> .emoji-xl + .emoji-xl) {
+    flex-direction: row;
+  }
+
+  /* ---------- Nombres ---------- */
+  .panier {
+    flex-wrap: nowrap;
+    gap: 1.4rem;
+  }
+  .panier .supply {
+    flex: 0 1 44%;
+  }
+  /* Le panier plein (20 objets) doit tenir : il prend la largeur, les objets rétrécissent. */
+  .panier .basket {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 52dvh;
+  }
+  .basket-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    width: auto;
+    min-width: 3.8rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .basket-items .obj {
+    font-size: 8dvh;
+  }
+  .basket:has(.in-basket) .basket-art {
+    display: none;
+  }
+  .share {
+    gap: 0.7rem;
+  }
+  .share-pile {
+    max-width: 100%;
+    padding: 0.3rem 0.6rem;
+  }
+  .share-pile .obj-static {
+    font-size: 6dvh;
+  }
+  .share-plates {
+    flex-wrap: nowrap;
+    gap: 0.9rem;
+  }
+  .share-plates .share-plate {
+    width: auto;
+    flex: 0 1 10rem;
+    min-width: 0;
+    min-height: 40dvh;
+  }
+  .share-friend {
+    font-size: 11dvh;
+  }
+  .share-items .obj {
+    font-size: 6dvh;
+  }
+  .calc {
+    gap: 0.5rem;
+  }
+  .calc-packs {
+    gap: 0.5rem;
+  }
+  .calc-pack-wrap > span {
+    font-size: 1.8rem;
+  }
+  .calc-packs .obj-static {
+    font-size: 1.5rem;
+  }
+  .bond {
+    width: min(100%, 48dvh);
+  }
+  .bars {
+    --u: clamp(1.4rem, 7dvh, 2.4rem);
+  }
+  .bars-big {
+    --u: clamp(1.1rem, 2.8vw, 1.8rem);
+  }
+  .bar-track {
+    padding-block: 1.9rem;
+  }
+  .play-screen .kind-number {
+    aspect-ratio: auto;
+    height: 23dvh;
+  }
+
+  /* ---------- Méthodes ---------- */
+  .rough {
+    width: 70dvh;
+  }
+  .cz-zone {
+    padding: 0.4rem 0.8rem;
+    gap: 0.25rem;
+  }
+  .cz-stairs {
+    gap: 0.1rem;
+  }
+  .cz-step-slot {
+    min-height: calc(var(--cz-u) * 0.95 + 0.2rem);
+    padding-block: 0;
+  }
+  .bead-zone {
+    padding: 0.4rem 1rem;
+  }
+  .bead-zone .beads {
+    --bead: min(1.4rem, 3.6dvh);
+  }
+  .kind-beads {
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+  .play-screen .choices:has(.kind-cz) {
+    --cz-u: min(1.25rem, 3.4dvh, (100vw - 9rem) / 32);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    max-width: 100%;
+    gap: 0.6rem;
+  }
+  .play-screen .choices:has(.kind-cz-place) {
+    --cz-u: min(1.25rem, (100vw - 12rem) / 30);
+    grid-auto-columns: auto;
+    justify-content: center;
+    max-width: 100%;
+    gap: 0.4rem;
+  }
+  .kind-cz-place {
+    width: max-content;
+    padding-inline: 0.5rem;
+  }
+  .kind-cz {
+    min-height: 44px;
+    padding: 0.6rem 0.7rem;
+  }
+  .choices:has(.kind-rod) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 100%;
+    gap: 0.7rem;
+  }
+  .kind-rod {
+    min-height: 44px;
+    padding-block: 0.8rem;
+  }
+  .pr-zone {
+    gap: 0.4rem;
+  }
+  .pr-listen {
+    font-size: 1.8rem;
+    padding-block: 0.2rem;
+  }
+  .pr-model {
+    font-size: 2.2rem;
+    padding-block: 0;
+  }
+  .pr-slot {
+    width: clamp(2.4rem, 13dvh, 3.6rem);
+  }
+  .pr-letter {
+    font-size: 2.2rem;
+  }
+  .seq-cards {
+    gap: 0.5rem;
+  }
+  .seq-letters .seq-card,
+  .seq-letters.seq-many .seq-card {
+    min-width: 44px;
+    width: 15dvh;
+    padding: 0;
+    min-height: 44px;
+  }
+  .bal-zone {
+    gap: 0.4rem;
+  }
+  .bal-zone:has(.bal-tray) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .bal-zone:has(.bal-tray) > .bal {
+    grid-row: 1 / 3;
+    --bal-h: 38dvh;
+  }
+  .np-bag {
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+  .kind-np {
+    min-height: 0;
+    padding: 0.4rem;
+  }
+  .visual-zone:empty + .choices-zone .kind-np {
+    min-height: 8rem;
+  }
+  .mhm-zone {
+    flex-direction: row;
+    padding: 0.5rem 1rem;
+    gap: 1.2rem;
+  }
+
+  /* ---------- Grande section ---------- */
+  .gs-picture {
+    font-size: 13dvh;
+  }
+  .copy-grid :is(button, span) {
+    width: max(44px, 13dvh);
+    font-size: 9dvh;
+  }
+  .play-screen:has(.copy-grid) .visual-zone {
+    grid-column: 1 / 3;
+  }
+  .play-screen:has(.copy-grid) .choices-zone {
+    grid-column: 3;
+    align-self: center;
+  }
+  /* Toujours 3 colonnes : le jeu demande ce qui est « à droite » ou « à gauche » d'un dessin. */
+  .search-board {
+    gap: 0.35rem;
+  }
+  .search-board button {
+    width: max(44px, 14dvh);
+    font-size: 8dvh;
+  }
+  .tangram {
+    width: 46dvh;
+  }
+  .visual-zone svg[viewBox='0 0 400 190'] {
+    max-height: 74dvh;
+  }
+
+  /* ---------- Écrans à explorer : la fiche à gauche, les touches à droite ---------- */
+  .screen:has(> .detail-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  .screen:has(> .detail-card) > :is(.topbar, .zh-note) {
+    grid-column: 1 / -1;
+  }
+  .screen:has(> .zh-note) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .screen > .zh-note {
+    padding: 0.2rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .screen > .detail-card {
+    flex-direction: column;
+    text-align: center;
+    min-height: 0;
+    padding: 0.6rem;
+    gap: 0.5rem;
+  }
+  .screen > .detail-card .mascot-wrap {
+    width: 5rem;
+  }
+  .screen > .detail-card .dots-grid {
+    zoom: 0.6;
+  }
+  .screen > .detail-card :is(.abc-letters, .num-big, .zh-digit, .zh-char) {
+    font-size: 17dvh;
+  }
+  .abc-grid,
+  .num-grid,
+  .zh-num-grid,
+  .zh-color-grid {
+    align-content: center;
+    padding-bottom: 0.3rem;
+  }
+  .abc-grid {
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    gap: 0.45rem;
+  }
+  .abc-key {
+    aspect-ratio: auto;
+    height: 16dvh;
+    min-height: 44px;
+  }
+  .abc-key .up {
+    font-size: 1.7rem;
+  }
+  .abc-key .low {
+    font-size: 1.1rem;
+  }
+  .num-grid {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    gap: 0.45rem;
+  }
+  .num-key {
+    aspect-ratio: auto;
+    height: 12.5dvh;
+    min-height: 44px;
+  }
+  .zh-key {
+    aspect-ratio: auto;
+    height: 29dvh;
+  }
+  .zh-page {
+    min-height: 44px;
+  }
+
+  /* ---------- Atelier ---------- */
+  .gallery-tabs {
+    margin-bottom: 0;
+  }
+  .gallery-tab {
+    width: 46px;
+  }
+  .studio-hint {
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .coloring-layout .palette {
+    grid-template-columns: repeat(4, 44px);
+    gap: 0.6rem;
+    align-content: center;
+  }
+  .coloring-layout .palette .pot {
+    width: 44px;
+    height: 44px;
+  }
+  .coloring-layout .zh-chip {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 0;
+    padding-block: 0.3rem;
+  }
+  .coloring-layout .zh-chip .zh-char {
+    font-size: 1.6rem;
+  }
+  .coloring-layout .palette-magic {
+    grid-template-columns: repeat(3, 48px);
+  }
+  .coloring-layout .palette-magic .pot {
+    width: 48px;
+    height: 48px;
+  }
+  .drawing-tools {
+    grid-template-columns: repeat(6, 44px);
+    gap: 0.35rem;
+    align-content: center;
+  }
+  .drawing-tools :is(.pot, .size-btn, .stamp-btn) {
+    width: 44px;
+    height: 44px;
+  }
+  .drawing-tools .tool-row {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  /* Mon écriture : le choix de l'alphabet dans la barre du haut, la feuille à gauche, les lettres à droite. */
+  .pen {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pen > .gs-row {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+  .pen .btn:not(.btn-circle) {
+    font-size: 0.95rem;
+    padding-inline: 0.7rem;
+  }
+  .pen .world-heading {
+    font-size: 1.3rem;
+  }
+  .pen-work {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .pen-book {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.7rem;
+  }
+  .pen-book .pen-paper {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: min(calc(100dvh - 6.5rem), 40vw);
+  }
+  .pen-pick {
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    padding: 4px;
+    gap: 0.35rem;
+  }
+  .pen-pick svg {
+    height: 46px;
+  }
+}
