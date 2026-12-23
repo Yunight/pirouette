@@ -12,6 +12,8 @@ MEASURE = """() => {
   return { bottom: Math.max(...boxes.map(b => b.bottom)) - innerHeight, side: document.documentElement.scrollWidth - innerWidth,
     smallest: Math.min(...boxes.flatMap(b => [b.width, b.height])) }
 }"""
+# Les cartes arrivent l'une après l'autre en grandissant : on mesure leur taille une fois posées.
+SETTLED = "Promise.all(document.querySelector('.choices-zone').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {})))"
 FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
 failures = []
 
@@ -46,8 +48,9 @@ with sync_playwright() as pw:
                 p.locator(".choices-zone button").first.wait_for()
                 assert p.locator(".level-short").inner_text().endswith(f"{level}/10")
                 p.evaluate(FRAMES)
+                p.evaluate(SETTLED)
                 m = p.evaluate(MEASURE)
-                if m["bottom"] > 0 or m["side"] > 1 or m["smallest"] < 45.5:
+                if m["bottom"] > 0 or m["side"] > 1 or m["smallest"] < 46 - 0.01:
                     failures.append((f"{width}x{height}", game, level, m))
         p.close()
 
