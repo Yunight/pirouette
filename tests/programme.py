@@ -37,6 +37,7 @@ with sync_playwright() as pw:
         for level in range(1, 11):
             p.evaluate("""([games, level]) => {
               const state = JSON.parse(localStorage['pirouette:v1'])
+              state.settings.voice = false // sans la voix, la consigne écrite est la plus longue
               for (const id of games) state.games[id] = { ...state.games[id], level }
               localStorage['pirouette:v1'] = JSON.stringify(state)
               document.dispatchEvent(new Event('visibilitychange'))
@@ -67,6 +68,10 @@ with sync_playwright() as pw:
         if not p.locator(".choice.is-correct").count():
             p.locator(".choice:not([disabled])").first.tap()
         p.locator(".choice.is-correct").wait_for()
+        # La question suivante arrive, avec des réponses à toucher.
+        p.locator(".dots .dot-current:nth-child(2)").wait_for()
+        p.locator(".choice.is-correct").wait_for(state="detached")
+        assert p.locator(".choice:not([disabled])").count() == 2
     browser.close()
 
 for failure in failures:

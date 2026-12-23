@@ -86,7 +86,7 @@ function train(l) {
 
 // Les listes suivent les sons entendus, indépendamment de l’orthographe.
 const sounds = [
-  ['a', 'chat rat chocolat panda bateau cadeau chapeau lapin sapin ballon lama château dragon papillon café raquette assiette'],
+  ['a', 'chat rat chocolat panda bateau cadeau chapeau lapin sapin ballon lama château dragon papillon café raquette assiette spaghetti poisson'],
   ['i', 'souris lit kiwi fourmi bijou hibou papillon spaghetti'],
   ['ou', 'loup hibou chou bijou souris fourmi poussin mouton kangourou'],
   ['on', 'poisson maison ballon cochon mouton dragon papillon trompette'],

@@ -12,9 +12,11 @@ const topic = (sets, plan) => (l) => {
   const id = pick(open)
   const { prompt, answers, items } = sets[id]
   const [icon, text, n] = pick(open.length > 1 ? items : opened(items, l))
+  const written = `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
   return named({
     key: id + ' ' + text,
-    prompt: `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`,
+    prompt: written,
+    reveal: written,
     spoken: `${prompt} | ${text}`,
     image: icon,
     good: answers[n],
@@ -154,9 +156,11 @@ const EVENTS = [
 function months(l) {
   if (l <= 3) {
     const [icon, text, n] = pick(EVENTS.slice(0, 3 + 2 * l))
+    const written = `Dans quel mois est-ce ? <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
     return named({
       key: text,
-      prompt: `Dans quel mois est-ce ? <b>${text[0].toUpperCase()}${text.slice(1)}</b>`,
+      prompt: written,
+      reveal: written,
       spoken: `Dans quel mois est-ce ? | ${text}`,
       image: icon,
       good: MONTHS[n],

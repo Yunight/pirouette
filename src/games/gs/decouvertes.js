@@ -41,7 +41,7 @@ const dictionary = [
   ['🐌', 'escargot', 'un petit animal qui porte sa coquille'],
   ['🚲', 'vélo', 'un véhicule à deux roues avec des pédales'],
   ['🚂', 'train', 'un véhicule qui roule sur des rails'],
-  ['✈️', 'avion', 'un véhicule qui vole dans le ciel'],
+  ['✈️', 'avion', 'un appareil avec deux grandes ailes qui transporte des voyageurs dans le ciel'],
   ['⛵', 'voilier', 'un bateau poussé par le vent'],
   ['🥄', 'cuillère', 'un ustensile pour manger la soupe'],
   ['🔑', 'clé', 'un objet pour ouvrir une serrure'],

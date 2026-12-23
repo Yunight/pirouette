@@ -29,7 +29,7 @@ describe('programme de grande section', () => {
         for (let level = 1; level <= 10; level++) {
           for (const q of draw(id, level, 60).filter((x) => x.choices)) {
             for (const c of q.choices) expect(q.speech, `niveau ${level}`).toContain(c.aria)
-            if (q.visual === undefined) expect(q.reveal, `niveau ${level}`).toBeTruthy()
+            expect(q.reveal, `niveau ${level}`).toBeTruthy()
           }
         }
       })
@@ -44,6 +44,16 @@ describe('programme de grande section', () => {
         expect(answers, `${s.id} ${kind}`).toHaveLength(3)
       }
     }
+  })
+
+  it('sans la voix, l’histoire et la consigne complète sont écrites', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (const q of draw('ecoute-histoire', level, 60)) {
+        const story = LISTENING.find((s) => s.id === q.key.split(' ')[0])
+        expect(q.reveal).toContain(story.text)
+      }
+    }
+    for (const q of draw('syllabes-magiques', 3, 60)) expect(q.reveal).toContain(q.key.split(' - ')[0])
   })
 
   it('syllabes magiques : la syllabe enlevée est bien au début ou à la fin du mot', () => {
