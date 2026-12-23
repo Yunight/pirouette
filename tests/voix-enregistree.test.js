@@ -1,11 +1,12 @@
-// La voix enregistrée de « Tape les syllabes » : elle doit savoir dire tout le jeu, seule.
+// La voix enregistrée des jeux de lettres : elle doit savoir dire chacun de ces jeux, seule.
 import { statSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { syllablePieces } from '../scripts/voix/morceaux.mjs'
-import index from '../src/data/voix/syllabes.json'
+import { allPieces } from '../scripts/voix/morceaux.mjs'
+import index from '../src/data/voix/lettres.json'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 import { GAMES_BY_ID } from '../src/games/index.js'
-import { clipKey, clipPlan, stretchSamples } from '../src/lib/clips.js'
+import { clipKey } from '../src/lib/clip-key.js'
+import { clipPlan, RECORDED_GAMES, stretchSamples } from '../src/lib/clips.js'
 import { hint } from '../src/lib/hints.js'
 import { splitPauses } from '../src/lib/speech.js'
 
@@ -14,8 +15,8 @@ const said = (text) => plan(text)?.map((c) => c.key)
 
 describe('les morceaux enregistrés', () => {
   it('l’index et le fichier son correspondent à la liste', () => {
-    expect(Object.keys(index)).toEqual(syllablePieces().map((p) => clipKey(p.text)))
-    const size = statSync(new URL('../src/data/voix/syllabes.mp3', import.meta.url)).size
+    expect(Object.keys(index)).toEqual(allPieces().map((p) => clipKey(p.text)))
+    const size = statSync(new URL('../src/data/voix/lettres.mp3', import.meta.url)).size
     let end = 0
     for (const [from, to] of Object.values(index)) {
       expect(from).toBe(end)
@@ -33,19 +34,23 @@ describe('les morceaux enregistrés', () => {
     }
   })
 
-  it('toutes les phrases du jeu sont dites par la voix enregistrée, à tous les niveaux', () => {
-    const missing = new Set()
-    for (let level = 1; level <= 10; level++) {
-      for (let n = 0; n < 400; n++) {
-        const q = GAMES_BY_ID.syllabes.makeQuestion(level, { recent: [] })
-        const help = hint('syllabes', q)
-        for (const text of [q.speech, `Bravo ! ${q.success}`, `${help} ${q.again}`, `Oups ! Essaie encore. ${q.again}`, `${help} | ${q.speech}`]) {
-          if (!plan(text)) missing.add(text)
+  for (const id of RECORDED_GAMES) {
+    it(`${id} : toutes les phrases sont dites par la voix enregistrée, à tous les niveaux`, () => {
+      const missing = new Set()
+      const game = GAMES_BY_ID[id]
+      for (let level = 1; level <= game.levels; level++) {
+        for (let n = 0; n < 400; n++) {
+          const q = game.makeQuestion(level, { recent: [] })
+          const speech = q.speech ?? q.prompt
+          const help = hint(id, q) ?? 'Oups ! Essaie encore.'
+          for (const text of [speech, `Bravo ! ${q.success ?? ''}`, `${help} ${q.again ?? ''}`, `Oups ! Essaie encore. ${q.again ?? ''}`, `${help} | ${speech}`]) {
+            if (!plan(text)) missing.add(text)
+          }
         }
       }
-    }
-    expect([...missing].slice(0, 5)).toEqual([])
-  })
+      expect([...missing].slice(0, 5)).toEqual([])
+    })
+  }
 })
 
 describe('l’assemblage', () => {
@@ -53,6 +58,11 @@ describe('l’assemblage', () => {
     expect(said('cho, co, la ! 3 syllabes !')).toEqual(['cho, co, la', '3 syllabes'])
     expect(said('ba, lon, et la, pin ! 4 syllabes en tout !')).toEqual(['ba, lon', 'et', 'la, pin', '4 syllabes en tout'])
     expect(said('chat, panda, ou mouton ?')).toEqual(['chat', 'panda', 'ou', 'mouton'])
+  })
+
+  it('coupe une phrase en ses morceaux, du plus long au plus court', () => {
+    expect(said('Fusée commence par la lettre effe !')).toEqual(['fusée', 'commence par la lettre', 'effe'])
+    expect(said('Sapin sans sa, c’est pain.')).toEqual(['sapin', 'sans', 'sa', "c'est", 'pain'])
   })
 
   it('garde les silences voulus', () => {

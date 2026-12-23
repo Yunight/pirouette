@@ -1,6 +1,6 @@
 """Assemble les morceaux enregistrés en un seul fichier son et son index.
 
-    python scripts/voix/paquet.py morceaux.json dossier src/data/voix/syllabes
+    python scripts/voix/paquet.py morceaux.json dossier src/data/voix/lettres
 
 Coupe les silences, égalise le volume, et note quand commence chaque syllabe des mots découpés.
 L'index : { morceau: [premier octet, octet de fin, [moments en secondes]?] }.
