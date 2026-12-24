@@ -50,13 +50,13 @@ with sync_playwright() as pw:
     p.locator(".level-chip").tap()
     p.locator("dialog button[value='8']").tap()
     expect(p.locator(".level-chip")).to_have_attribute("data-practice", "true")
-    expect(p.locator(".level-short")).to_contain_text("8/10")
+    expect(p.locator(".level-short")).to_contain_text("8")
     p.locator(".level-chip").tap()
     p.locator("dialog button[value='2']").tap()
-    expect(p.locator(".level-short")).to_contain_text("2/10")
+    expect(p.locator(".level-short")).to_contain_text("2/5")
     assert p.evaluate("JSON.parse(localStorage['pirouette:v1']).games.rimes.level") == 1
     open_game(p, "marchande")
-    expect(p.locator(".level-short")).to_contain_text("1/10")
+    expect(p.locator(".level-short")).to_contain_text("1/5")
     p.evaluate("location.hash='#/aventure'")
     expect(p.locator(".trail a")).to_have_count(15)
     assert not errors, errors

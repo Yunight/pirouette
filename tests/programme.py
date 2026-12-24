@@ -47,7 +47,7 @@ with sync_playwright() as pw:
                 p.locator(".choices-zone").wait_for(state="detached")
                 p.evaluate("game => location.hash = '#/jeu/' + game", game)
                 p.locator(".choices-zone button").first.wait_for()
-                assert p.locator(".level-short").inner_text().endswith(f"{level}/10")
+                assert p.locator(".level-short").inner_text().strip().endswith(f"{level}/5" if level <= 5 else str(level))
                 p.evaluate(FRAMES)
                 p.evaluate(SETTLED)
                 m = p.evaluate(MEASURE)

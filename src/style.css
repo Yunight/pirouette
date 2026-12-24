@@ -5151,8 +5151,14 @@ html[data-nav='back']::view-transition-new(screen) {
 
 button.level-chip[data-practice="true"] { outline:3px solid #7555ce; background:#f6eeff; }
 button.level-chip { min-height: 46px; cursor: pointer; outline: 2px solid #e8def6; }
-.practice-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; text-align: left; gap: .55rem; margin-block: .55rem; }
-.practice-row button { width: 48px; height: 48px; font-size: 1.3rem; }
+.level-group { margin-block: .7rem; padding: .7rem .5rem .8rem; border-radius: 1.25rem; background: #eef5ff; }
+.level-group.is-advanced { background: #f1ebff; }
+.level-group strong { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-bottom: .5rem; font-size: 1.15rem; }
+.level-group > div { display: flex; justify-content: center; gap: clamp(.3rem, 1.6vw, .6rem); }
+.level-group button { width: 48px; height: 48px; font-size: 1.3rem; }
+.bg-advanced { background-color: #6d4bc3; }
+.btn-secondary.btn-advanced { --btn-color: #6d4bc3; }
+button.level-chip.is-advanced, button.level-chip.is-advanced[data-practice="true"], .tile-level.is-advanced { background: #6d4bc3; color: #fff; }
 .gs-row { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; align-items:center; }
 .gs-picture { font-size:clamp(2rem,7vmin,4rem); text-align:center; }
 /* Un à trois dessins, et des réponses que l'enfant reconnaît au dessin : on les voit de loin. */

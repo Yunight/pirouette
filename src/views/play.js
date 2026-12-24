@@ -15,7 +15,7 @@ import { nb, palettes, pick, sleep, typo } from '../lib/utils.js'
 import { refresh } from '../lib/router.js'
 import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
-import { backButton, restartAnim } from '../components/ui.js'
+import { backButton, isAdvanced, levelName, restartAnim } from '../components/ui.js'
 import { bindFavorites, favoriteButton } from '../components/favorite.js'
 import { icon } from '../components/icon.js'
 import { giftButton, openGift, stickerSurprise, surprise } from '../components/gift.js'
@@ -70,7 +70,7 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${menuOf(game)}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">${icon('steps')} ${round.level}/${game.levels}</span></button>
+        <button type="button" aria-label="Choisir le niveau" class="level-chip ${isAdvanced(round.level) ? 'is-advanced' : ''}" data-practice="${!!store.practice}"><span class="level-short" aria-label="${levelName(round.level)} sur ${game.levels}">${icon(isAdvanced(round.level) ? 'rocket' : 'steps')} ${isAdvanced(round.level) ? round.level : `${round.level}/5`}</span></button>
       </header>
       <section class="mascot-row">
         <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
@@ -396,7 +396,7 @@ export function renderPlay(app, id) {
               ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
             </div>
             <p class="reward-text">${text}</p>
-            ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : almost ? `<p class="reward-text">🌱 Encore une partie comme ça, et tu montes !</p>` : ''}
+            ${levelUp ? `<div class="level-up pop-in">🚀 ${levelName(levelUp)} débloqué !</div>` : almost ? `<p class="reward-text">🌱 Encore une partie comme ça, et tu montes !</p>` : ''}
           </div>
           <div class="reward-prizes">
             <div data-sticker-zone class="min-h-40 grid place-items-center">

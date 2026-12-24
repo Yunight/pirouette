@@ -8,7 +8,7 @@ import { bindMascot, mascotSvg } from '../../components/mascot.js'
 import { vignette } from '../../data/vignettes.js'
 import { menuOf } from '../../games/index.js'
 import { bindFavorites, favoriteButton } from '../../components/favorite.js'
-import { backButton } from '../../components/ui.js'
+import { backButton, levelName } from '../../components/ui.js'
 import { giftButton, openGift, stickerSurprise } from '../../components/gift.js'
 import { icon } from '../../components/icon.js'
 import { landscape } from '../../components/landscape.js'
@@ -85,7 +85,7 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
           ${Array.from({ length: stars }, (_, i) => `<span class="mask mask-star-2 reward-star on" style="--i:${i}"></span>`).join('')}
         </div>
         ${text ? `<p class="reward-text">${text}</p>` : ''}
-        ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
+        ${levelUp ? `<div class="level-up pop-in">🚀 ${levelName(levelUp)} débloqué !</div>` : ''}
       </div>
       ${sticker ? `<div class="reward-prizes"><div data-sticker-zone class="grid place-items-center">${giftButton()}</div></div>` : ''}
       <div class="reward-actions">

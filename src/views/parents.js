@@ -27,8 +27,10 @@ function ago(ts) {
 }
 
 function levelSelect(g, s) {
+  const options = g.levelInfo.map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`)
   return `<select class="select select-sm w-60" data-level="${g.id}" aria-label="Niveau : ${g.title}">
-    ${g.levelInfo.map((info, i) => `<option value="${i + 1}" ${s.level === i + 1 ? 'selected' : ''}>${i + 1} · ${info}</option>`).join('')}
+    <optgroup label="Pour commencer">${options.slice(0, 5).join('')}</optgroup>
+    <optgroup label="Avancé">${options.slice(5).join('')}</optgroup>
   </select>`
 }
 
@@ -159,6 +161,7 @@ export function renderParents(app) {
           <p class="font-bold">Pirouette s'inspire du programme de l'école maternelle (cycle 1, grande section).</p>
           <p class="text-sm">Toutes les consignes sont dites à voix haute : votre enfant n'a pas besoin de savoir lire.
           Le niveau de chaque jeu s'adapte tout seul (il monte après 4 bonnes réponses sur 5 du premier coup).
+          Les niveaux 1 à 5 suivent le programme de grande section. Les niveaux 6 à 10 sont classés « Avancé » : votre enfant peut y aller s'il en a envie.
           Conseil : de courtes séances de 10 à 15 minutes, si possible à côté de lui. Redites les lettres, comptez sur vos doigts, félicitez ses efforts.</p>
           <p class="text-sm mt-1">${icon('palette', 'text-pink-500')} L'atelier (coloriage, puzzle, mémory, relie les points, dessin) travaille la motricité fine, l'observation et la suite des nombres.
           ${icon('lantern', 'text-error')} Le monde du chinois fait découvrir une langue étrangère par l'oreille : compter jusqu'à 20 et dix couleurs en mandarin.</p>
