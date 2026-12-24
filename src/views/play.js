@@ -38,7 +38,7 @@ export function renderPlay(app, id) {
   store.touch(id)
   if (game.explore) return renderExplore(app, game)
 
-  useClips(id)
+  useClips(game)
   let alive = true
   const timers = new Set()
   const later = (fn, ms) => {

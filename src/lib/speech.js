@@ -6,7 +6,10 @@
 // - une consigne = une phrase ; seul « | » la coupe, pour un silence voulu avant le mot important ;
 // - les comptines sont dites d'un seul souffle, et l'écran suit la voix mot à mot.
 import { clipPlan, clipTimes, CLIP_RATE, playClip, prepareClips, stopClip } from './clips.js'
+import { cleanForSpeech, PAUSE_MS, splitPauses } from './speech-text.js'
 import { store } from './store.js'
+
+export * from './speech-text.js'
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 let voices = []
@@ -138,66 +141,6 @@ function setTalking(delta) {
 
 const canSpeak = () => !!synth && store.state.settings.voice
 
-// Les émojis seraient lus en toutes lettres (« visage souriant ») : on les retire.
-const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu
-
-/**
- * Des mots que la voix française lit mal : on les réécrit comme ils se disent.
- * « Pokémon » se dit comme « anémone », pas « pokémon » comme « bonbon ».
- * Pas de « -onne » : certaines voix le lisent « -onnet ».
- */
-const SAY_AS = [[/pokémons?\b/gi, 'Pokémone']]
-
-/**
- * « plus » se dit « plusse » quand il ajoute : « 2 plus 3 », « 3 de plus », « le plus de pommes »,
- * « c'est plus que 5 ». Il se dit « plu » devant un adjectif (« le plus grand », « plus lourde que »)
- * et dans « il n'y a plus ». La voix dit toujours « plu » : on lui écrit « plusse » quand il le faut.
- */
-export function sayPlus(text) {
-  return text.replace(/\bplus\b/gi, (word, i, s) => {
-    const before = s.slice(0, i)
-    const after = s.slice(i + word.length)
-    const plusse = `${word[0]}lusse`
-    // « il n'y a plus que 3 », « on ne voit plus » : la négation garde « plu ».
-    if (/\bn['’]\S*(\s+\S+){0,2}\s*$/i.test(before) || /\bne\s+(\S+\s+){0,2}$/i.test(before)) return word
-    // 2 plus 3, 4 pommes plus une pomme, 5 plus combien ?
-    if (/^\s*(\d|un\b|une\b|combien\b|zéro\b|deux\b|trois\b|quatre\b|cinq\b|six\b|sept\b|huit\b|neuf\b|dix\b)/i.test(after)) return plusse
-    // 3 de plus, combien de morceaux de plus (mais « de plus en plus »).
-    if (/\bde\s+$/i.test(before) && !/^\s+en\b/i.test(after)) return plusse
-    // le plus de pommes, c'est le plus !
-    if (/\ble\s+$/i.test(before) && /^\s*(de\b|d['’]|[!?.,;:|)]|$)/i.test(after)) return plusse
-    // c'est plus que 5, plus qu'avant
-    if (/^\s+qu(e\b|['’])/i.test(after)) return plusse
-    // en plus !
-    if (/\ben\s+$/i.test(before) && !/\bplus\s+en\s+$/i.test(before) && /^\s*([!?.,;:|]|$)/.test(after)) return plusse
-    return word
-  })
-}
-
-export function cleanForSpeech(text) {
-  let out = String(text ?? '').replace(EMOJI, '')
-  for (const [re, said] of SAY_AS) out = out.replace(re, said)
-  out = sayPlus(out)
-  return out.replace(/\s+/g, ' ').trim()
-}
-
-/**
- * Marque d'un petit silence dans une phrase : « Par quelle lettre commence le mot | tortue ? ».
- * L'enfant a le temps d'écouter la question avant le mot important. Sert aussi de « blanc »
- * à la place d'une lettre ou d'un nombre caché (« a, bé, |, dé »).
- */
-export const PAUSE = '|'
-export const PAUSE_MS = 600
-
-/** Les morceaux d'une phrase, entre les silences (un morceau vide = un silence de plus). */
-export function splitPauses(text) {
-  const parts = String(text ?? '')
-    .split(PAUSE)
-    .map((p) => (cleanForSpeech(p) ? p.replace(/^[\s,;:.]+/, '').trim() : ''))
-  while (parts.length > 1 && !parts.at(-1)) parts.pop()
-  return parts
-}
-
 /** Attend un silence ; faux si une autre phrase a commencé pendant ce temps. */
 export function pause(ms = PAUSE_MS) {
   const mine = epoch
@@ -207,12 +150,12 @@ export function pause(ms = PAUSE_MS) {
 /**
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée, ou si la voix est éteinte ou absente.
- * Chaque « | » du texte devient un petit silence (PAUSE_MS).
+ * Chaque « | » du texte devient un petit silence (PAUSE_MS). recorded: false garde la voix de l'appareil.
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
   // Un jeu qui a une voix enregistrée : une seule voix du début à la fin de la phrase.
-  const plan = (opts.lang ?? 'fr') === 'fr' ? clipPlan(parts, PAUSE_MS) : null
+  const plan = (opts.lang ?? 'fr') === 'fr' && opts.recorded !== false ? clipPlan(parts.map(cleanForSpeech), PAUSE_MS) : null
   return plan ? sayClips(plan, opts, () => sayByDevice(parts, opts)) : sayByDevice(parts, opts)
 }
 
@@ -370,9 +313,11 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true, rec
   // Voix enregistrée : on connaît le moment exact de chaque syllabe.
   const plan = recorded && store.state.settings.voice ? clipPlan(splitPauses(items.join(sep)), PAUSE_MS) : null
   const times = plan?.length === 1 ? clipTimes(plan[0].key) : []
-  if (times.length === items.length) {
+  // Une comptine : un morceau par nombre ou par lettre, allumé quand il commence.
+  const oneEach = plan?.length === items.length
+  if (oneEach || times.length === items.length) {
     const speed = (store.state.settings.rate ?? CLIP_RATE) / CLIP_RATE
-    const onClip = () => times.forEach((t, i) => timers.push(setTimeout(() => show(i), (t * 1000) / speed)))
+    const onClip = (n) => (oneEach ? show(n) : times.forEach((t, i) => timers.push(setTimeout(() => show(i), (t * 1000) / speed))))
     const byDevice = () => sayList(parts, { onPart, rate, sep, interrupt: false, recorded: false })
     return sayClips(plan, { interrupt, onClip }, byDevice).then((ended) => {
       stop()

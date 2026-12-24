@@ -1,4 +1,4 @@
-"""Les jeux de lettres parlent avec la voix enregistrée, dans un vrai navigateur, puis sans internet."""
+"""Les jeux et les écrans parlent avec la voix enregistrée, dans un vrai navigateur, puis sans internet."""
 import os
 from playwright.sync_api import expect, sync_playwright
 from parents_access import open_parents
@@ -26,6 +26,9 @@ with sync_playwright() as pw:
     page.goto(url)
     page.locator("[data-start]").tap()
     page.locator("[data-skip]").tap()
+    # L'accueil dit bonjour avec elle.
+    page.wait_for_function("window.clips.length >= 1")
+    assert page.evaluate("window.utterances") == [], page.evaluate("window.utterances")
 
     def play_game():
         page.evaluate("location.hash = '#/'")
@@ -41,11 +44,23 @@ with sync_playwright() as pw:
         assert all(d > 0.1 for d in page.evaluate("window.clips"))
 
     play_game()
-    # Les autres jeux de lettres parlent aussi avec elle, sans rien demander à la voix de l'appareil.
-    for game in ["syllabes-magiques", "trouve-lettre", "jumelles", "premier-son", "lettre-cachee"]:
+    # Tous les autres jeux parlent aussi avec elle, sans rien demander à la voix de l'appareil : un par monde.
+    for game in ["syllabes-magiques", "trouve-lettre", "jumelles", "premier-son", "lettre-cachee", "je-lis", "position",
+                 "saisons", "additions", "liens-nombres", "perles", "kumon-plus", "escalier", "plaques", "balance", "doigts"]:
         page.evaluate("game => { window.clips = []; window.utterances = []; location.hash = '#/jeu/' + game }", game)
-        page.wait_for_function("window.clips.length >= 2")
-        assert page.evaluate("window.utterances") == [], game
+        page.wait_for_function("window.clips.length >= 1")
+        assert page.evaluate("window.utterances") == [], (game, page.evaluate("window.utterances"))
+    # Et un monde, l'atelier et les albums aussi.
+    for path in ["monde/logique", "monde/atelier", "album", "jeu/memory", "jeu/puzzle"]:
+        page.evaluate("path => { window.clips = []; window.utterances = []; location.hash = '#/' + path }", path)
+        page.wait_for_function("window.clips.length >= 1")
+        assert page.evaluate("window.utterances") == [], (path, page.evaluate("window.utterances"))
+    # La comptine de l'alphabet : une lettre allumée par morceau, toujours avec elle.
+    page.evaluate("location.hash = '#/jeu/abecedaire'")
+    page.locator("[data-chant]").tap()
+    page.evaluate("window.clips = []; window.utterances = []")
+    page.wait_for_function("window.clips.length >= 3 && document.querySelector('.is-singing')")
+    assert page.evaluate("window.utterances") == [], page.evaluate("window.utterances")
     page.evaluate("navigator.serviceWorker.ready")
     page.wait_for_function("caches.keys().then(async (keys) => { for (const k of keys) for (const r of await (await caches.open(k)).keys()) if (/lettres.*mp3/.test(r.url)) return true; return false })")
     page.context.set_offline(True)

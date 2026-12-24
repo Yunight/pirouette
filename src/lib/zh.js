@@ -1,5 +1,5 @@
 // Faire dire un mot chinois : par la voix chinoise de l'appareil si elle existe,
-// sinon par la voix française avec une prononciation approchée.
+// sinon par sa voix française avec une prononciation approchée (jamais par la voix enregistrée).
 import { hasChineseVoice, say, speechAvailable } from './speech.js'
 
 export const ZH_RATE = 0.7
@@ -7,7 +7,7 @@ export const ZH_RATE = 0.7
 export function sayZh(item, { interrupt = true } = {}) {
   if (!item) return Promise.resolve(false)
   if (hasChineseVoice()) return say(item.zh, { lang: 'zh', rate: ZH_RATE, interrupt })
-  return say(item.approx, { rate: 0.8, interrupt })
+  return say(item.approx, { rate: 0.8, interrupt, recorded: false })
 }
 
 /** Une phrase en français, puis le mot chinois juste après (si la phrase n'a pas été coupée). */

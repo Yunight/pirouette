@@ -182,18 +182,29 @@ la prononciation anglaise. Sans cette voix, Pirouette donne un indice en frança
 - La progression est enregistrée dans le navigateur (`localStorage`), sans compte. Si la tablette ne
   peut plus l'enregistrer, l'espace parents le dit.
 
-La voix utilise la synthèse vocale du navigateur. Pirouette choisit d'elle-même la voix
-française la plus fluide : d'abord une voix « naturelle » (neuronale), puis une voix standard.
 Une consigne est une seule phrase, avec au plus un petit silence avant le mot important, et les
 comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 
-**Six jeux de lettres ont une voix enregistrée** (« Tape les syllabes », « Syllabes magiques »,
-« Trouve la lettre », « Les jumelles », « Le premier son », « La lettre cachée ») : la voix
-« Maîtresse », faite avec Qwen3-TTS. L'appli enchaîne des morceaux enregistrés (`src/lib/clips.js`).
-S'il en manque un seul pour une phrase, ou si le son ne se charge pas, la voix de l'appareil dit la
-phrase entière. L'espace parents permet de garder la voix de l'appareil dans ces jeux aussi. Pour
-changer ce qu'ils disent, compléter `scripts/voix/morceaux.mjs`, puis lancer `enregistrer.py` et
-`paquet.py` du même dossier.
+**Pirouette parle avec une voix enregistrée**, « Maîtresse », faite avec Qwen3-TTS. L'appli
+enchaîne des morceaux enregistrés (`src/lib/clips.js`), rangés en paquets dans `src/data/voix` :
+`accueil` pour les premiers écrans, `partout` pour l'atelier, les histoires et les albums, un paquet
+par monde, et `lettres` pour six jeux de lettres. Un paquet se charge quand on en a besoin, puis
+reste sur l'appareil. S'il manque un seul morceau pour une phrase, ou si le son ne se charge pas, la
+voix de l'appareil dit la phrase entière. Le chinois et l'anglais gardent toujours celle de
+l'appareil, et l'accueil ne dit pas le prénom de l'enfant avec la voix enregistrée. L'espace
+parents permet de remettre la voix de l'appareil partout.
+
+Quand le texte d'un jeu ou d'un écran change, `tests/voix-enregistree.test.js` signale les phrases
+que la voix ne sait plus dire. Il faut alors refaire le paquet (exemple avec le monde `monde`) :
+
+```bash
+node scripts/voix/morceaux.mjs monde > morceaux.json            # la liste des morceaux
+python scripts/voix/enregistrer.py morceaux.json reference.wav sons/   # ceux qui manquent dans sons/
+python scripts/voix/paquet.py morceaux.json sons/ src/data/voix/monde
+```
+
+La voix de l'appareil utilise la synthèse vocale du navigateur. Pirouette choisit d'elle-même la
+voix française la plus fluide : d'abord une voix « naturelle » (neuronale), puis une voix standard.
 
 Les meilleures voix de l'appareil dépendent du navigateur :
 
