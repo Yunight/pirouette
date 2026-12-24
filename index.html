@@ -16,7 +16,13 @@
     <meta name="claude:search" content="Application éducative pour enfants de grande section de maternelle : une chouette parlante guide des jeux sur les lettres, les sons, les nombres jusqu'à 30, les formes et les suites logiques. L'enfant touche de grosses cartes colorées, gagne des étoiles et des autocollants à collectionner. Jeux éducatifs façon ludo-éducatif, abécédaire et comptine numérique, avec un espace parents." />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Le temps que l'appli arrive (connexion lente) ; l'écran « Jouer » prend sa place. -->
+      <div class="boot">
+        <p>Pirouette arrive…</p>
+        <div class="boot-track"><div class="boot-fill"></div></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
