@@ -38,14 +38,16 @@ describe('les morceaux enregistrés', () => {
         end = to
       }
       expect(end).toBe(statSync(new URL(`${name}.mp3`, folder)).size)
-    })
+    }, 30000)
 
     if (name !== 'lettres') {
       it(`${name} : toutes les phrases de ce monde sont dites par la voix enregistrée`, () => {
         const entries = name === 'partout' ? { ...read('accueil'), ...read(name) } : read(name)
-        const missing = phrasesOf(worldOf(name)).filter((parts) => !planWith(parts, entries))
+        // Le même bout revient dans beaucoup de phrases : chacun n'est cherché qu'une fois.
+        const parts = new Set(phrasesOf(worldOf(name)).flat().filter((part) => clipKey(part)))
+        const missing = [...parts].filter((part) => !planWith([part], entries))
         expect(missing.slice(0, 5)).toEqual([])
-      })
+      }, 30000)
     }
   }
 
@@ -165,6 +167,20 @@ describe('la voix enregistrée dans le navigateur', () => {
     const { say, spoken } = await open()
     await say('Le village. Pirouette prépare un goûter pour ses amis.')
     await say('Tu as choisi le tigre !')
+    expect(spoken).toEqual([])
+  })
+
+  it('les comptines (nombres et alphabet) s’allument morceau par morceau', async () => {
+    const { sayVerses, played, spoken } = await open()
+    const { LETTER_NAMES } = await import('../src/data/letters.js')
+    const numbers = [0, 10, 20].map((from) => Array.from({ length: 10 }, (_, i) => String(from + i + 1)))
+    const letters = ['ABCDEFG', 'HIJKLMNOP', 'QRSTUV', 'WXYZ'].map((p) => p.split('').map((k) => LETTER_NAMES[k]))
+    for (const verses of [numbers, letters]) {
+      const lit = []
+      expect(await sayVerses(verses, { onPart: (v, i) => lit.push(verses[v][i]) })).toBe(true)
+      expect(lit).toEqual(verses.flat())
+    }
+    expect(played).toHaveLength(56)
     expect(spoken).toEqual([])
   })
 

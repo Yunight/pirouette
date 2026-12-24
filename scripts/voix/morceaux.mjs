@@ -112,8 +112,11 @@ const shared = (pieces) => {
 }
 
 /** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions) ou un monde. */
-export const phrasesOf = (name) =>
-  name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES)
+export function phrasesOf(name) {
+  if (!drawn.has(name)) drawn.set(name, name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES))
+  return drawn.get(name)
+}
+const drawn = new Map() // tirer des milliers de questions est long : une seule fois par monde
 
 /** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
 export function worldPack(world) {

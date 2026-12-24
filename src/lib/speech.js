@@ -313,9 +313,11 @@ export function sayList(parts, { onPart, rate, sep = ', ', interrupt = true, rec
   // Voix enregistrée : on connaît le moment exact de chaque syllabe.
   const plan = recorded && store.state.settings.voice ? clipPlan(splitPauses(items.join(sep)), PAUSE_MS) : null
   const times = plan?.length === 1 ? clipTimes(plan[0].key) : []
-  if (times.length === items.length) {
+  // Une comptine : un morceau par nombre ou par lettre, allumé quand il commence.
+  const oneEach = plan?.length === items.length
+  if (oneEach || times.length === items.length) {
     const speed = (store.state.settings.rate ?? CLIP_RATE) / CLIP_RATE
-    const onClip = () => times.forEach((t, i) => timers.push(setTimeout(() => show(i), (t * 1000) / speed)))
+    const onClip = (n) => (oneEach ? show(n) : times.forEach((t, i) => timers.push(setTimeout(() => show(i), (t * 1000) / speed))))
     const byDevice = () => sayList(parts, { onPart, rate, sep, interrupt: false, recorded: false })
     return sayClips(plan, { interrupt, onClip }, byDevice).then((ended) => {
       stop()

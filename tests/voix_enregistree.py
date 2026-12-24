@@ -55,6 +55,12 @@ with sync_playwright() as pw:
         page.evaluate("path => { window.clips = []; window.utterances = []; location.hash = '#/' + path }", path)
         page.wait_for_function("window.clips.length >= 1")
         assert page.evaluate("window.utterances") == [], (path, page.evaluate("window.utterances"))
+    # La comptine de l'alphabet : une lettre allumée par morceau, toujours avec elle.
+    page.evaluate("location.hash = '#/jeu/abecedaire'")
+    page.locator("[data-chant]").tap()
+    page.evaluate("window.clips = []; window.utterances = []")
+    page.wait_for_function("window.clips.length >= 3 && document.querySelector('.is-singing')")
+    assert page.evaluate("window.utterances") == [], page.evaluate("window.utterances")
     page.evaluate("navigator.serviceWorker.ready")
     page.wait_for_function("caches.keys().then(async (keys) => { for (const k of keys) for (const r of await (await caches.open(k)).keys()) if (/lettres.*mp3/.test(r.url)) return true; return false })")
     page.context.set_offline(True)
