@@ -1,4 +1,4 @@
-// Premier lancement : on demande le prénom (un adulte aide) et on choisit son animal.
+// Premier lancement : l'enfant choisit son animal, seul. Le prénom s'écrit dans l'espace parents.
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
@@ -41,10 +41,6 @@ export function renderWelcome(app) {
         <div class="welcome-who">
           <div class="mascot-wrap w-32">${mascotSvg()}</div>
           <h1 class="text-3xl font-bold text-info text-balance">Bonjour ! Je suis Pirouette</h1>
-          <label class="w-full">
-            <span class="welcome-label block mb-2">Comment tu t'appelles ?</span>
-            <input class="input input-xl w-full text-center rounded-full font-bold" maxlength="20" placeholder="Ton prénom" autocomplete="off" data-name value="" />
-          </label>
         </div>
         <div class="welcome-pet">
           <p class="welcome-label">Choisis ton animal :</p>
@@ -52,26 +48,19 @@ export function renderWelcome(app) {
         </div>
         <div class="welcome-go">
           <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop w-full" data-go>C'est parti ! 🚀</button>
-          <button type="button" class="btn btn-ghost" data-skip>Plus tard</button>
         </div>
       </div>
     </div>`
 
-  const input = app.querySelector('[data-name]')
-  input.value = store.state.profile.name
   bindAvatarGrid(app, (a) => (avatar = a))
 
   app.querySelector('[data-go]').addEventListener('click', () => {
-    store.updateProfile({ name: input.value.trim(), avatar, skipped: true })
+    store.updateProfile({ avatar, skipped: true })
     sfx.correct()
-    location.hash = '#/'
-  })
-  app.querySelector('[data-skip]').addEventListener('click', () => {
-    store.updateProfile({ skipped: true, avatar })
     location.hash = '#/'
   })
 
   const owl = bindMascot(app.querySelector('.mascot-wrap'))
-  say("Bonjour ! Je suis Pirouette, la petite chouette. Avec l'aide d'un grand, écris ton prénom. Puis, choisis ton animal !")
+  say('Bonjour ! Je suis Pirouette, la petite chouette. Choisis ton animal !')
   return () => owl.destroy()
 }

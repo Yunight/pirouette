@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         assert go['y'] + go['height'] <= bar['y'], (w, h, go, bar)
     # On peut jouer pendant le téléchargement : la barre devient un filet en haut de l'écran.
     p.locator('[data-start]').click()
-    p.locator('[data-skip]').click()
+    p.locator('[data-go]').click()
     p.locator('.home').wait_for()
     bar = p.locator('.download').bounding_box()
     assert bar['y'] == 0 and bar['height'] <= 6, bar

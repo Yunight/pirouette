@@ -23,7 +23,7 @@ def opened(browser, width, height):
     p.on("pageerror", lambda e: failures.append(str(e)))
     p.goto(url)
     p.locator("[data-start]").click()
-    p.locator("[data-skip]").click()
+    p.locator("[data-go]").click()
     p.locator(".home").wait_for()
     return p
 
@@ -57,6 +57,8 @@ with sync_playwright() as pw:
         for world in ["logique", "anglais"] if width > 700 else []:
             p.evaluate("world => location.hash = '#/monde/' + world", world)
             p.locator(".game-tile").first.wait_for()
+            if p.locator("[data-all]").count():
+                p.locator("[data-all]").click()
             p.evaluate(FRAMES)
             over = p.evaluate("document.documentElement.scrollHeight - innerHeight")
             if over > 1:

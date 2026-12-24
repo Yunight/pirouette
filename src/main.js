@@ -8,6 +8,7 @@ import '@fontsource/andika/latin-700.css'
 import '@fontsource-variable/fredoka'
 import './style.css'
 import './scene.css'
+import './accueil.css'
 import './paysage.css'
 import './monde.css'
 import './telephone.css'
@@ -23,7 +24,7 @@ import { startEmoji } from './lib/emoji.js'
 import { icon } from './components/icon.js'
 import { mascotSvg, bindMascot } from './components/mascot.js'
 import { landscape } from './components/landscape.js'
-import { GAMES_BY_ID } from './games/index.js'
+import { GAMES_BY_ID, menuOf } from './games/index.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
 import { renderMethodes } from './views/methodes.js'
@@ -82,7 +83,7 @@ function splash() {
       if (!profile.name && !profile.skipped) history.replaceState(null, '', '#/bienvenue')
       const opening = app.querySelector('.splash')
       if (!calm()) document.body.append(opening)
-      startRouter(app, (id) => GAMES_BY_ID[id]?.world)
+      startRouter(app, (id) => GAMES_BY_ID[id] && menuOf(GAMES_BY_ID[id]))
       enterLandscape(opening)
       // Sur iPad, la toute première phrase doit partir pendant le toucher.
       unlockSpeech()

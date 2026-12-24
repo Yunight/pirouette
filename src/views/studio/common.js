@@ -6,6 +6,8 @@ import { sfx } from '../../lib/sound.js'
 import { burst, celebrate } from '../../lib/fx.js'
 import { bindMascot, mascotSvg } from '../../components/mascot.js'
 import { vignette } from '../../data/vignettes.js'
+import { menuOf } from '../../games/index.js'
+import { bindFavorites, favoriteButton } from '../../components/favorite.js'
 import { backButton } from '../../components/ui.js'
 import { giftButton, openGift, stickerSurprise } from '../../components/gift.js'
 import { icon } from '../../components/icon.js'
@@ -15,7 +17,7 @@ import { landscape } from '../../components/landscape.js'
 export function studioTop(game, { right = '', back = '', title = '' } = {}) {
   const icon = `<span aria-hidden="true">${vignette(game.id, game.iconIsText ? '' : game.icon)}</span>`
   return `<header class="topbar studio-top">
-    <div class="studio-back">${back || backButton(`#/monde/${game.world}`)}</div>
+    <div class="studio-back">${back || backButton(`#/monde/${menuOf(game)}`)}</div>
     <h1 class="world-heading" data-title>${title || `${icon} ${game.title}`}</h1>
     <div class="studio-right">${right}</div>
   </header>`
@@ -88,14 +90,16 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
       ${sticker ? `<div class="reward-prizes"><div data-sticker-zone class="grid place-items-center">${giftButton()}</div></div>` : ''}
       <div class="reward-actions">
         <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${againLabel}</button>
-        <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${more}</a>
+        <a href="#/monde/${menuOf(game)}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${more}</a>
         <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>
+        ${favoriteButton(game)}
       </div>
     </div>`
   ;(app.querySelector('.screen') ?? app).append(overlay)
   const mascot = bindMascot(overlay.querySelector('[data-mascot]'))
   life.onEnd(() => mascot.destroy())
 
+  bindFavorites(overlay)
   rewards(overlay)
   sfx.fanfare()
   celebrate()

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         p = browser.new_page(viewport=dict(width=width, height=height), has_touch=True, reduced_motion="reduce")
         p.goto(url)
         p.locator("[data-start]").tap()
-        p.locator("[data-skip]").tap()
+        p.locator("[data-go]").tap()
         p.locator(".home").wait_for()
         for game in GAMES:
             p.evaluate("location.hash = '#/'")

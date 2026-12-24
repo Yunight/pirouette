@@ -42,3 +42,19 @@ export function mission(games, date = new Date(), disk) {
   }
   return ids.map((id) => ({ game: GAMES_BY_ID[id], done: new Date(games[id]?.completedAt).toDateString() === day }))
 }
+
+/**
+ * Les jeux que Pirouette propose aujourd'hui dans un monde : d'abord ceux à réviser, puis d'autres chaque jour.
+ * Un jeu terminé dans la journée laisse sa place au suivant.
+ */
+export function picks(list, games, date = new Date(), n = 3) {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+  const rank = ({ id }) => {
+    if (new Date(games[id]?.completedAt).toDateString() === date.toDateString()) return 2
+    return games[id]?.concepts?.some((item) => item.due <= date.getTime()) ? 0 : 1
+  }
+  return list
+    .map((_, i) => list[(i + day * n) % list.length])
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, n)
+}

@@ -29,7 +29,7 @@ export const STUDIO_VIEWS = {
 export function renderStudio(app, game) {
   const view = STUDIO_VIEWS[game.id]
   if (!view) {
-    location.hash = `#/monde/${game.world}`
+    location.hash = `#/monde/${menuOf(game)}`
     return
   }
   store.touch(game.id)

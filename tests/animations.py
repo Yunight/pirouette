@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     p.goto(url)
     expect(p.locator("html")).to_have_attribute("data-motion", "normal")
     p.locator("[data-start]").tap()
-    p.locator("[data-skip]").tap()
+    p.locator("[data-go]").tap()
     owl = p.locator("[data-mascot]")
     # Un bouton s'enfonce un peu sous le doigt, sans jamais disparaître : sinon le toucher se perd.
     smallest = p.locator("[data-library]").evaluate("""async el => {

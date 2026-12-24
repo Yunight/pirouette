@@ -1,6 +1,6 @@
 // Méthode de Singapour, Montessori, et le bonjour de Pirouette.
 import { describe, expect, it } from 'vitest'
-import { GAMES, GAMES_BY_ID, METHODS, gamesOf } from '../src/games/index.js'
+import { GAMES, GAMES_BY_ID, METHODS, THEMES, gamesOf, menuGames, menuOf } from '../src/games/index.js'
 import { counting, hops } from '../src/games/kumon/echelle.js'
 import { outline, plate } from '../src/games/numicon/kit.js'
 import { distractors, letterName } from '../src/games/freinet/imprimerie.js'
@@ -40,6 +40,14 @@ describe('les mondes des méthodes', () => {
 })
 
 describe('la voix', () => {
+  it('chaque jeu d’une méthode est dans un thème, et un seul', () => {
+    const themed = Object.values(THEMES).flatMap((t) => t.games)
+    expect([...themed].sort()).toEqual(METHODS.flatMap((w) => gamesOf(w.id)).map((g) => g.id).sort())
+    expect(menuOf(GAMES_BY_ID.balance)).toBe('je-compare')
+    expect(menuOf(GAMES_BY_ID.compter)).toBe('nombres')
+    for (const id of Object.keys(THEMES)) expect(menuGames(id).every(Boolean), id).toBe(true)
+  })
+
   it('un petit silence de 0,6 seconde', () => {
     expect(PAUSE_MS).toBe(600)
   })

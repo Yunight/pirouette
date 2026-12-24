@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     p.locator("[data-start]").click()
     # Le paysage s'efface tout seul après l'entrée dans l'appli.
     p.wait_for_selector(".splash", state="detached")
-    p.locator("[data-skip]").click()
+    p.locator("[data-go]").click()
     for name, selector in [("", ".home"), ("jeu/compter", ".choice"), ("jeu/train", ".wagon-missing"),
                            ("jeu/suites", ".cell-missing"), ("jeu/lettre-cachee", ".slot-missing")]:
         p.evaluate("name=>location.hash='#/'+name", name)

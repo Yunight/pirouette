@@ -18,10 +18,10 @@ with sync_playwright() as pw:
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(url)
     p.locator("[data-start]").tap()
-    p.locator("[data-skip]").tap()
+    p.locator("[data-go]").tap()
     p.locator(".home").wait_for()
-    p.locator(".daily-plan summary").tap()
-    expect(p.locator(".daily-plan a")).to_have_count(3)
+    expect(p.locator(".mission-game")).to_have_count(3)
+    expect(p.locator(".mission-game.is-next")).to_have_count(1)
 
     open_game(p, "robot")
     grid = p.locator(".robot-grid span")

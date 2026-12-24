@@ -1,6 +1,6 @@
 import { GAMES, WORLDS } from '../games/index.js'
 import { scoped } from '../lib/profiles.js'
-import { shortcuts, mission } from '../lib/shortcuts.js'
+import { mission, shortcuts } from '../lib/shortcuts.js'
 import { gameIcon } from '../data/vignettes.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
@@ -11,25 +11,26 @@ import { pick, escapeHtml, typo } from '../lib/utils.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { starsBadge, worldCard } from '../components/ui.js'
 import { icon } from '../components/icon.js'
+import { bindFavorites, favoriteButton } from '../components/favorite.js'
+import { closeLists } from './world.js'
 import { land, pop } from '../lib/motion.js'
 
 const FUN = [
   'Je suis Pirouette, la petite chouette !',
   'Hou hou ! Tu veux jouer avec les lettres, ou avec les nombres ?',
   "À l'atelier, tu peux colorier, faire des puzzles et dessiner !",
-  'Dans les méthodes, il y a des réglettes de couleur, une balance et une imprimerie !',
   'Tu sais dire bonjour en chinois ? Va voir le monde du chinois !',
   'Chaque partie terminée te donne un autocollant !',
   "J'adore apprendre avec toi !",
   'Touche un grand bouton pour commencer !',
 ]
 
-// Les méthodes ont leur propre écran : sur l'accueil, une seule carte les range toutes.
+// Les jeux des méthodes ont leur propre écran, rangés par ce qu'on y fait.
 const METHODES = {
   id: 'methodes',
   href: '#/methodes',
-  title: 'Les méthodes',
-  subtitle: 'Montessori, Kumon…',
+  title: 'Je manipule',
+  subtitle: 'compter, comparer…',
   cubes: ['🧮', '✋', '💡'],
   css: 'world-methods',
 }
@@ -44,17 +45,12 @@ const HOME_WORLDS = [
   WORLDS.monde,
 ]
 
-/** Un des deux albums : son image, son nom, et une barre qui se remplit (l'enfant ne lit pas « 12 / 40 »). */
-const album = (href, picture, title, n, total) => `
-  <a href="${href}" class="treasure" aria-label="${title} : ${n} sur ${total}">
-    <span class="treasure-pic" aria-hidden="true">${picture}</span>
-    <span class="treasure-info">
-      <span class="treasure-title">${title}</span>
-      <span class="treasure-line">
-        <span class="treasure-bar" style="--p:${n ? Math.max(4, Math.round((n / total) * 100)) : 0}%"></span>
-        <span class="treasure-count">${n} / ${total}</span>
-      </span>
-    </span>
+/** Un des trois jeux de la mission. Celui à faire maintenant est entouré. */
+const missionGame = ({ game, done }, next) => `
+  <a href="#/jeu/${game.id}" class="mission-game ${game.tile} ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}" aria-label="${game.title}${done ? ', terminé' : ''}">
+    <span class="mission-pic" aria-hidden="true">${gameIcon(game)}</span>
+    <span class="mission-title">${game.title}</span>
+    ${done ? '<span class="mission-check" aria-hidden="true">✅</span>' : ''}
   </a>`
 
 let opened = false // l'accueil a-t-il déjà été montré depuis l'ouverture de l'appli ?
@@ -68,6 +64,9 @@ export function renderHome(app) {
   const favorites=GAMES.filter(g=>store.state.settings.favorites?.includes(g.id))
   const history=GAMES.filter(g=>store.state.games[g.id]?.last).sort((a,b)=>store.state.games[b.id].last-store.state.games[a.id].last).slice(0,3)
   const tasks = mission(store.state.games)
+  const next = tasks.findIndex((t) => !t.done)
+  const collected = stickers.length + pokemon.length
+  closeLists()
   const shortcut = (game, label, symbol) => `
     <a class="quick-game" href="#/jeu/${game.id}">
       <span aria-hidden="true">${symbol}</span>
@@ -93,35 +92,27 @@ export function renderHome(app) {
         </section>
       </header>
 
-      <nav class="quick-games" aria-label="Accès rapide">
-        ${recent ? shortcut(recent, 'Dernier jeu', gameIcon(recent)) : ''}
-        <details class="daily-plan"><summary>🏆 Ma mission · ${tasks.filter((t) => t.done).length}/3</summary>
-          <div class="daily-list">
-          ${tasks.map(({ game, done }) => shortcut(game, done ? 'Terminé' : 'Jouer', done ? '✅' : gameIcon(game))).join('')}
-          </div>
-        </details>
-        <div class="home-dock">
-          <a class="dock-btn" href="#/jeu/ecriture"><span aria-hidden="true">✍️</span> Écrire</a>
-          <a class="dock-btn" href="#/maison"><span aria-hidden="true">🏡</span> Ma maison</a>
-          <a class="dock-btn" href="#/aventure"><span aria-hidden="true">🗺️</span> Aventure</a>
-          <button type="button" class="dock-btn" data-library><span aria-hidden="true">💜</span> Mes jeux</button>
-        </div>
-      </nav>
+      <section class="mission" aria-label="Ma mission : ${tasks.filter((t) => t.done).length} sur 3">
+        <h2 class="mission-head">${next < 0 ? '🎉 Mission réussie !' : '🏆 Ma mission'}</h2>
+        <div class="mission-games">${tasks.map((t, i) => missionGame(t, i === next)).join('')}</div>
+      </section>
 
-      <main class="worlds home-worlds">
-        ${HOME_WORLDS.map(worldCard).join('')}
-        <nav class="treasures" aria-label="Mes albums">
-          ${album('#/album', '📒', 'Mes autocollants', stickers.length, STICKERS.length)}
-          ${album('#/album/pokemon', '⚡', 'Mes Pokémon', pokemon.length, POKEMON.length)}
-        </nav>
-      </main>
+      <main class="home-worlds">${HOME_WORLDS.map(worldCard).join('')}</main>
+
+      <nav class="home-dock" aria-label="Mes affaires">
+        <a class="dock-btn" href="#/album" aria-label="Mon album : ${collected} sur ${STICKERS.length + POKEMON.length}"><span aria-hidden="true">📒</span> Mon album</a>
+        <a class="dock-btn" href="#/maison"><span aria-hidden="true">🏡</span> Ma maison</a>
+        <a class="dock-btn" href="#/aventure"><span aria-hidden="true">🗺️</span> Aventure</a>
+        <button type="button" class="dock-btn" data-library><span aria-hidden="true">💜</span> Mes jeux</button>
+      </nav>
       <dialog class="modal" data-shelf><form method="dialog" class="modal-box">
         <button class="btn float-right">Fermer</button><h2 class="card-title">Mes favoris</h2>
-        ${favorites.map((g) => shortcut(g, '♥', gameIcon(g))).join('') || '<p>Touche le cœur d’un jeu pour le retrouver ici.</p>'}
-        <h2 class="card-title mt-4">Mes derniers jeux</h2>${history.map((g) => shortcut(g, 'Rejouer', gameIcon(g))).join('')}
+        ${favorites.map((g) => `<div class="liked-game">${shortcut(g, 'Jouer', gameIcon(g))}${favoriteButton(g)}</div>`).join('') || '<p>Touche le cœur à la fin d’un jeu pour le retrouver ici.</p>'}
+        <h2 class="card-title mt-4">Mes derniers jeux</h2>${history.map((g) => shortcut(g, 'Rejouer', gameIcon(g))).join('') || '<p>Tes jeux arriveront ici.</p>'}
       </form></dialog>
     </div>`
 
+  bindFavorites(app)
   app.querySelector('[data-library]').onclick=()=>app.querySelector('[data-shelf]').showModal()
   const mascotEl = app.querySelector('[data-mascot]')
   const mascot = bindMascot(mascotEl)
@@ -140,7 +131,7 @@ export function renderHome(app) {
     tell(pick(contextual ? [contextual, ...FUN] : FUN))
   })
 
-  app.querySelectorAll('.world-card, .treasure').forEach((a) => a.addEventListener('click', () => sfx.tap()))
+  app.querySelectorAll('.world-card, .mission-game, .dock-btn').forEach((a) => a.addEventListener('click', () => sfx.tap()))
 
   app.querySelector('[data-parents]').addEventListener('click', () => {
     sfx.tap()
@@ -152,7 +143,7 @@ export function renderHome(app) {
   const now = Date.now()
   if (shouldGreet(now, lastGreet())) {
     rememberGreet(now)
-    const question = contextual ?? "À quoi on joue aujourd'hui ? Choisis un monde !"
+    const question = "À quoi on joue aujourd'hui ?"
     // La voix enregistrée ne connaît pas les prénoms.
     say(name && !store.state.settings.recordedVoice ? `Coucou ${name} ! ${question}` : `Coucou ! ${question}`)
   }

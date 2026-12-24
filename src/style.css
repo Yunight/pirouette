@@ -1352,7 +1352,6 @@
     min-width: 0;
     margin-right: auto;
   }
-  /* Pirouette est posée sur le bord de la première carte. */
   .home .mascot-row {
     position: relative;
     z-index: 1;
@@ -1362,7 +1361,7 @@
     pointer-events: auto;
   }
   .home .mascot-wrap {
-    width: clamp(5.6rem, 15vh, 7.4rem);
+    width: clamp(3.6rem, 9vh, 6rem);
   }
   @media (orientation: landscape) and (min-width: 700px) {
     .home-top {
@@ -1464,12 +1463,6 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  /* L'accueil : 8 mondes en 4 × 2. */
-  @media (orientation: landscape) and (min-width: 700px) {
-    .home-worlds {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
   .world-card {
     container-type: inline-size;
     position: relative;
@@ -1499,8 +1492,7 @@
     --cube: clamp(3.4rem, min(31.5cqi, 14vh), 7.5rem);
     margin-block: auto;
   }
-  .world-card:active,
-  .treasure:active {
+  .world-card:active {
     translate: 0 6px;
     box-shadow:
       0 4px 0 rgb(var(--shade) / 0.16),
@@ -1574,138 +1566,6 @@
   .world-numbers .cube:nth-child(1) { color: #cc4a10; }
   .world-pill:lang(zh-CN) {
     font-family: var(--font-zh);
-  }
-
-  /* Les deux albums, côte à côte sous les mondes. */
-  .home-worlds {
-    grid-template-rows: repeat(var(--rows, 4), minmax(var(--row-min, 8rem), 1fr)) auto;
-    grid-auto-rows: auto;
-  }
-  .home-worlds .cubes {
-    --cube: min(27cqi, 7.6vh, 7.5rem);
-  }
-  /* Tablette debout : les 8 mondes et les albums tiennent sans défiler. */
-  @media (orientation: portrait) and (min-width: 700px) {
-    .home-top {
-      flex-direction: row-reverse;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .home-worlds .cubes {
-      --cube: min(24cqi, 5.6vh);
-    }
-    .home-worlds .world-card {
-      gap: 0.35rem;
-      padding-block: 0.7rem;
-    }
-    .home-worlds {
-      gap: 0.9rem;
-    }
-  }
-  @media (orientation: landscape) and (min-width: 700px) {
-    .home {
-      max-width: 90rem;
-      padding-inline: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
-    }
-    .home-worlds {
-      --rows: 2;
-    }
-    .home-worlds .cubes {
-      --cube: clamp(2.6rem, min(27cqi, 11vh), 7.5rem);
-    }
-    .home-worlds .world-card {
-      padding-inline: clamp(0.55rem, 1.25vw, 1.1rem);
-    }
-    .home-worlds .world-title {
-      font-size: clamp(1.3rem, 2.4vw, 2.1rem);
-    }
-    .home-worlds .world-sub {
-      font-size: clamp(0.875rem, 7.5cqi, 1.15rem);
-    }
-  }
-  @media (max-width: 560px) {
-    .home-worlds {
-      --row-min: 6.6rem;
-    }
-  }
-  .treasures {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: inherit;
-  }
-  .treasure {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 4.4rem;
-    padding: 0.5rem 1.3rem 0.5rem 1rem;
-    border-radius: 2rem;
-    background: #fff;
-    box-shadow:
-      0 10px 0 rgb(var(--shade) / 0.12),
-      0 20px 40px rgb(var(--shade) / 0.1);
-    transition:
-      translate 0.12s,
-      box-shadow 0.12s;
-  }
-  .treasure-pic {
-    font-size: clamp(2.4rem, 6vh, 3.4rem);
-    line-height: 1;
-  }
-  .treasure-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .treasure-title {
-    display: block;
-    font-size: clamp(1.2rem, 2.2vw, 1.45rem);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .treasure-line {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .treasure-bar {
-    flex: 1;
-    height: 0.7rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--color-base-200);
-  }
-  .treasure-bar::before {
-    content: '';
-    display: block;
-    width: var(--p);
-    height: 100%;
-    border-radius: inherit;
-    background: var(--color-accent);
-  }
-  .treasure-count {
-    font-size: 1rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 560px) {
-    .treasure {
-      gap: 0.6rem;
-      padding: 0.4rem 0.8rem 0.4rem 0.7rem;
-      border-radius: 1.5rem;
-    }
-    .treasure-pic {
-      font-size: 2rem;
-    }
-    .treasure-title {
-      font-size: 1.05rem;
-      line-height: 1.1;
-    }
-    .treasure-bar {
-      display: none;
-    }
   }
 
   /* ---------- Liste des jeux d'un monde ---------- */
@@ -4122,43 +3982,6 @@ html[data-nav='back']::view-transition-new(screen) {
   --np-u: clamp(1.3rem, 2.6vw, 2.2rem);
 }
 @layer components {
-  /* Les sept méthodes : 3 par ligne en portrait, 4 en paysage, la dernière ligne centrée. */
-  .methods-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .methods-grid > .world-card {
-    grid-column: span 2;
-  }
-  .methods-grid > .world-card:nth-child(7) {
-    grid-column: 3 / span 2;
-  }
-  @media (orientation: landscape) and (min-width: 900px) {
-    .methods-grid {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-    .methods-grid > .world-card:nth-child(5) {
-      grid-column: 2 / span 2;
-    }
-    .methods-grid > .world-card:nth-child(7) {
-      grid-column: span 2;
-    }
-  }
-  @media (max-width: 560px) {
-    .methods-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .methods-grid > .world-card {
-      grid-column: span 1;
-    }
-    .methods-grid > .world-card:nth-child(7) {
-      grid-column: 1 / -1;
-    }
-  }
-  .methods-grid .world-sub {
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-
   /* Les petites images des réglettes et des plaques (cartes et pastilles). */
   .mini-rods {
     display: inline-flex;
@@ -5426,13 +5249,6 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
 .cube-art {width:100%;stroke:white;stroke-width:1;}
 .cube-board {display:grid;grid-template-columns:1fr 1fr;width:min(92vw,75dvh);background:white;border-radius:1.5rem;}
 .cube-board>div {border-left:3px dashed #c9b8ef;}
-.favorite-btn {position:absolute;right:.6rem;top:.6rem;border-radius:50%;width:46px;height:46px;background:white;color:#706389;font-size:1.55rem;box-shadow:0 3px 0 #45358219;}
-.favorite-btn[aria-pressed=false]{color:transparent;-webkit-text-stroke:2px #706389;}
-.favorite-btn[aria-pressed=true]{color:#cc255d;background:#fff2f7;}
-@media (max-width: 560px) {
-  .favorite-btn { top: .45rem; right: .45rem; }
-  .tile-pic { padding-right: 2.6rem; }
-}
 #print-root{display:none}
 @media print{
  @page{size:A4;margin:14mm}
@@ -5462,56 +5278,13 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
  .pen .topbar .btn{width:46px;height:46px;min-height:46px}
 }
 
-/* ---------- L'accueil : les accès rapides, sur une seule barre ---------- */
-.quick-games { display: flex; flex-wrap: wrap; gap: .6rem; position: relative; z-index: 2; }
-.quick-game { display: flex; align-items: center; gap: .65rem; padding: .35rem 1rem; line-height: 1.2; border-radius: 1.2rem; }
-.quick-game > span:first-child { font-size: 1.65rem; }
-.quick-game strong { color: #54328e; }
-.quick-games > .quick-game, .daily-plan summary, .dock-btn { background: white; border-radius: 1.2rem; box-shadow: 0 4px 0 #3b2a4a18; min-height: 3.25rem; }
-.quick-games > .quick-game { flex: 1 1 auto; min-width: 0; }
-.daily-plan { flex: 1 1 auto; position: relative; }
-.daily-plan summary { display: flex; align-items: center; justify-content: center; gap: .4rem; padding-inline: 1rem; font-weight: 700; color: #54328e; cursor: pointer; white-space: nowrap; list-style: none; }
-.daily-plan summary::-webkit-details-marker { display: none; }
-.daily-list { position: absolute; top: calc(100% + .5rem); left: 0; width: max(100%, 17rem); padding: .5rem; border-radius: 1.4rem; background: white; box-shadow: 0 12px 34px #3b2a4a40; }
-.daily-list .quick-game { min-height: 3.5rem; }
-.home-dock { display: flex; flex: 1 1 auto; gap: .6rem; }
-.dock-btn { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .45rem; padding-inline: .9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.dock-btn > span { font-size: 1.4rem; }
-@media (max-width: 560px) {
-  .quick-game { font-size: .9rem; padding: .35rem .7rem; gap: .4rem; }
-  .quick-game > span:first-child { font-size: 1.2rem; }
-  .daily-plan summary { font-size: .95rem; padding-inline: .6rem; }
-  .daily-list { left: auto; right: 0; }
-  .home-dock { flex-basis: 100%; }
-  .dock-btn { flex: 1 1 0; flex-direction: column; gap: 0; padding: .3rem .1rem; font-size: .82rem; line-height: 1.15; }
-}
-
-/* Garder les raccourcis sur une ligne, même après la première partie. */
-@media (orientation: landscape) and (min-width: 700px) {
-  .quick-games { flex-wrap: nowrap; }
-  .quick-games > .quick-game { flex: 1 1 20%; padding-inline: .6rem; }
-  .quick-games > .quick-game > span:last-child {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-}
-@media (orientation: landscape) and (min-width: 700px) and (max-width: 999px) {
-  .home .name { max-width: 14vw; font-size: 1.2rem; }
-  .quick-games { font-size: .9rem; }
-  .daily-plan summary { padding-inline: .5rem; }
-  .dock-btn { flex-direction: column; gap: 0; padding-inline: .35rem; line-height: 1.2; }
-}
-
 /* ---------- La bienvenue sur les petits écrans : tout tient sans défiler ---------- */
 @media (max-height: 700px), (max-width: 480px) {
   .welcome .mascot-wrap { width: clamp(3rem, 11dvh, 6rem); }
   .welcome h1 { font-size: 1.25rem; line-height: 1.15; }
   .welcome-who, .welcome-pet { gap: .4rem; }
   .welcome .avatar-choice { font-size: 1.7rem; }
-  .welcome [data-go], .welcome input { height: 3.1rem; }
-  .welcome [data-skip] { min-height: 46px; }
+  .welcome [data-go] { height: 3.1rem; }
 }
 @media (max-height: 600px) {
   .welcome .mascot-wrap { display: none; }

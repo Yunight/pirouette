@@ -1,0 +1,107 @@
+/* ======================================================================
+   L'accueil : la mission du jour au centre, les mondes en petit dessous, puis les affaires de l'enfant.
+   Et les menus qui en dépendent : trois jeux proposés par monde, « Je manipule », « Mes jeux ».
+   ====================================================================== */
+
+.home { gap: clamp(.6rem, 1.7dvh, 1.1rem); }
+
+/* ---------- La mission ---------- */
+.mission {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.3rem, 1dvh, .7rem);
+  min-height: 0;
+  padding: clamp(.5rem, 1.5dvh, 1rem) clamp(.6rem, 1.6vw, 1.4rem) clamp(.8rem, 2dvh, 1.3rem);
+  border-radius: 2.2rem;
+  background: rgb(255 255 255 / .72);
+  box-shadow: var(--top), var(--lift);
+}
+.mission-head { text-align: center; font-size: clamp(1.15rem, 3.2dvh, 1.8rem); font-weight: 700; line-height: 1.15; }
+.mission-games { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem, 1.7vw, 1.4rem); min-height: 0; }
+.mission-game {
+  container-type: size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(8.4rem, 25dvh, 17rem);
+  padding: 5px;
+  border-radius: 1.9rem;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--hill-2) 72%, var(--deep)), 0 20px 22px -8px rgb(var(--shade) / .4);
+}
+.mission-game:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--hill-2) 72%, var(--deep)), 0 8px 10px -6px rgb(var(--shade) / .4); }
+.mission-pic { flex: 1; display: grid; place-items: center; min-height: 0; border-radius: 1.6rem 1.6rem .8rem .8rem; background: var(--tile); }
+.mission-pic .vignette { width: auto; height: min(62cqh, 88cqw); }
+.mission-title { display: grid; place-items: center; min-height: 2.5em; padding: .15rem .3rem; font-size: clamp(1rem, 2.1vw, 1.5rem); font-weight: 700; line-height: 1.1; text-wrap: balance; }
+/* Le jeu à faire maintenant porte un cadre de soleil ; un jeu fini s'efface un peu. */
+.mission-game.is-next { outline: 6px solid #ffc42e; outline-offset: 1px; }
+.mission-game.is-done .mission-pic { opacity: .5; }
+.mission-check { position: absolute; top: .5rem; right: .6rem; font-size: clamp(1.7rem, 5dvh, 2.8rem); line-height: 1; }
+
+/* ---------- Les mondes, en petit ---------- */
+.home-worlds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.45rem, 1vw, .9rem); }
+.home-worlds .world-card { align-items: center; justify-content: center; gap: .35rem; min-height: clamp(5rem, 15dvh, 8.5rem); padding: .5rem .2rem; border-width: 4px; border-radius: 1.5rem; text-align: center; }
+.home-worlds .cubes { --cube: clamp(2.3rem, 7.4dvh, 4.2rem); margin: 0; }
+.home-worlds .cube:nth-child(n + 2), .home-worlds .world-sub { display: none; }
+.home-worlds .world-title { font-size: clamp(.95rem, 1.55vw, 1.3rem); line-height: 1.05; }
+
+/* ---------- Les affaires de l'enfant ---------- */
+.home-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.45rem, 1vw, .9rem); }
+.dock-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding-inline: .5rem; border-radius: 1.2rem; background: linear-gradient(#fff 45%, color-mix(in srgb, var(--air) 40%, #fff)); font-size: 1.12rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dock-btn > span { font-size: 1.85rem; line-height: 1; }
+
+@media (orientation: portrait) {
+  .home-worlds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-worlds .world-title { font-size: clamp(.9rem, 2.6vw, 1.3rem); }
+  .mission { flex-grow: 1; }
+  .mission-game { max-height: 26rem; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .home-top { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
+  .home-worlds .cubes { --cube: clamp(2.6rem, 6.4dvh, 5rem); }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .home { max-width: 90rem; padding-inline: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right)); }
+}
+@media (max-width: 560px) {
+  .mission { padding-inline: .6rem; border-radius: 1.6rem; }
+  .mission-game { min-height: 9.4rem; border-radius: 1.4rem; }
+  .mission-pic { border-radius: 1.1rem 1.1rem .6rem .6rem; }
+  .home-worlds .world-card { border-radius: 1.2rem; }
+  .dock-btn { flex-direction: column; gap: .1rem; padding: .3rem .1rem; font-size: .88rem; line-height: 1.15; }
+}
+
+/* ---------- Un monde : trois jeux proposés, les autres derrière un bouton ---------- */
+.games-grid.is-picks { --cols: 3; }
+.all-games { display: flex; align-items: center; justify-content: center; gap: 1rem; align-self: center; min-height: 4.4rem; padding: .5rem 1.6rem; border-radius: 1.6rem; background: #fff; font-size: 1.35rem; font-weight: 700; cursor: pointer; }
+.all-games-pics { display: flex; }
+.all-games-pics .vignette { width: 3.1rem; height: 3.1rem; margin-left: -.5rem; }
+
+/* « Je manipule » : quatre grandes cartes. */
+.themes-grid.worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- « Mes jeux » et le cœur ---------- */
+.quick-game { flex: 1; display: flex; align-items: center; gap: .65rem; min-height: 3.5rem; padding: .35rem 1rem; line-height: 1.2; }
+.quick-game .vignette { width: 2.6rem; height: 2.6rem; }
+.quick-game strong { color: #54328e; }
+.liked-game { display: flex; align-items: center; }
+.favorite-btn { border: 0; background: var(--color-base-200); font-size: 1.8rem; line-height: 1; }
+.favorite-btn[aria-pressed='false'] { color: transparent; -webkit-text-stroke: 2px #706389; }
+.favorite-btn[aria-pressed='true'] { color: #cc255d; background: #fff2f7; }
+
+/* Des images plus grandes quand il n'y a que trois jeux ou quatre cartes. */
+.themes-grid .cubes { --cube: clamp(2.3rem, min(33cqi, 17dvh), 9rem); }
+@media (max-width: 560px) {
+  .themes-grid .cubes { --cube: min(38cqi, 14dvh); }
+  .games-grid.is-picks { --tile-max: 15rem; }
+  .games-grid.is-picks .tile-pic .vignette { height: 82cqi; max-width: 96%; }
+  .games-grid.is-picks .tile-title { font-size: 1.05rem; }
+  .all-games { font-size: 1.2rem; padding-inline: 1.1rem; white-space: nowrap; }
+}
+
+/* La bienvenue : sans prénom à écrire, Pirouette a toute la place. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 601px) {
+  .welcome .mascot-wrap { width: clamp(9rem, 30dvh, 16rem); }
+}

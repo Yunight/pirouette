@@ -4,6 +4,7 @@ import { ABC_WORDS, ALPHABET, LETTER_NAMES } from '../data/letters.js'
 import { say, sayVerses, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { mascotSvg } from '../components/mascot.js'
+import { menuOf } from '../games/index.js'
 import { backButton, restartAnim } from '../components/ui.js'
 import { icon } from '../components/icon.js'
 
@@ -18,7 +19,7 @@ export function renderExplore(app, game) {
   app.innerHTML = `
     <div class="screen">
       <header class="topbar">
-        ${backButton(`#/monde/${game.world}`)}
+        ${backButton(`#/monde/${menuOf(game)}`)}
         <h1 class="world-heading">${gameIcon(game)} ${game.title}</h1>
         <button type="button" class="btn btn-primary btn-lg rounded-full shadow-pop" data-chant>${chantLabel}</button>
       </header>

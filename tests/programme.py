@@ -24,12 +24,14 @@ with sync_playwright() as pw:
         p.on("pageerror", lambda e: failures.append(str(e)))
         p.goto(url)
         p.locator("[data-start]").click()
-        p.locator("[data-skip]").click()
+        p.locator("[data-go]").click()
         p.locator(".home").wait_for()
         # Tous les jeux d'un monde se voient d'un coup sur une tablette.
         for world in ["lettres", "nombres", "monde"] if width > 700 else []:
             p.evaluate("world => location.hash = '#/monde/' + world", world)
             p.locator(".game-tile").first.wait_for()
+            if p.locator("[data-all]").count():
+                p.locator("[data-all]").click()
             p.evaluate(FRAMES)
             over = p.evaluate("document.documentElement.scrollHeight - innerHeight")
             if over > 1:
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
     p = browser.new_page(viewport=dict(width=1024, height=690), has_touch=True, reduced_motion="reduce")
     p.goto(url)
     p.locator("[data-start]").tap()
-    p.locator("[data-skip]").tap()
+    p.locator("[data-go]").tap()
     p.locator(".home").wait_for()
     for game in ["ecoute-histoire", "eau"]:
         p.evaluate("game => location.hash = '#/jeu/' + game", game)
