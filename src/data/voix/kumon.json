@@ -157,5 +157,15 @@
 "87":[765120,769920],
 "94":[769920,775320],
 "55":[775320,780360],
-"93":[780360,785160]
+"93":[780360,785160],
+"aide le lapin à trouver sa carotte":[785160,794880],
+"trace le chemin avec ton doigt":[794880,803520],
+"tu as trouvé le chemin":[803520,808920],
+"si le chemin est bouché":[808920,815640],
+"reviens en arrière":[815640,821520],
+"aide le singe à trouver sa banane":[821520,831120],
+"aide la souris à trouver son fromage":[831120,840840],
+"aide l'abeille à trouver sa fleur":[840840,849720],
+"aide la fusée à trouver sa planète":[849720,859320],
+"aide le chien à trouver son os":[859320,868920]
 }
