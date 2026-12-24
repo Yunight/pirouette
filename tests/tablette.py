@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         p.on("pageerror", lambda e: failures.append(str(e)))
         p.goto(url)
         p.locator("[data-start]").click()
-        p.locator("[data-skip]").click()
+        p.locator("[data-go]").click()
         p.locator(".home").wait_for()
 
         def check(name, selector):
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
                 failures.append((f"{width}x{height}", name, m))
 
         # Accueil au premier lancement, puis au retour avec le dernier jeu.
-        controls = ".home-worlds a, .home-dock > *, .daily-plan summary, .quick-games > a"
+        controls = ".mission-game, .home-worlds a, .home-dock > *"
         check("accueil", controls)
         p.evaluate("""() => {
           const state = JSON.parse(localStorage['pirouette:v1'])
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         }""")
         p.reload()
         p.locator("[data-start]").click()
-        p.locator(".quick-games > a").wait_for()
+        p.locator(".home").wait_for()
         p.evaluate("document.fonts.ready")
         extra = [(800, 600)] if (width, height) == SIZES[0] else []
         for w, h in [*extra, (width, height)]:
@@ -51,10 +51,21 @@ with sync_playwright() as pw:
             p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
             check(f"accueil {w}×{h}, dernier jeu", controls)
             assert p.locator(".home-worlds .world-card").count() == 8
-            assert p.locator(".quick-games").evaluate("nav => [...nav.children].every(el => el.offsetTop === 0)"), (w, h)
-            p.locator(".daily-plan summary").click()
-            check("mission ouverte", ".daily-list a")
-            p.locator(".daily-plan summary").click()
+            # La mission est ce qu'on voit en premier : chaque jeu est plus grand qu'un monde.
+            assert p.evaluate("document.querySelector('.mission-game').offsetHeight > document.querySelector('.home-worlds a').offsetHeight"), (w, h)
+
+        # Trois jeux proposés par monde, puis toute la liste, qu'on retrouve en sortant d'un jeu.
+        p.evaluate("location.hash = '#/monde/lettres'")
+        p.locator(".is-picks").wait_for()
+        assert p.locator(".game-tile").count() == 3
+        check("trois jeux proposés", ".game-tile, .all-games")
+        p.locator("[data-all]").click()
+        assert p.locator(".game-tile").count() == 22
+        p.locator(".game-tile").first.click()
+        p.locator(".game-tile").first.wait_for(state="detached")
+        p.evaluate("location.hash = '#/monde/lettres'")
+        p.locator(".game-tile").first.wait_for()
+        assert p.locator(".game-tile").count() == 22
 
         # Deux grandes réponses en anglais, puis dix réglettes et les pièces du puzzle.
         for game in ["en-nombres", "en-couleurs", "en-animaux", "en-fruits", "escalier", "puzzle",

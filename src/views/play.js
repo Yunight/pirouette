@@ -4,7 +4,7 @@ import { bounce, calm, illustrate, lively, rewards, travel } from '../lib/animat
 import { hint } from '../lib/hints.js'
 import { concept, reviewTarget } from '../lib/review.js'
 // Le moteur commun à tous les jeux : une partie = 5 questions, puis la récompense.
-import { GAMES_BY_ID } from '../games/index.js'
+import { GAMES_BY_ID, menuOf } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
 import { englishVoice, pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
@@ -16,6 +16,7 @@ import { refresh } from '../lib/router.js'
 import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, restartAnim } from '../components/ui.js'
+import { bindFavorites, favoriteButton } from '../components/favorite.js'
 import { icon } from '../components/icon.js'
 import { giftButton, openGift, stickerSurprise, surprise } from '../components/gift.js'
 import { landscape } from '../components/landscape.js'
@@ -67,7 +68,7 @@ export function renderPlay(app, id) {
   app.innerHTML = `
     <div class="screen play-screen in-${game.world}">
       <header class="topbar">
-        ${backButton(`#/monde/${game.world}`)}
+        ${backButton(`#/monde/${menuOf(game)}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
         <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
       </header>
@@ -407,13 +408,15 @@ export function renderPlay(app, id) {
           <div class="reward-actions">
             ${chapter?'<a class="btn btn-primary" href="#/histoires">📖 La suite</a>':''}
             <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${icon('replay')} Rejouer</button>
-            <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${icon('games')} Autres jeux</a>
+            <a href="#/monde/${menuOf(game)}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${icon('games')} Autres jeux</a>
             <a href="#/" class="btn btn-xl btn-circle bg-base-200 border-0 shadow-pop text-2xl text-secondary" aria-label="Accueil">${icon('home')}</a>
+            ${favoriteButton(game)}
           </div>
         </div>
       </div>`
 
     mascot = bindMascot(app.querySelector('[data-mascot]'))
+    bindFavorites(app)
     rewards(app)
     sfx.fanfare()
     celebrate()

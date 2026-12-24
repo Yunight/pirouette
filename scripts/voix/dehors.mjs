@@ -45,9 +45,17 @@ const FRAGMENTS = [
 
 const parts = (texts) => texts.map((text) => text.split('|').map(cleanForSpeech))
 
+// Encore dans l'enregistrement, mais plus dites depuis l'accueil simplifié : à retirer au prochain enregistrement.
+const NOT_SAID_ANYMORE = [
+  'Dans les méthodes, il y a des réglettes de couleur, une balance et une imprimerie !',
+  'Les méthodes ! Chacune a sa façon d’apprendre. Choisis-en une !',
+  "Avec l'aide d'un grand, écris ton prénom. Puis, choisis ton animal !",
+]
+
 /** Les premiers écrans : un petit paquet à part, pour que Pirouette parle dès l'arrivée. */
 export const homePhrases = () =>
   parts([
+    ...NOT_SAID_ANYMORE,
     ...['views/home.js', 'views/world.js', 'views/methodes.js', 'views/welcome.js'].flatMap(written),
     'Coucou !', "À quoi on joue aujourd'hui ?", 'Choisis un monde !', 'Tu as déjà joué à', 'On essaie encore ensemble ?',
     ...Object.values(WORLDS).map((w) => w.speech),
@@ -56,6 +64,7 @@ export const homePhrases = () =>
 
 export function outsidePhrases() {
   const texts = [
+    ...NOT_SAID_ANYMORE,
     ...[...screens, 'components/coach.js', 'components/levels.js'].flatMap(written),
     ...FRAGMENTS,
     ...GAMES.map((g) => g.intro).filter(Boolean),

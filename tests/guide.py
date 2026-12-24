@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.goto(url)
         p.locator("[data-start]").click()
-        p.locator("[data-skip]").click()
+        p.locator("[data-go]").click()
         p.locator(".home").wait_for()
         # Les cartes allumées, dans l'ordre où elles le sont.
         p.evaluate("""() => { window.lit = []; new MutationObserver(all => all.forEach(({ target: t }) => {

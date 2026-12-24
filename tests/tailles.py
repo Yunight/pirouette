@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         p.on("pageerror", lambda e: failures.append(str(e)))
         p.goto(url)
         p.locator("[data-start]").click()
-        p.locator("[data-skip]").click()
+        p.locator("[data-go]").click()
         p.locator(".home").wait_for()
         for game, levels in GAMES.items():
             for level in levels:

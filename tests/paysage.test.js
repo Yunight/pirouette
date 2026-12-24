@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { WORLDS } from '../src/games/index.js'
+import { THEMES, WORLDS } from '../src/games/index.js'
 import { dayPart, landscape } from '../src/components/landscape.js'
 
 describe('le paysage de Pirouette', () => {
@@ -20,7 +20,7 @@ describe('le paysage de Pirouette', () => {
   it('a une palette pour chaque monde', () => {
     const css = readFileSync(new URL('../src/monde.css', import.meta.url), 'utf8')
     // « Le monde » garde les couleurs du pays de Pirouette.
-    const missing = Object.keys(WORLDS).filter((id) => id !== 'monde' && !css.includes(`[data-world='${id}']`))
+    const missing = Object.keys({ ...WORLDS, ...THEMES }).filter((id) => id !== 'monde' && !css.includes(`[data-world='${id}']`))
     expect(missing).toEqual([])
   })
 })

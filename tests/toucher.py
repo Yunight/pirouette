@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         page.goto(url)
         page.evaluate(SPY)
         page.locator("[data-start]").tap()
-        page.locator("[data-skip]").tap()
+        page.locator("[data-go]").tap()
         page.locator(".home").wait_for()
 
         def touch(selector):

@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     page.add_init_script(SPY)
     page.goto(url)
     page.locator("[data-start]").tap()
-    page.locator("[data-skip]").tap()
+    page.locator("[data-go]").tap()
     # L'accueil dit bonjour avec elle.
     page.wait_for_function("window.clips.length >= 1")
     assert page.evaluate("window.utterances") == [], page.evaluate("window.utterances")

@@ -37,8 +37,7 @@ with sync_playwright() as pw:
     for width, height in sizes:
         resize(page, width, height)
         check_layout(page, "[data-go]")
-        check_layout(page, "[data-skip]")
-    page.locator("[data-skip]").tap()
+    page.locator("[data-go]").tap()
     page.locator(".home").wait_for()
     page.evaluate("""() => {
       const s = JSON.parse(localStorage['pirouette:v1'])
@@ -80,7 +79,11 @@ with sync_playwright() as pw:
     assert not errors, errors
     page.goto(URL + "#/")
     page.locator("[data-start]").tap()
-    page.locator(".quick-games > a[href='#/jeu/comparer']").wait_for()
+    page.locator("[data-library]").tap()
+    page.locator("[data-shelf] a[href='#/jeu/comparer']").wait_for()
+    page.locator("[data-shelf] button", has_text="Fermer").tap()
+    # Sur un petit téléphone, l'accueil défile : on remonte en haut.
+    page.evaluate("scrollTo(0, 0)")
     check_layout(page, "[data-parents]")
     page.locator("[data-parents]").tap()
     page.locator("[data-parents-access='setup']").wait_for()
@@ -88,6 +91,12 @@ with sync_playwright() as pw:
     page.get_by_text("Le code doit contenir exactement quatre chiffres.").wait_for()
     enter_pin(page, "0042", "1234")
     page.get_by_text("Les deux codes doivent être identiques.").wait_for()
+    # Sans le bon calcul, pas de code.
+    page.locator("[name='code']").fill("0042")
+    page.locator("[name='confirmation']").fill("0042")
+    page.locator("[name='sum']").fill("1")
+    page.locator("[data-parents-access] [type='submit']").tap()
+    page.get_by_text("Ce n’est pas le bon résultat.").wait_for()
     enter_pin(page, "0042", "0042")
     page.locator("[data-export]").wait_for()
     with page.expect_download() as download:

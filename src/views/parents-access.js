@@ -1,5 +1,6 @@
 import { backButton } from '../components/ui.js'
 import { currentRecoveryYear, enterParents, hasParentsCode, setParentsCode, validParentsCode } from '../lib/gate.js'
+import { rand } from '../lib/utils.js'
 import { icon } from '../components/icon.js'
 
 const screens = {
@@ -9,17 +10,19 @@ const screens = {
   reset: { title: 'Choisissez un nouveau code', instruction: 'Entrez quatre chiffres, puis confirmez votre nouveau code.', submit: 'Enregistrer le nouveau code' },
 }
 
-function field(name, label, type, autocomplete = 'off') {
+function field(name, label, type, autocomplete = 'off', digits = 4) {
   return `<label class="grid gap-1">
     <span class="font-semibold">${label}</span>
     <input class="input input-lg w-full rounded-2xl tracking-widest" name="${name}" type="${type}"
-      inputmode="numeric" pattern="[0-9]{4}" autocomplete="${autocomplete}" aria-describedby="parents-access-error" required>
+      inputmode="numeric" pattern="[0-9]{${digits}}" autocomplete="${autocomplete}" aria-describedby="parents-access-error" required>
   </label>`
 }
 
 export function renderParentsAccess(app, onOpen) {
   let recoveryYear
   let configured
+  // Le premier code se crée après un calcul écrit : sinon, l'enfant qui touche la roue pourrait le choisir.
+  const [a, b] = [rand(6, 9), rand(6, 9)]
   try {
     configured = hasParentsCode()
   } catch {
@@ -48,6 +51,7 @@ export function renderParentsAccess(app, onOpen) {
           <form class="grid gap-3" data-parents-access="${mode}" novalidate>
             ${mode === 'year' ? field('year', 'Année en cours', 'text') : field('code', needsConfirmation ? 'Nouveau code' : 'Code à quatre chiffres', 'password', needsConfirmation ? 'new-password' : 'off')}
             ${needsConfirmation ? field('confirmation', 'Confirmez le code', 'password', 'new-password') : ''}
+            ${mode === 'setup' ? field('sum', `Pour les grands : combien font ${a} × ${b} ?`, 'text', 'off', 2) : ''}
             <p class="text-error font-semibold empty:hidden" id="parents-access-error" role="alert"></p>
             <button type="submit" class="btn btn-primary btn-lg rounded-full">${submit}</button>
             ${mode === 'login' ? '<button type="button" class="btn btn-ghost rounded-full" data-forgot>Code oublié ?</button>' : ''}
@@ -94,6 +98,7 @@ export function renderParentsAccess(app, onOpen) {
       const code = fields.get('code')
       if (!validParentsCode(code)) return fail('Le code doit contenir exactement quatre chiffres.', 'code')
       if (needsConfirmation && code !== fields.get('confirmation')) return fail('Les deux codes doivent être identiques.', 'confirmation')
+      if (mode === 'setup' && Number(fields.get('sum')) !== a * b) return fail('Ce n’est pas le bon résultat.', 'sum')
       try {
         if (mode === 'login') {
           if (!enterParents(code)) return fail('Ce code n’est pas correct. Réessayez ou choisissez « Code oublié ? ».', 'code')

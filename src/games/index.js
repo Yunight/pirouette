@@ -387,5 +387,53 @@ export const WORLDS = {
 
 export const gamesOf = (world) => GAMES.filter((g) => g.world === world)
 
-/** Les méthodes, rangées derrière une seule carte de l'accueil. */
+/** Les méthodes : l'espace parents les nomme, l'enfant retrouve leurs jeux dans THEMES. */
 export const METHODS = Object.values(WORLDS).filter((w) => w.method)
+
+/**
+ * Les jeux des méthodes, rangés par ce qu'on y fait : « Kumon » ou « Numicon » ne disent rien à un enfant.
+ * Chaque jeu d'une méthode est dans un thème et un seul (tests/methodes.test.js).
+ */
+export const THEMES = {
+  'je-compte': {
+    title: 'Je compte',
+    subtitle: 'et je montre les nombres',
+    big: '🧮',
+    cubes: ['🧮', '✋'],
+    css: 'world-numicon',
+    games: ['cadre-dix', 'boulier', 'plaques', 'doigts', 'perles', 'barres-numeriques', 'nombre-du-jour', 'tableau-nombres'],
+  },
+  'je-calcule': {
+    title: 'Je calcule',
+    subtitle: 'j’ajoute et j’enlève',
+    big: '➕',
+    cubes: ['➕', '➖'],
+    css: 'world-mhm',
+    games: ['liens-nombres', 'barres', 'plaques-ensemble', 'piste', 'kumon-plus', 'kumon-moins', 'trains-reglettes', 'nombre-mystere'],
+  },
+  'je-compare': {
+    title: 'Je compare',
+    subtitle: 'plus long, plus lourd…',
+    big: '📏',
+    cubes: [RODS, '👝'],
+    css: 'world-cuisenaire',
+    games: ['reglettes', 'escalier', 'balance', 'nuances', 'sac-a-toucher', 'pair-impair', 'combien-de-fois'],
+  },
+  'je-cherche': {
+    title: 'J’écris et je cherche',
+    subtitle: 'lettres, histoires, essais',
+    big: '✏️',
+    cubes: ['✏️', '📰'],
+    css: 'world-freinet',
+    games: ['lettres-rugueuses', 'imprimerie', 'histoire', 'labyrinthes', 'laboratoire'],
+  },
+}
+for (const [id, theme] of Object.entries(THEMES)) Object.assign(theme, { id, theme: true, speech: 'Choisis un jeu.' })
+
+const themeOf = Object.fromEntries(Object.values(THEMES).flatMap((t) => t.games.map((id) => [id, t.id])))
+
+/** Le menu où l'enfant trouve ce jeu : un thème pour les jeux des méthodes, sinon son monde. */
+export const menuOf = (game) => themeOf[game.id] ?? game.world
+
+/** Les jeux d'un menu, dans l'ordre où on les montre. */
+export const menuGames = (id) => THEMES[id]?.games.map((g) => GAMES_BY_ID[g]) ?? gamesOf(id)

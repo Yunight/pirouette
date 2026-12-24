@@ -185,15 +185,9 @@
 .tile-level-bar { flex: 1; height: .7rem; border-radius: 999px; background: #f3e6d2; overflow: hidden; }
 .tile-level-bar::before { content: ''; display: block; height: 100%; width: max(var(--p), .7rem); border-radius: inherit; background: var(--color-accent); }
 .tile-level .mask { width: 1.3rem; height: 1.3rem; flex: none; }
-/* Le cœur se pose sur l'image sans la couvrir : 46 px à toucher, un cœur discret à voir. */
-.favorite-btn { top: .2rem; right: .2rem; width: 46px; height: 46px; background: none; box-shadow: none; font-size: 1.5rem; }
-.favorite-btn[aria-pressed='false'] { color: rgb(var(--shade) / .28); -webkit-text-stroke: 2px #fff; }
-.favorite-btn[aria-pressed='true'] { color: #ff3d77; background: none; -webkit-text-stroke: 2px #fff; }
 @media (max-width: 560px) {
-  .tile-pic { padding-right: .3rem; }
   .tile-pic .vignette, .games-grid[data-size] .tile-pic .vignette { height: min(60cqi, 8rem); }
 }
-.quick-game .vignette { width: 1.5em; height: 1.5em; vertical-align: middle; }
 
 /* ---------- L'aventure : la carte, puis les trois jeux de l'île choisie ---------- */
 .adventure-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; }

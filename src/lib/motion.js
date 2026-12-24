@@ -23,7 +23,7 @@ const CASCADE = 0.32
 const pose = (scale = 1, y = 0) => `translateY(${y}px) scale(${scale})`
 
 /** Ce qui arrive en cascade quand un écran s'ouvre. */
-export const SCREEN_ITEMS = '.trail > section, .quick-games > a, .daily-plan, .world-card, .treasure, .game-entry, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
+export const SCREEN_ITEMS = '.trail > section, .mission-game, .world-card, .dock-btn, .game-entry, .all-games, .gallery-item, .mem-card, .album-grid > *, .zh-key, .abc-key, .num-key'
 
 // Une fois l'animation finie, on rend la main au CSS (états « choisi », « grisé », « trouvé »…).
 // Au plus tard après 1,5 s : une animation interrompue ne prévient pas toujours qu'elle a fini,

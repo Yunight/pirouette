@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.goto(os.getenv("PIROUETTE_URL","http://localhost:4173/"))
     p.locator('[data-start]').click()
-    p.locator('[data-skip]').click()
+    p.locator('[data-go]').click()
     p.locator('.home').wait_for()
     p.evaluate("location.hash='#/jeu/ecriture'")
     p.locator('.pen-paper').wait_for()

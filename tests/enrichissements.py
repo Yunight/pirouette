@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     p.goto(url)
     expect(p.locator("html")).to_have_attribute("data-motion", "normal")
     p.locator("[data-start]").tap()
-    p.locator("[data-skip]").tap()
+    p.locator("[data-go]").tap()
     owl = p.locator("[data-mascot]")
     owl.tap()
     expect(owl).to_have_attribute("data-mood", "love")
