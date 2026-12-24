@@ -4,6 +4,14 @@ import { store } from '../lib/store.js'
 import { backButton, starsBadge } from '../components/ui.js'
 import { say } from '../lib/speech.js'
 
+// Le milieu de chaque île sur l'image src/scenes/carte.webp, en % : [gauche, haut].
+const SPOTS = [
+  [10, 64],
+  [29, 33],
+  [49, 66],
+  [69, 32],
+  [89, 66],
+]
 const islands = [
   ['🏡', 'Le village', 'Pirouette prépare un goûter pour ses amis.', '🍎', ['compter', 'restaurant', 'marchande']],
   [
@@ -29,8 +37,7 @@ export function renderAdventure(app) {
     <button class="btn rounded-full" data-break>🌿 Sans écran</button></div>
     <div hidden class="card bg-white p-4 text-center" data-outside><p></p><button class="btn" data-next>Une autre idée</button></div>
     <div class="island-map">
-    <svg viewBox="0 0 500 170" preserveAspectRatio="none" aria-hidden="true"><path d="M50 110 Q100 110 150 55 T250 110 Q300 160 350 55 Q400 25 450 110" fill="none" stroke="#fff9cd" stroke-width="12" stroke-dasharray="14 8"/></svg>
-    ${islands.map(([emoji, title, , , ids], i) => `<button data-stop="${i}" style="top:${i % 2 ? 32 : 65}%;left:${10 + 20 * i}%" aria-label="${title}">${emoji}${ids.every(won) ? '✓' : ''}</button>`).join('')}
+    ${islands.map(([emoji, title, , , ids], i) => `<button data-stop="${i}" style="top:${SPOTS[i][1]}%;left:${SPOTS[i][0]}%" aria-label="${title}">${emoji}${ids.every(won) ? '✓' : ''}</button>`).join('')}
     <span data-owl>🦉</span></div>
     <div class="gs-picture">🏡 ${garden.map((x) => `<span class="inline-block">${x}</span>`).join(' ')} 🌳</div>
     <div class="trail">${islands

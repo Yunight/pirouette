@@ -293,10 +293,12 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
 - Les images (animaux, fruits, objets…) sont les **dessins de Pirouette**, dans `src/dessins` (un WebP par
   émoji, nommé d'après son code), dessinés avec Codex dans le style de la chouette. Les jeux écrivent des
   émojis ordinaires ; `src/lib/emoji.js` les remplace à l'écran par leur dessin, et
-  `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés. Un émoji sans dessin (flèches, ronds de
+  `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés. Un émoji sans dessin (carrés de
   couleur, ou un émoji tout neuf) garde celui de **Fluent Emoji** (Microsoft, version « plate », licence
   MIT, https://github.com/microsoft/fluentui-emoji). Pour en ajouter : une planche en grille, puis
   `scripts/dessins/decouper.py`.
+  Les grandes images (chapitres de « Mes histoires », vignettes d'« Écoute l'histoire », carte de l'aventure)
+  sont dans `src/scenes`, et s'affichent avec `sceneImage()` de `src/data/scenes.js`.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
 

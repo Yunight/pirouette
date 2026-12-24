@@ -5,6 +5,7 @@ import { game, named, opened, picture, quiz } from './kit.js'
 import { LISTENING, QUESTION_KINDS } from '../../data/histoires-lues.js'
 import { FIRST_SYLLABLE_WORDS, READ_WORDS, SYLLABLE_WORDS } from '../../data/words.js'
 import { lookalikeSyllables } from '../../data/syllables.js'
+import { sceneImage } from '../../data/scenes.js'
 import { pick, sample, shuffle } from '../../lib/utils.js'
 
 // ——— Écoute l'histoire ———
@@ -16,7 +17,7 @@ function listenStory(l) {
     key: story.id + ' ' + kind,
     prompt: question,
     spoken: story.text + ' | ' + question,
-    image: l < 9 ? story.image : '',
+    image: l < 9 ? sceneImage(story.id) : '',
     good,
     bads,
     count: l < 3 ? 2 : 3,
