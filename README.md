@@ -336,6 +336,8 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   planches et décline les couleurs de plumes ; `src/data/tenues.js` dit où va chaque habit. Un nouvel habit s'ajoute à
   la fin de sa liste dans `src/data/maison.js` : le choix de l'enfant est enregistré par numéro.
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
+- Les bruits du « Loto sonore » (`src/data/bruits/`) sont de vrais enregistrements du domaine public (CC0) :
+  extraits de Freesound tirés du jeu de données ESC-50 (https://github.com/karoldvl/ESC-50), coupés à 2,6 s.
 
 ### Vérifier le parcours tactile
 

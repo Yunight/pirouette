@@ -3,7 +3,7 @@ import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { gameIcon } from '../data/vignettes.js'
-import { backButton, levelBar, starsBadge } from '../components/ui.js'
+import { backButton, levelBadge, starsBadge } from '../components/ui.js'
 import { swap } from '../lib/router.js'
 import { sayZh } from '../lib/zh.js'
 import { approxNote } from './studio/zh-decouverte.js'
@@ -11,16 +11,8 @@ import { approxNote } from './studio/zh-decouverte.js'
 const tile = (g) => `
   <div class="game-entry"><a href="#/jeu/${g.id}" class="game-tile ${g.tile}" data-title="${g.title}">
     <span class="tile-pic" aria-hidden="true">${gameIcon(g)}</span>
-    <span class="tile-label">
-      <span class="tile-title">${g.title}</span>
-      ${
-        g.explore
-          ? '<span class="tile-badge">Découvrir</span>'
-          : g.studio && !g.levels
-            ? '<span class="tile-badge">Créer</span>'
-            : levelBar(store.game(g.id).level, g.levels)
-      }
-    </span>
+    ${g.levels ? levelBadge(store.game(g.id).level, g.levels) : ''}
+    <span class="tile-label"><span class="tile-title" style="--len:${Math.max(...g.title.split(' ').map((w) => w.length))}">${g.title}</span></span>
   </a></div>`
 
 const size = (n) => (n <= 4 ? 's' : n <= 6 ? 'm' : n <= 12 ? 'l' : n <= 15 ? 'xl' : 'xxl')

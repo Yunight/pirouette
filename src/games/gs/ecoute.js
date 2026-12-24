@@ -66,7 +66,7 @@ const TEXTS = [
 ]
 const WRITTEN = {
   use: {
-    prompt: 'De quel écrit as-tu besoin ?',
+    prompt: 'Qu’est-ce qu’il te faut ?',
     answers: TEXTS,
     items: [
       ['🛒', 'pour ne rien oublier au magasin', 0], ['🎂', 'pour savoir préparer un gâteau', 1], ['👵', 'pour donner des nouvelles à mamie', 2], ['🌙', 'pour écouter un conte avant de dormir', 3],

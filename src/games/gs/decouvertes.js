@@ -3,7 +3,6 @@ import { models } from '../../data/handwriting.js'
 import { ALPHABET, LETTER_NAMES } from '../../data/letters.js'
 import { OBJECTS } from '../../data/objects.js'
 import { pick, rand, sample, shuffle } from '../../lib/utils.js'
-import { sfx } from '../../lib/sound.js'
 import { icon } from '../../components/icon.js'
 
 const count = (l) => Math.min(5, 2 + Math.floor(l / 3))
@@ -24,15 +23,19 @@ function scripts(l) {
   return q
 }
 const objects = OBJECTS.map((x) => x.e)
-const noun = (x) => OBJECTS.find((o) => o.e === x).s
+/** « le ballon », « la pomme », « l’étoile ». */
+const noun = (x) => {
+  const { s, f } = OBJECTS.find((o) => o.e === x)
+  return /^[aeiouéèêœ]/.test(s) ? `l’${s}` : `${f ? 'la' : 'le'} ${s}`
+}
 function jacques(l) {
   const cards = sample(objects, Math.min(5, 2 + Math.floor(l / 2)))
   const order = cards.slice(0, 1 + Math.floor(l / 3))
   const skip = l >= 5 ? cards.at(-1) : null
-  const prompt = 'Jacques a dit : touche dans l’ordre ' + order.map(noun).join(', puis ') + '.'
+  const prompt = 'Jacques a dit : touche ' + order.map(noun).join(', puis ') + '.'
   const q = sequence(order.join(''), prompt, l < 4 ? order.join(' ') : '👂', order, cards.slice(order.length), 0, noun)
   if (skip)
-    q.speech = 'Si je ne dis pas Jacques a dit, attends. Touche le dessin suivant : ' + noun(skip) + '. | ' + prompt
+    q.speech = 'Si je ne dis pas Jacques a dit, ne touche pas ! | Touche ' + noun(skip) + '. | ' + prompt
   return q
 }
 const dictionary = [
@@ -85,26 +88,21 @@ function vocab(l) {
   q.hint = clue
   return q
 }
-const sounds = [
-  ['🚑', 'sirène', [720, 530, 720, 530]],
-  ['🚪', 'sonnette', [784, 659]],
-  ['🥁', 'tambour', [110, 110, 110, 110]],
-  ['🐦', 'chant d’oiseau', [1700, 2200, 1900, 2400]],
-  ['📞', 'téléphone', [880, 880, 0, 880, 880]],
-  ['🔔', 'cloche', [523, 0, 523, 0, 523]],
-  ['⏰', 'réveil', [1320, 0, 1320, 0, 1320]],
-  ['🚀', 'fusée', [150, 190, 250, 330, 440, 600, 850]],
-  ['🤖', 'robot', [300, 520, 240, 610, 280]],
+// De vrais bruits (src/data/bruits/), des plus familiers aux plus difficiles.
+export const NOISES = [
+  ['chien', '🐶', 'le chien'], ['chat', '🐱', 'le chat'], ['vache', '🐮', 'la vache'], ['bebe', '👶', 'le bébé'], ['coq', '🐓', 'le coq'],
+  ['mouton', '🐑', 'le mouton'], ['train', '🚂', 'le train'], ['cochon', '🐷', 'le cochon'], ['cloche', '🔔', 'la cloche'], ['porte', '🚪', 'la porte'],
+  ['pluie', '🌧️', 'la pluie'], ['reveil', '⏰', 'le réveil'], ['helicoptere', '🚁', 'l’hélicoptère'], ['pompiers', '🚒', 'les pompiers'],
 ]
 function loto(l) {
-  const pool = sounds.slice(0, Math.min(9, 4 + Math.ceil(l / 2)))
-  const [emoji, name, notes] = pick(pool)
+  const pool = NOISES.slice(0, Math.min(NOISES.length, 4 + l))
+  const [id, emoji, name] = pick(pool)
   const q = quiz(
     emoji,
     'Écoute, puis choisis le dessin.',
     `<button type="button" class="listen-btn" data-sound aria-label="Écouter">${icon('sound')}</button>`,
     emoji,
-    pool.map((x) => x[0]),
+    pool.map((x) => x[1]),
     count(l),
   )
   q.speech = 'Touche le haut-parleur au milieu. Retrouve ce bruit.'
@@ -115,12 +113,13 @@ function loto(l) {
       button.textContent = name
       button.classList.add('listen-word')
     }
-    button.onclick = () => {
+    button.onclick = async () => {
       if (api.locked()) return
-      if (!api.sound || !sfx.sample(notes)) {
-        write()
-        api.say(name)
-      }
+      const { playNoise } = await import('../../lib/noises.js')
+      if (api.sound && (await playNoise(id))) return
+      if (!button.isConnected) return
+      write()
+      api.say(name)
     }
     if (!api.sound) write()
   }
@@ -252,7 +251,7 @@ export default [
   ['lettres', 'trois-ecritures', 'Trois écritures', '✍️', scripts, 'Reconnaître capitales, script et cursive.'],
   ['lettres', 'jacques', 'Jacques a dit', '👂', jacques, 'Mémoriser une consigne en plusieurs étapes.'],
   ['lettres', 'dictionnaire', 'Mes mots', '📚', vocab, 'Associer un mot ou une définition à son image.'],
-  ['logique', 'loto-sonore', 'Loto sonore', '🔊', loto, 'Distinguer des motifs sonores synthétiques.'],
+  ['logique', 'loto-sonore', 'Loto sonore', '🔊', loto, 'Reconnaître un bruit de la vie de tous les jours.'],
   ['logique', 'differences', 'La différence', '🔍', differences, 'Comparer deux grilles de dessins.'],
   ['logique', 'tangram', 'Tangram', '🧩', tangram, 'Reconstituer un carré avec sept pièces.'],
   ['logique', 'cubes', 'Les tours', '🧱', cubes, 'Reproduire des empilements de cubes.'],

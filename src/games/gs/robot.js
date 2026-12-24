@@ -95,25 +95,25 @@ function robot(l) {
   }
 }
 // Ce qui est au milieu : le chat ne se cache pas toujours près de la même chose.
-const MARKS = [['🏠', 'à la maison'], ['🌳', 'à l’arbre'], ['🚗', 'à la voiture'], ['🎁', 'au cadeau'], ['🪑', 'à la chaise']]
+const MARKS = ['🏠', '🌳', '🚗', '🎁', '🪑']
 const places = ['au-dessus', 'en dessous', 'à gauche', 'à droite']
 function space(l) {
   const at = rand(0, l < 3 ? 1 : 3)
-  const [mark, name] = pick(MARKS)
+  const mark = pick(MARKS)
   const positions = [1, 7, 3, 5]
   const model = range(0, 8)
     .map((i) => `<span>${i === 4 ? mark : i === positions[at] ? '🐱' : ''}</span>`)
     .join('')
   const q = quiz(
-    at + name,
-    `Où est le chat par rapport ${name} ?`,
+    at + mark,
+    'Le chat est où ?',
     `<div class="robot-grid" style="--n:3">${model}</div>`,
     at,
     l < 3 ? [0, 1] : [0, 1, 2, 3],
     Math.min(4, 2 + Math.floor(l / 3)),
     (i) => (l < 7 ? Object.keys(moves)[i] : `${Object.keys(moves)[i]}<small>${places[i]}</small>`),
   )
-  q.speech = 'Où est le chat, par rapport | ' + name + ' ? | ' + q.choices.map((c) => places[c.value]).join(' | ')
+  q.speech = 'Le chat est où ? | ' + q.choices.map((c) => places[c.value]).join(' | ')
   q.success = places[at]
   return q
 }

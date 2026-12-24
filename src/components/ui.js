@@ -9,9 +9,9 @@ export function levelStars(level, max = 3) {
   return `<span class="lvl-stars ${max > 5 ? 'lvl-stars-10' : ''}" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
 }
 
-/** Le niveau d'un jeu sur sa carte : une barre qui avance vers l'étoile, lisible même sur une petite carte. */
-export function levelBar(level, max) {
-  return `<span class="tile-level" role="img" aria-label="Niveau ${level} sur ${max}"><span class="tile-level-bar" style="--p:${Math.round((level / max) * 100)}%"></span><span class="mask mask-star-2 bg-accent"></span></span>`
+/** Le niveau atteint, sur l'image d'un jeu. Rien au premier niveau : l'image reste seule. */
+export function levelBadge(level, max) {
+  return level > 1 ? `<span class="tile-level" role="img" aria-label="Niveau ${level} sur ${max}">${icon('steps')}${level}</span>` : ''
 }
 
 export function backButton(href, label = 'Retour') {

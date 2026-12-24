@@ -404,11 +404,35 @@
   .house-swatches { max-height: max(8rem, calc(100dvh - 21rem)); }
 }
 
-@media (max-width: 739px) {
+/* Tablette couchée : la chambre et ses réglages prennent toute la hauteur. */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .house-layout { grid-template-columns: minmax(0, 1fr) clamp(20rem, 36vw, 28rem); align-items: stretch; flex: 1; }
+  .house-preview { display: flex; flex-direction: column; max-width: none; }
+  .house-scene { flex: 1; aspect-ratio: auto; min-height: 0; }
+  .house-editor { align-content: start; }
+  .house-swatches { max-height: calc(100dvh - 26.5rem); }
+  .house-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .house-categories button { min-height: 4.4rem; font-size: clamp(.8rem, 1.3vw, 1rem); }
+  .house-categories button span { font-size: 1.9rem; }
+  .house-swatches button { min-height: 5.4rem; font-size: 1rem; }
+  .house-swatch { height: 2.8rem; min-width: 3rem; font-size: 2.1rem; }
+}
+
+@media (max-width: 739px), (orientation: portrait) {
   .house-layout { grid-template-columns: minmax(0, 1fr); }
   .house-scene { aspect-ratio: 1.5; }
   .house-caption { min-height: 2.6rem; }
   .house-editor { gap: .6rem; }
+}
+
+@media (min-width: 740px) and (orientation: portrait) {
+  .house-scene { aspect-ratio: auto; height: clamp(18rem, calc(100dvh - 39.2rem), 32rem); }
+  .house-screen .house-categories[data-section] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .house-categories button { min-height: 5rem; font-size: 1.05rem; }
+  .house-swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 13.4rem; }
+  .house-categories button span { font-size: 2.2rem; }
+  .house-swatches button { min-height: 6rem; font-size: 1.1rem; }
+  .house-swatch { height: 3.2rem; min-width: 3.4rem; font-size: 2.4rem; }
 }
 
 .house-scene[data-wall="1"] .house-wall {

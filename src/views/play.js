@@ -70,14 +70,14 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${menuOf(game)}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
+        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">${icon('steps')} ${round.level}/${game.levels}</span></button>
       </header>
       <section class="mascot-row">
         <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
         <div class="bubble">
           <span data-prompt></span>
           <button type="button" class="btn btn-circle btn-secondary btn-lg text-xl" data-repeat aria-label="Répéter la consigne">${icon('sound')}</button>
-          <button type="button" class="btn rounded-full" data-guide-game aria-label="Montre-moi">☝️<span>Montre-moi</span></button>
+          <button type="button" class="btn rounded-full" data-guide-game aria-label="Montre-moi">${icon('hand')}<span>Montre-moi</span></button>
         </div>
       </section>
       <section class="visual-zone" data-visual></section>
