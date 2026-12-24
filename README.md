@@ -56,7 +56,7 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🔺 Les formes | Carré, rectangle, triangle, cercle… jusqu'au pentagone ; compter les côtés, l'intrus, des devinettes |
 | 🎲 Les solides | Cube, boule, cylindre, pyramide, puis pavé et cône ; ce qui roule, le carré n'est pas un cube, les objets du quotidien, compter les faces, tracer le tour d'une face |
 | 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
-| 📏 Grand, petit, long, court | Comparer et ranger des tailles, des longueurs, des contenances ; mesurer un crayon avec des cubes |
+| 📏 Petit, moyen, grand | Comparer et ranger des tailles, des longueurs, des contenances ; mesurer un crayon avec des cubes |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
 
 **Le monde** (repères de temps, vivant, matière, prudence)
