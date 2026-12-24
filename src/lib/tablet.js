@@ -31,5 +31,7 @@ export function setupTablet() {
   // Installée sur l'écran d'accueil, l'appli marche aussi sans internet.
   if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
+    // Une fois l'appli prête, les voix enregistrées se rangent en arrière-plan pour marcher sans internet.
+    navigator.serviceWorker.ready.then((r) => r.active?.postMessage('voix')).catch(() => {})
   }
 }

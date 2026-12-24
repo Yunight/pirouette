@@ -26,7 +26,14 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pirouette-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
-  event.waitUntil(keepVoices())
+})
+
+// À la demande de la page, jamais pendant l'activation : tant qu'elle dure, la page attend ses fichiers.
+let keeping = null
+self.addEventListener('message', (event) => {
+  if (event.data !== 'voix') return
+  keeping ??= keepVoices().finally(() => (keeping = null))
+  event.waitUntil(keeping)
 })
 
 async function keepVoices() {

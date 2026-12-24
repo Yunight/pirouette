@@ -152,6 +152,22 @@ describe('la voix enregistrée dans le navigateur', () => {
     expect(spoken).toEqual(['Coucou Zébulon !'])
   })
 
+  it('un mot chinois approché reste dit par l’appareil, même s’il ressemble à un morceau', async () => {
+    const { played, spoken } = await open()
+    const { sayZh } = await import('../src/lib/zh.js')
+    await sayZh({ approx: 'i', zh: '一' })
+    expect(everywhere).toHaveProperty('i')
+    expect(spoken).toEqual(['i'])
+    expect(played).toEqual([])
+  })
+
+  it('les étapes de l’aventure et le choix de l’animal sont enregistrés', async () => {
+    const { say, spoken } = await open()
+    await say('Le village. Pirouette prépare un goûter pour ses amis.')
+    await say('Tu as choisi le tigre !')
+    expect(spoken).toEqual([])
+  })
+
   it('les parents peuvent remettre la voix de l’appareil', async () => {
     const { say, useClips, played, spoken } = await open()
     const { store } = await import('../src/lib/store.js')

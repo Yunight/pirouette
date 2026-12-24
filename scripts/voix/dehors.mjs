@@ -34,6 +34,10 @@ const FRAGMENTS = [
   'Retourne deux cartes.', 'Trouve les', 'paires', 'On commence par le', 'Cherche le', "jusqu'au", "Qu'est-ce qui va apparaître ?",
   'On compte de', 'en', 'Relie', 'Relie les points du', "Relie les points dans l'ordre, du", 'On compte à rebours !', 'On commence au',
   "Relie les lettres dans l'ordre de l'alphabet, du", 'Les petites lettres !', "Relie-les dans l'ordre de l'alphabet, du",
+  // Les étapes de la carte de l'aventure, et les animaux du choix de l'avatar.
+  'Le village.', 'La forêt des sons.', 'L’île aux nombres.', 'Le volcan.', 'Le château.',
+  'le renard', 'le panda', 'le lapin', 'le tigre', 'le lion', 'la grenouille', 'le koala', 'le pingouin', 'la licorne', 'le chien', 'le chat', 'le dinosaure',
+  "l'orange",
   'Bravo ! Tu sais compter jusqu’à', 'en chinois !', 'En chinois, bonjour se dit',
 ]
 

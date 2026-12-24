@@ -150,12 +150,12 @@ export function pause(ms = PAUSE_MS) {
 /**
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée, ou si la voix est éteinte ou absente.
- * Chaque « | » du texte devient un petit silence (PAUSE_MS).
+ * Chaque « | » du texte devient un petit silence (PAUSE_MS). recorded: false garde la voix de l'appareil.
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
   // Un jeu qui a une voix enregistrée : une seule voix du début à la fin de la phrase.
-  const plan = (opts.lang ?? 'fr') === 'fr' ? clipPlan(parts.map(cleanForSpeech), PAUSE_MS) : null
+  const plan = (opts.lang ?? 'fr') === 'fr' && opts.recorded !== false ? clipPlan(parts.map(cleanForSpeech), PAUSE_MS) : null
   return plan ? sayClips(plan, opts, () => sayByDevice(parts, opts)) : sayByDevice(parts, opts)
 }
 
