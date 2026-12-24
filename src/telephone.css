@@ -228,9 +228,7 @@
   }
   .play-screen .choices:has(.kind-cz-place) {
     --cz-u: min(1.25rem, (100vw - 12rem) / 30);
-    grid-auto-columns: auto;
-    justify-content: center;
-    max-width: 100%;
+    max-width: none !important; /* le train entier, pas la largeur des cartes carrées */
     gap: 0.4rem;
   }
   .kind-cz-place {

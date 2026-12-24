@@ -41,7 +41,7 @@ const lessons = [
     ['🌸 printemps', '☀️ été', '🍂 automne', '⛄ hiver'],
     [
       '🌷 les_tulipes_fleurissent_après_le_froid 0',
-      '🐣 les_arbres_retrouvent_leurs_feuilles 0',
+      '🌳 les_arbres_retrouvent_leurs_feuilles 0',
       '🏖️ les_grandes_vacances_en_juillet 1',
       '🌞 les_journées_les_plus_longues 1',
       '🍁 les_feuilles_des_chênes_tombent 2',
@@ -164,7 +164,8 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
         prompt + ' ' + names(item) + '.',
         picture(image),
         answers[index],
-        answers,
+        // Une surprise peut aussi rendre content : jamais les deux réponses ensemble.
+        id === 'emotions' && index === '4' ? answers.slice(1) : answers,
         Math.min(answers.length, 6, 2 + Math.floor(l / 2)),
         (a) => a.split(' ')[0] + '<small>' + names(a) + '</small>',
       )
@@ -178,9 +179,10 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
   ),
 )
 
+// Un émoji suivi d'une feuille (assemblage) est un dessin à nous : l'œuf et la chrysalide du papillon (src/dessins).
 const timelines = [
   ['graine', 'La petite graine', '🌱', ['🌰 graine', '🌱 pousse', '🌿 plante', '🌼 fleur', '🍎 fruit']],
-  ['cycle', 'Les transformations', '🦋', ['🥚 œuf', '🐛 chenille', '🟤 chrysalide', '🦋 papillon']],
+  ['cycle', 'Les transformations', '🦋', ['🥚‍🍃 œuf', '🐛 chenille', '🐛‍🍃 chrysalide', '🦋 papillon']],
   [
     'journee',
     'Ma journée',
@@ -194,6 +196,9 @@ const timelines = [
     ['L lundi', 'M mardi', 'Me mercredi', 'J jeudi', 'V vendredi', 'S samedi', 'D dimanche'],
   ],
 ]
+// Une couleur par jour : l'enfant qui ne lit pas reconnaît la carte, et la voix dit le jour.
+const DAY_COLORS = { lundi: '#e5484d', mardi: '#f08a24', mercredi: '#d9a400', jeudi: '#2f9e55', vendredi: '#1c8fd6', samedi: '#7a5af0', dimanche: '#d9489b' }
+const day = (name) => `<b class="day" style="--day:${DAY_COLORS[name]}">${name}</b>`
 // D'autres suites pour les mêmes jeux : on retrouve l'idée, pas la réponse apprise par cœur.
 const MORE_STEPS = {
   graine: [
@@ -223,20 +228,21 @@ for (const [id, title, icon, original] of timelines) {
         const list = pick([original, ...(MORE_STEPS[id] ?? [])])
         const start = rand(0, list.length - 2)
         const n = Math.min(list.length, 2 + Math.floor((l - 1) / 2))
-        const show = (s) => (id === 'semaine' ? names(s) : s.split(' ')[0])
+        const show = (s) => (id === 'semaine' ? day(names(s)) : s.split(' ')[0])
         if (l <= 6) {
           const part = sample(list, n).sort((a, b) => list.indexOf(a) - list.indexOf(b))
           const order = part.map(show)
           const q = sequence(
             part.join(''),
             'Remets les étapes dans l’ordre.',
-            icon,
+            '', // pas de dessin au-dessus : il montrerait une étape, ou une autre histoire
             order,
             [],
             l % 2 && n > 2 ? 1 : 0,
             (x) => names(part[order.indexOf(x)]),
           )
-          q.speech += ' | ' + part.map(names).join(' | ')
+          // Les noms dans l'ordre des cartes mélangées, jamais dans le bon ordre : ce serait dire la réponse.
+          q.speech += ' | ' + q.names.join(' | ')
           return q
         }
         const before = l >= 9

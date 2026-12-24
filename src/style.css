@@ -2096,7 +2096,9 @@
     fill: #d63a3f;
   }
   .bars {
-    --u: clamp(2rem, 4.8vw, 3.2rem);
+    /* La plus longue barre (--max cases) tient toujours à côté du prénom. */
+    --fit: calc((100vw - 10.5rem) / var(--max, 10));
+    --u: min(clamp(2rem, 4.8vw, 3.2rem), var(--fit));
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
@@ -2126,7 +2128,7 @@
   }
   /* Jusqu'à 20 : des cases plus petites pour que la barre tienne sur la tablette. */
   .bars-big {
-    --u: clamp(1.2rem, 3.2vw, 2.25rem);
+    --u: min(clamp(1.2rem, 3.2vw, 2.25rem), var(--fit));
   }
   .bars-big .bar-seg {
     height: clamp(2.3rem, 6vh, 3rem);
@@ -4493,8 +4495,9 @@ html[data-nav='back']::view-transition-new(screen) {
   .choices:has(.kind-cz-place) {
     grid-template-columns: auto;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    max-width: 60rem;
+    grid-auto-columns: auto;
+    width: max-content;
+    max-width: none;
   }
   .kind-cz,
   .kind-cz-place {
@@ -4506,7 +4509,8 @@ html[data-nav='back']::view-transition-new(screen) {
     padding: 0.8rem 1rem;
   }
   .kind-cz-place {
-    padding: 0.6rem 0.2rem;
+    min-width: 5rem;
+    padding: 0.6rem 0.5rem;
   }
   .choices:has(.kind-cz) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4514,14 +4518,20 @@ html[data-nav='back']::view-transition-new(screen) {
   }
   @media (max-width: 560px) {
     .choices:has(.kind-cz) {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .cz-zone:has(.cz-train),
-    .choices:has(.kind-cz-place) {
+    .cz-zone:has(.cz-train) {
       --cz-u: min(1.25rem, (100vw - 6rem) / 22);
     }
+    /* Chaque carte a la largeur de sa réglette, et au moins celle d'un doigt. */
     .choices:has(.kind-cz-place) {
+      --cz-u: min(1.25rem, 100vw / 36);
       gap: 0.25rem;
+    }
+    .kind-cz-place {
+      min-width: 46px;
+      padding-inline: 0.2rem;
+      min-height: 5rem;
     }
   }
   .kind-swatch {

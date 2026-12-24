@@ -124,12 +124,13 @@ const SAFETY = {
 
 // ——— Les mois de l'année ———
 export const MONTHS = [
-  ['👑', 'janvier'], ['🥞', 'février'], ['🌱', 'mars'], ['🐣', 'avril'], ['💐', 'mai'], ['🎶', 'juin'],
-  ['🎆', 'juillet'], ['🏖️', 'août'], ['🎒', 'septembre'], ['🎃', 'octobre'], ['🍂', 'novembre'], ['🎄', 'décembre'],
+  ['👑', 'janvier'], ['🥞', 'février'], ['🌱', 'mars'], ['🐣', 'avril'], ['🍓', 'mai'], ['🎶', 'juin'],
+  ['🌻', 'juillet'], ['🏖️', 'août'], ['🎒', 'septembre'], ['🎃', 'octobre'], ['🍂', 'novembre'], ['🎄', 'décembre'],
 ]
+// Jamais le dessin du mois lui-même : l'enfant associerait deux images pareilles sans penser au mois.
 const EVENTS = [
-  ['🎅', 'Noël', 11], ['🎒', 'la rentrée des classes', 8], ['🎆', 'le feu d’artifice de la fête nationale', 6], ['👑', 'le premier jour de l’année', 0],
-  ['🎶', 'la fête de la musique', 5], ['👻', 'la nuit d’Halloween', 9], ['🌱', 'le premier jour du printemps', 2], ['💐', 'le brin de muguet', 4], ['🕯️', 'la Chandeleur et ses crêpes', 1],
+  ['🎅', 'Noël', 11], ['🏫', 'la rentrée des classes', 8], ['🎆', 'le feu d’artifice de la fête nationale', 6], ['🎉', 'le premier jour de l’année', 0],
+  ['🎸', 'la fête de la musique', 5], ['👻', 'la nuit d’Halloween', 9], ['🌷', 'le premier jour du printemps', 2], ['💐', 'le brin de muguet', 4], ['🕯️', 'la Chandeleur et ses crêpes', 1],
 ]
 function months(l) {
   if (l <= 3) {

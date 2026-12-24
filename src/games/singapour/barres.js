@@ -121,13 +121,15 @@ export default {
       success = `${kid.n} en a ${nb(answer, t.f)} de plus : ${b} et encore ${answer}, ça fait ${a} !`
     }
 
+    const longest = level <= 2 || level === 6 ? a + b : level === 3 || level === 7 ? a + answer : level === 4 ? answer : level === 10 ? b : a
     return {
       key: `${level}:${a}:${b ?? ''}:${answer}`,
       kind: 'number',
       prompt: speech.replace(' | ', ' '),
       speech,
       again,
-      visual: `<div class="bars ${big ? 'bars-big' : ''}">${rows}</div>`,
+      // --max : la plus longue barre, pour que toutes tiennent dans la largeur de l'écran.
+      visual: `<div class="bars ${big ? 'bars-big' : ''}" style="--max:${longest}">${rows}</div>`,
       choices: numberChoices(answer, level >= 3 ? 4 : 3, 1, big ? 30 : 10, 2).map((v) => ({ value: v, label: String(v) })),
       answer,
       success,
