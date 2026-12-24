@@ -372,3 +372,6 @@ dessin libre reste juste après « annuler ».
 
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.
+
+`python tests/telechargement.py`, après `npm run build` (il sert `dist/` lui-même, au ralenti), vérifie la barre
+de téléchargement : elle avance jusqu'au bout pendant qu'on joue, et ne revient pas quand tout est gardé.
