@@ -196,7 +196,7 @@ la prononciation anglaise. Sans cette voix, Pirouette donne un indice en frança
   lettre commence le mot… tortue ? ».
 - Chaque jeu a **10 niveaux**, affichés en étoiles (deux rangées de 5) : les cinq premiers
   suivent le programme de grande section, les cinq suivants sont des défis pour aller plus loin.
-  Le niveau monte après 4 bonnes réponses sur 5 du premier coup, et redescend discrètement
+  Le niveau monte après deux parties de suite à 4 bonnes réponses sur 5 du premier coup, et redescend discrètement
   si l'enfant peine. Dans l'atelier, il monte toutes les deux activités terminées.
   Les parents peuvent aussi choisir le niveau de chaque jeu.
 - Pas d'échec : après deux erreurs, la bonne réponse se met à clignoter.
@@ -396,6 +396,12 @@ dessin libre reste juste après « annuler ».
 
 `python tests/nouveaux_jeux.py`, dans les mêmes conditions, vérifie que les jeux ajoutés le 24/12/2026 tiennent à
 l'écran, et joue vraiment du doigt : labyrinthe, sudoku, boulier, décor et piano.
+
+`python tests/guide.py`, dans les mêmes conditions, vérifie que la carte brille quand la voix la nomme et que
+« Montre-moi » joue un autre exemple, puis rend la question de l'enfant.
+
+`python tests/toucher.py`, dans les mêmes conditions, vérifie que chaque bouton répond au toucher (un rond de
+lumière et un petit bruit, un seul).
 
 `python tests/tailles.py`, dans les mêmes conditions, vérifie que les réglettes à choisir sont à l'échelle
 du modèle, que les barres sont entières et que les dessins d'anglais remplissent leur carte.

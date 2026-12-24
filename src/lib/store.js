@@ -124,7 +124,8 @@ export const store = {
 
   /**
    * Fin d'une partie : ajoute les étoiles et adapte le niveau.
-   * Monte d'un niveau si presque tout est réussi du premier coup,
+   * Monte d'un niveau après deux parties de suite presque toutes réussies du premier coup
+   * (une seule peut être de la chance : beaucoup de jeux commencent avec deux réponses),
    * redescend discrètement si l'enfant a eu beaucoup de mal.
    * Renvoie +1, 0 ou -1.
    */
@@ -139,8 +140,10 @@ export const store = {
       this.save()
       return 0
     }
-    if (firstTryCount >= total - 1 && g.level < maxLevel) {
+    g.streak = firstTryCount >= total - 1 ? (g.streak ?? 0) + 1 : 0
+    if (g.streak >= 2 && g.level < maxLevel) {
       g.level++
+      g.streak = 0
       g.best = Math.max(g.best ?? 1, g.level)
       change = 1
     } else if (!assisted && firstTryCount <= 2 && g.level > 1) {
