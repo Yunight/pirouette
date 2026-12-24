@@ -51,21 +51,22 @@ with sync_playwright() as pw:
             p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
             check(f"accueil {w}×{h}, dernier jeu", controls)
             assert p.locator(".home-worlds .world-card").count() == 8
-            # La mission est ce qu'on voit en premier : chaque jeu est plus grand qu'un monde.
-            assert p.evaluate("document.querySelector('.mission-game').offsetHeight > document.querySelector('.home-worlds a').offsetHeight"), (w, h)
+            # Les mondes ont la première place ; la mission reste une petite barre.
+            assert p.evaluate("document.querySelector('.home-worlds').offsetHeight > 5 * document.querySelector('.mission').offsetHeight"), (w, h)
 
-        # Trois jeux proposés par monde, puis toute la liste, qu'on retrouve en sortant d'un jeu.
-        p.evaluate("location.hash = '#/monde/lettres'")
-        p.locator(".is-picks").wait_for()
-        assert p.locator(".game-tile").count() == 3
-        check("trois jeux proposés", ".game-tile, .all-games")
-        p.locator("[data-all]").click()
-        assert p.locator(".game-tile").count() == 22
-        p.locator(".game-tile").first.click()
-        p.locator(".game-tile").first.wait_for(state="detached")
-        p.evaluate("location.hash = '#/monde/lettres'")
+        # Un monde ouvre directement tous ses jeux ; « Je manipule » change d'onglet sans changer d'écran.
+        p.locator("[data-world='lettres']").click()
         p.locator(".game-tile").first.wait_for()
         assert p.locator(".game-tile").count() == 22
+        check("les lettres", ".game-tile")
+        p.locator("a[href='#/']").first.click()
+        p.locator("[data-world='methodes']").click()
+        for name in ["je-compte", "je-calcule", "je-compare", "je-cherche"]:
+            p.locator(f"[href='#/monde/{name}']").click()
+            p.locator(f".theme-tab.is-on[href='#/monde/{name}']").wait_for()
+            check(name, ".game-tile, .theme-tab")
+        p.go_back()
+        p.locator(".home").wait_for()
 
         # Deux grandes réponses en anglais, puis dix réglettes et les pièces du puzzle.
         for game in ["en-nombres", "en-couleurs", "en-animaux", "en-fruits", "escalier", "puzzle",

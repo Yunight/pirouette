@@ -44,7 +44,7 @@ it('révise les erreurs puis espace les réussites', () => {
   expect(g.concepts[0]).toMatchObject({ tries:2,hits:1 })
 })
 
-import { mission, picks } from '../src/lib/shortcuts.js'
+import { mission } from '../src/lib/shortcuts.js'
 it('conserve les trois activités de la journée après une réussite',()=>{
   const disk=new Map()
   const storage={getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v)}
@@ -52,16 +52,4 @@ it('conserve les trois activités de la journée après une réussite',()=>{
   const games={ rimes:{concepts:[{due:1}]} }
   expect(mission(games,date,storage)[0].game.id).toBe('rimes')
   expect(mission({rimes:{completedAt:+date}},date,storage)[0].done).toBe(true)
-})
-
-it('propose trois jeux : à réviser d’abord, déjà faits en dernier, et d’autres le lendemain', () => {
-  const list = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id }))
-  const today = new Date(2026, 11, 24, 10)
-  const ids = (games, date = today) => picks(list, games, date).map((g) => g.id)
-  const first = ids({})
-  expect(new Set(first).size).toBe(3)
-  expect(ids({}, new Date(2026, 11, 25, 10))).not.toEqual(first)
-  expect(ids({ [first[0]]: { completedAt: +today } })).not.toContain(first[0])
-  const other = list.find((g) => !first.includes(g.id)).id
-  expect(ids({ [other]: { concepts: [{ due: +today - 1 }] } })[0]).toBe(other)
 })

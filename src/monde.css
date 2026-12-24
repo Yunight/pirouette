@@ -14,7 +14,7 @@
 :root[data-world='logique'] { --zenith: initial; --air: #eedcff; --hill: #dcc1fb; --hill-2: #c9a4f5; --deep: #7a3fd0; --shade: 78 32 130; }
 :root:is([data-world='anglais'], [data-world='kumon']) { --zenith: initial; --air: #d3eaff; --hill: #b5d7ff; --hill-2: #92c2fb; --deep: #1f62c4; --shade: 18 62 128; }
 :root[data-world='chinois'] { --zenith: initial; --air: #ffe2db; --hill: #ffc5b8; --hill-2: #ffa997; --deep: #c22f3f; --shade: 130 30 34; }
-:root:is([data-world='singapour'], [data-world='montessori'], [data-world='methodes']) { --zenith: initial; --air: #d2f4ec; --hill: #a9e4d6; --hill-2: #85d3c1; --deep: #147a6c; --shade: 10 82 74; }
+:root:is([data-world='singapour'], [data-world='montessori']) { --zenith: initial; --air: #d2f4ec; --hill: #a9e4d6; --hill-2: #85d3c1; --deep: #147a6c; --shade: 10 82 74; }
 :root:is([data-world='cuisenaire'], [data-world='je-compare']) { --zenith: initial; --air: #ffdceb; --hill: #ffbfd8; --hill-2: #ffa2c6; --deep: #c22c68; --shade: 128 24 70; }
 :root:is([data-world='freinet'], [data-world='je-cherche']) { --zenith: initial; --air: #f9e8d6; --hill: #ebcdac; --hill-2: #dcb488; --deep: #8e5424; --shade: 98 54 18; }
 :root:is([data-world='mhm'], [data-world='je-calcule']) { --zenith: initial; --air: #e2ddff; --hill: #c9bdff; --hill-2: #b09ffa; --deep: #6541da; --shade: 56 36 134; }
@@ -232,7 +232,7 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
 .tile-level-bar { background: color-mix(in srgb, var(--hill) 55%, #fff); box-shadow: inset 0 2px 2px rgb(var(--shade) / .16); }
 .tile-level-bar::before { background: linear-gradient(#ffdf6b, #ffb71e); }
 .tile-badge { background: color-mix(in srgb, var(--air) 80%, #fff); color: var(--deep); }
-.dock-btn, .all-games, .album-tab:not(.is-on), .garden, .alert, .gallery-tab:not(.is-on), .gallery-item, .zh-chip, .zh-key {
+.dock-btn, .mission, .theme-tab:not(.is-on), .album-tab:not(.is-on), .garden, .alert, .gallery-tab:not(.is-on), .gallery-item, .zh-chip, .zh-key {
   box-shadow: var(--lift);
 }
 .album-tab.is-on { background: linear-gradient(#8f6cf6, #6a45d8); box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), 0 5px 0 #4a2fa6, 0 14px 18px -6px rgb(var(--shade) / .4); }

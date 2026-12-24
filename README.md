@@ -82,7 +82,7 @@ qu'on voit : 👥 les ombres, 🧩 le petit sudoku (3 × 3 puis 4 × 4, jamais b
 **Les méthodes**
 
 Sur l'accueil, la carte « Je manipule » range leurs 28 jeux par ce qu'on y fait : je compte, je calcule,
-je compare, j'écris et je cherche (`THEMES`, `src/games/index.js`). Le nom des sept méthodes reste dans
+je compare, j'écris et je cherche, quatre onglets d'un même écran (`THEMES`, `src/games/index.js`). Le nom des sept méthodes reste dans
 l'espace parents. Chacune reprend l'esprit d'une
 pédagogie (ce sont des jeux *inspirés de* ces méthodes, pas leur matériel officiel) et suit le
 programme de grande section de 2026 (BO n°19 du 7 mai 2026) : niveaux 1 à 5 pour l'attendu de GS,
@@ -366,9 +366,8 @@ Le mode auto reprend le niveau enregistré. Changer de niveau recommence la sér
 Les activités libres sans niveaux restent accessibles directement. Les deux derniers
 paliers proposent des défis facultatifs, parfois au-delà de la grande section.
 
-La mission, au centre de l'accueil, propose un jeu de langage, un jeu mathématique et un jeu de logique par jour.
-Dans un monde de plus de 9 jeux, Pirouette en propose trois (`picks`, `src/lib/shortcuts.js`) ; les autres sont
-derrière « Tous les jeux ». Le cœur « J'aime ce jeu » est à la fin d'une partie.
+La mission, une petite barre en bas de l'accueil, propose un jeu de langage, un jeu mathématique et un jeu de logique par jour.
+Le cœur « J'aime ce jeu » est à la fin d'une partie.
 Les erreurs de phonologie, de lettres et de calcul alimentent des révisions ciblées
 lorsque la notion revient au niveau en cours. Les intervalles après réussite sont
 de 1, 3 puis 7 jours. Les statistiques restent locales et figurent dans les exports.

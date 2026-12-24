@@ -56,7 +56,7 @@ const NOT_SAID_ANYMORE = [
 export const homePhrases = () =>
   parts([
     ...NOT_SAID_ANYMORE,
-    ...['views/home.js', 'views/world.js', 'views/methodes.js', 'views/welcome.js'].flatMap(written),
+    ...['views/home.js', 'views/world.js', 'views/welcome.js'].flatMap(written),
     'Coucou !', "À quoi on joue aujourd'hui ?", 'Choisis un monde !', 'Tu as déjà joué à', 'On essaie encore ensemble ?',
     ...Object.values(WORLDS).map((w) => w.speech),
     ...GAMES.map((g) => `${g.title}.`),
