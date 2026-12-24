@@ -2,7 +2,11 @@
 
     python3 scripts/dessins/decouper.py planche.png 4 🐶 🍎 🤖 …
 
+    python3 scripts/dessins/decouper.py --vignettes planche.png 4 compter rimes …
+
 Le nombre est celui des colonnes. Les émojis suivent l'ordre de la planche, ligne par ligne.
+Avec --vignettes, ce sont les images des jeux : un nom par dessin (l'identifiant du jeu), dans src/vignettes.
+Un nom « - » saute sa case.
 Le fond est soit transparent (les halos légers sont effacés), soit magenta uni.
 Il faut Pillow, numpy et scipy.
 """
@@ -15,7 +19,7 @@ from scipy import ndimage
 
 TAILLE = 192  # pixels : net jusqu'à 96 px sur un écran de tablette, et léger
 MARGE = 0.04  # autour du dessin, comme les Fluent Emoji
-SORTIE = Path(__file__).resolve().parents[2] / 'src' / 'dessins'
+SRC = Path(__file__).resolve().parents[2] / 'src'
 
 
 def nom(emoji):
@@ -40,7 +44,8 @@ def detourer(image):
     return rgb, a
 
 
-def decouper(planche, colonnes, emojis):
+def decouper(planche, colonnes, emojis, vignettes=False):
+    sortie, taille = (SRC / 'vignettes', 256) if vignettes else (SRC / 'dessins', TAILLE)
     rgb, a = detourer(Image.open(planche))
     lignes = -(-len(emojis) // colonnes)
     h, w = a.shape
@@ -52,24 +57,30 @@ def decouper(planche, colonnes, emojis):
     for i, (t, (y, x)) in enumerate(zip(tailles, centres), 1):
         if t >= 40:
             cases.setdefault(int(y * lignes / h) * colonnes + int(x * colonnes / w), []).append(i)
-    SORTIE.mkdir(exist_ok=True)
+    sortie.mkdir(exist_ok=True)
     total = 0
     for k, emoji in enumerate(emojis):
+        if emoji == '-':
+            continue
         if k not in cases:
             sys.exit(f'case vide : {emoji}')
         masque = ndimage.binary_dilation(np.isin(morceaux, cases[k]), iterations=2)
         ys, xs = np.nonzero(masque)
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         cote = int(max(y1 - y0, x1 - x0) * (1 + 2 * MARGE))
-        carre = np.zeros((cote, cote, 4), np.uint8)
-        dy, dx = (cote - (y1 - y0)) // 2, (cote - (x1 - x0)) // 2
+        # Une vignette toute en largeur garde sa forme : la tuile l'affiche alors plus grande.
+        haut, large = (y1 - y0, x1 - x0) if vignettes else (cote, cote)
+        carre = np.zeros((haut, large, 4), np.uint8)
+        dy, dx = (haut - (y1 - y0)) // 2, (large - (x1 - x0)) // 2
         alpha = (a * masque)[y0:y1, x0:x1]
         carre[dy:dy + y1 - y0, dx:dx + x1 - x0] = np.dstack([rgb[y0:y1, x0:x1], alpha * 255]).round().astype(np.uint8)
-        f = SORTIE / nom(emoji)
-        Image.fromarray(carre).resize((TAILLE, TAILLE), Image.LANCZOS).save(f, quality=82, method=6)
+        f = sortie / (f'{emoji}.webp' if vignettes else nom(emoji))
+        Image.fromarray(carre).resize((round(taille * large / max(haut, large)), round(taille * haut / max(haut, large))), Image.LANCZOS).save(f, quality=82, method=6)
         total += f.stat().st_size
     print(f'{len(emojis)} dessins, {total / 1024:.0f} ko')
 
 
 if __name__ == '__main__':
-    decouper(sys.argv[1], int(sys.argv[2]), sys.argv[3:])
+    vignettes = '--vignettes' in sys.argv
+    planche, colonnes, *noms = [x for x in sys.argv[1:] if x != '--vignettes']
+    decouper(planche, int(colonnes), noms, vignettes)

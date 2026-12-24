@@ -1,4 +1,5 @@
 // Modes découverte : l'abécédaire et la file des nombres jusqu'à 30.
+import { gameIcon } from '../data/vignettes.js'
 import { ABC_WORDS, ALPHABET, LETTER_NAMES } from '../data/letters.js'
 import { say, sayVerses, stopSpeech } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
@@ -18,7 +19,7 @@ export function renderExplore(app, game) {
     <div class="screen">
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
-        <h1 class="world-heading">${game.icon} ${game.title}</h1>
+        <h1 class="world-heading">${gameIcon(game)} ${game.title}</h1>
         <button type="button" class="btn btn-primary btn-lg rounded-full shadow-pop" data-chant>${chantLabel}</button>
       </header>
       <section class="detail-card" data-detail>

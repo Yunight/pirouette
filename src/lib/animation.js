@@ -34,8 +34,10 @@ export function travel(from, to, duration = 0.34) {
   if (!from || !to || calm()) return
   const a = from.getBoundingClientRect()
   const b = to.getBoundingClientRect()
-  const x = a.left - b.left + (a.width - b.width) / 2
-  const y = a.top - b.top + (a.height - b.height) / 2
+  // Dans une scène agrandie (lib/fit.js), un pixel du dessin en vaut plusieurs à l'écran.
+  const zoom = to.currentCSSZoom || 1
+  const x = (a.left - b.left + (a.width - b.width) / 2) / zoom
+  const y = (a.top - b.top + (a.height - b.height) / 2) / zoom
   gesture(to, [`translate(${x}px, ${y}px) scale(.85)`, 'translate(0px, 0px) scale(1)'], duration)
 }
 

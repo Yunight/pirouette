@@ -130,7 +130,7 @@ function magicSyllables(l) {
 // ——— Je lis ———
 const SUBJECTS = [['papa', '👨'], ['le lama', '🦙'], ['le koala', '🐨'], ['le pirate', '🏴‍☠️']]
 const THINGS = [['une moto', '🏍️'], ['un vélo', '🚲'], ['une tomate', '🍅'], ['un kiwi', '🥝'], ['une tulipe', '🌷'], ['un piano', '🎹']]
-const written = (text) => `<span class="read-word">${text}</span>`
+const written = (text) => `<span class="read-word" style="--len:${text.length}">${text}</span>`
 
 function read(l) {
   if (l <= 4) {

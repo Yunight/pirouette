@@ -170,6 +170,9 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
       )
       q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
       q.success = names(q.answer)
+      // À l'écran, la situation se détache de la question ; la voix garde sa phrase d'un seul souffle.
+      const text = names(item)
+      q.prompt = `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
       return q
     },
   ),
@@ -199,7 +202,7 @@ const MORE_STEPS = {
   ],
   cycle: [
     ['🥚 œuf', '🐣 éclosion', '🐥 poussin', '🐔 poule'],
-    ['👶 bébé', '🧒 enfant', '🧑 adulte', '👵 personne_âgée'],
+    ['👶 bébé', '👧 enfant', '👩 adulte', '👵 personne_âgée'],
   ],
   journee: [
     ['🛁 bain', '🍲 dîner', '🪥 brossage_des_dents', '📖 histoire_du_soir', '😴 sommeil'],

@@ -1,3 +1,4 @@
+import { icon } from '../../components/icon.js'
 import { advance, samplePath, traceStar, zoomTo } from '../../components/trace-star.js'
 import { models } from '../../data/handwriting.js'
 import { LETTER_NAMES } from '../../data/letters.js'
@@ -33,7 +34,7 @@ export function renderWriting(app, game) {
       <div class="pen-desk">
         <div class="pen-nav">
           <button class="btn btn-circle bg-white" data-prev aria-label="Précédent">‹</button>
-          <button class="btn bg-white text-2xl" data-listen-letter>${letter} 🔊</button>
+          <button class="btn bg-white text-2xl" data-listen-letter>${letter} ${icon('sound')}</button>
           <button class="btn btn-circle bg-white" data-next aria-label="Suivant">›</button>
           <button class="btn btn-primary rounded-full" data-pick>Choisir</button>
         </div>

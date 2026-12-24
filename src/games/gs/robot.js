@@ -1,4 +1,5 @@
 import { game, quiz } from './kit.js'
+import { icon } from '../../components/icon.js'
 import { pick, rand, sample, shuffle, range } from '../../lib/utils.js'
 
 const moves = { '⬆️': [0, -1], '⬇️': [0, 1], '⬅️': [-1, 0], '➡️': [1, 0] }
@@ -42,16 +43,16 @@ function robot(l) {
       draw()
       const arrows = Object.keys(moves)
       const directions = ['Monter', 'Descendre', 'Aller à gauche', 'Aller à droite']
-      choices.innerHTML = `<div class="gs-row text-xl" data-plan></div><div class="gs-row robot-steps">${arrows
+      choices.innerHTML = `<div class="robot-plan" data-plan></div><div class="gs-row robot-steps">${arrows
         .map((arrow, i) => `<button class="btn btn-lg btn-circle" aria-label="${directions[i]}">${arrow}</button>`)
         .join('')}
-        ${direct ? '' : '<button class="btn btn-lg btn-circle" aria-label="Annuler la dernière flèche" data-undo>↩</button><button class="btn btn-lg btn-circle btn-primary" aria-label="Faire avancer le robot" data-go>▶</button>'}</div>`
+        ${direct ? '' : `<button class="btn btn-lg btn-circle" aria-label="Annuler la dernière flèche" data-undo>${icon('undo')}</button><button class="btn btn-lg btn-circle btn-primary" aria-label="Faire avancer le robot" data-go>${icon('play')}</button>`}</div>`
       const plan = choices.querySelector('[data-plan]')
       const go = choices.querySelector('[data-go]')
       const undo = choices.querySelector('[data-undo]')
       const update = () => {
         if (direct) return
-        plan.textContent = steps.join('') + ' · '.repeat(route.length - steps.length)
+        plan.innerHTML = route.map((_, i) => `<span>${steps[i] ?? ''}</span>`).join('')
         go.disabled = undo.disabled = steps.length === 0
         api.instruction(steps.length === route.length ? 'Touche ▶ pour faire avancer le robot.' : prompt)
       }

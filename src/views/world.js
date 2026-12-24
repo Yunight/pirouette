@@ -2,7 +2,8 @@ import { WORLDS, gamesOf } from '../games/index.js'
 import { store } from '../lib/store.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
-import { backButton, levelStars, starsBadge } from '../components/ui.js'
+import { gameIcon } from '../data/vignettes.js'
+import { backButton, levelBar, starsBadge } from '../components/ui.js'
 import { sayZh } from '../lib/zh.js'
 import { approxNote } from './studio/zh-decouverte.js'
 
@@ -28,7 +29,7 @@ export function renderWorld(app, worldId) {
           .map(
             (g) => `
           <div class="game-entry"><a href="#/jeu/${g.id}" class="game-tile ${g.tile}" data-title="${g.title}">
-            <span class="tile-pic" aria-hidden="true"><span class="cube ${g.iconIsText ? 'cube-text' : ''}">${g.icon}</span></span>
+            <span class="tile-pic" aria-hidden="true">${gameIcon(g)}</span>
             <span class="tile-label">
               <span class="tile-title">${g.title}</span>
               ${
@@ -36,7 +37,7 @@ export function renderWorld(app, worldId) {
                   ? '<span class="tile-badge">Découvrir</span>'
                   : g.studio && !g.levels
                     ? '<span class="tile-badge">Créer</span>'
-                    : levelStars(store.game(g.id).level, g.levels)
+                    : levelBar(store.game(g.id).level, g.levels)
               }
             </span>
           </a><button type="button" class="favorite-btn" data-favorite="${g.id}" aria-label="Favori · ${g.title}" aria-pressed="${favorites.has(g.id)}">♥</button></div>`,

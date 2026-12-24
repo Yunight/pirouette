@@ -301,6 +301,10 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   Les grandes images (chapitres de « Mes histoires », vignettes d'« Écoute l'histoire », carte de l'aventure)
   sont dans `src/scenes`, et s'affichent avec `sceneImage()` de `src/data/scenes.js`.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
+- **Les images des jeux** (une par jeu, sur les cartes des mondes) sont dans `src/vignettes`, sous l’identifiant du
+  jeu : `decouper.py --vignettes`. `src/data/vignettes.js` les affiche.
+- **La scène d’un jeu** (`src/scene.css`) prend la couleur de son monde ; `src/lib/fit.js` agrandit le matériel pour
+  qu’il la remplisse sans dépasser.
 - **Pirouette et ses habits** sont dessinés par Codex, en morceaux (`src/dessins/pirouette`) : corps, tête, ailes et bec
   se superposent pour qu'elle cligne des yeux, parle et batte des ailes. `scripts/dessins/mascotte.py` découpe les
   planches et décline les couleurs de plumes ; `src/data/tenues.js` dit où va chaque habit. Un nouvel habit s'ajoute à
