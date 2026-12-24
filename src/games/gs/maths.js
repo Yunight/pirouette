@@ -1,4 +1,6 @@
-import { game, picture } from './kit.js'
+import { doneButton, game } from './kit.js'
+import { vignette } from '../../data/vignettes.js'
+import { icon } from '../../components/icon.js'
 import { rand, sample, pick } from '../../lib/utils.js'
 
 const foods = { '🍅': 'tomates', '🍄': 'champignons', '🧀': 'morceaux de fromage', '🫒': 'olives' }
@@ -10,6 +12,11 @@ function order(l, money) {
   const model = money
     ? `🧸 ${a} €${b ? ' + 🎈 ' + b + ' €' : ''}`
     : icons.map((x, i) => target[i] + ' ' + x).join(' · ')
+  // Une pièce ou un ingrédient, tel qu'on le touche et tel qu'il se pose.
+  const token = (i) => (money ? vignette('piece-' + (i + 1), icons[i]) : icons[i])
+  const goods = money
+    ? [['🧸', a], ...(b ? [['🎈', b]] : [])].map(([x, price]) => `<span class="good">${x}<b class="price">${price} €</b></span>`).join('')
+    : icons.map((x, i) => `<span class="good"><b class="price">${target[i]}</b>${x}</span>`).join('')
   const prompt = money ? 'Touche les pièces pour payer.' : 'Touche les ingrédients de la recette.'
   const speech =
     prompt +
@@ -23,17 +30,17 @@ function order(l, money) {
     type: 'custom',
     prompt,
     speech,
-    visual: '<div>' + picture(model) + '<div class="gs-row text-2xl" data-bag></div></div>',
+    visual: `<div class="order ${money ? 'order-money' : 'order-food'}"><div class="goods">${goods}</div><div class="bag" data-bag></div></div>`,
     mount({ visual, choices }, api) {
       const bag = []
       const tray = visual.querySelector('[data-bag]')
       const render = () => {
-        tray.innerHTML = (money ? '👛 ' : '🍕 ') + bag.map(i => `<span>${icons[i]}</span>`).join('')
+        tray.innerHTML = bag.length ? bag.map((i) => `<span>${token(i)}</span>`).join('') : `<span class="bag-empty">${money ? '👛' : '🍕'}</span>`
       }
       render()
-      choices.innerHTML = `<div class="gs-row">${icons.map((x) => `<button class="btn btn-xl btn-secondary">${x}</button>`).join('')}
-        <button class="btn btn-lg" aria-label="Retirer le dernier">↩</button>
-        <button class="btn btn-primary btn-lg">Vérifier</button></div>`
+      choices.innerHTML = `<div class="gs-row gs-tools">${icons.map((x, i) => `<button class="btn tool" aria-label="${money ? x : foods[x]}">${token(i)}</button>`).join('')}
+        <button class="btn btn-circle btn-xl" aria-label="Retirer le dernier">${icon('undo')}</button>
+        ${doneButton('Vérifier')}</div>`
       choices.querySelectorAll('button').forEach(
         (el, i) =>
           (el.onclick = () => {
@@ -80,7 +87,7 @@ function grid(l, mirror) {
       ' Touche une case à droite pour changer sa couleur.',
     mount({ visual, choices }, api) {
       const cells = target.map(() => colors[0])
-      visual.innerHTML = `<div class="copy-grid" style="--cols:${cols}">${model
+      visual.innerHTML = `<div class="copy-grid ${mirror ? 'copy-mirror' : ''}" style="--cols:${cols};--rows:${rows}">${model
         .map((_, i) => {
           if (i % cols) return ''
           return (
@@ -90,7 +97,7 @@ function grid(l, mirror) {
               .join('') +
             cells
               .slice(i, i + cols)
-              .map((c) => `<button>${c}</button>`)
+              .map((c, k) => `<button ${k ? '' : 'class="copy-start"'}>${c}</button>`)
               .join('')
           )
         })
@@ -106,7 +113,7 @@ function grid(l, mirror) {
             api.bounce?.(b)
           }),
       )
-      choices.innerHTML = '<div class="gs-row"><button class="btn btn-lg btn-primary">Valider</button></div>'
+      choices.innerHTML = `<div class="gs-row gs-tools">${doneButton('Valider')}</div>`
       choices.querySelector('button').onclick = (e) => {
         if (api.locked()) return
         const i = target.findIndex((c, k) => cells[k] !== c)

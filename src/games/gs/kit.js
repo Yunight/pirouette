@@ -1,4 +1,5 @@
 import { shuffle, sample } from '../../lib/utils.js'
+import { icon } from '../../components/icon.js'
 import { slots, mountSequence } from '../sequence.js'
 
 export function game(world, id, title, icon, tile, skill, levels, makeQuestion) {
@@ -35,6 +36,10 @@ export function quiz(key, prompt, visual, correct, others, count, label = (x) =>
   }
 }
 
+/** Le bouton vert qui termine un exercice : le même dans tous les jeux. */
+export const doneButton = (label) =>
+  `<button type="button" class="btn btn-success btn-xl rounded-full shadow-pop text-white tool-done">${icon('check')} ${label}</button>`
+
 export const picture = (html) => `<div class="gs-picture">${html}</div>`
 
 export function sequence(key, prompt, model, order, extra = [], given = 0, speak = (x) => x) {
@@ -47,7 +52,7 @@ export function sequence(key, prompt, model, order, extra = [], given = 0, speak
     speech: prompt,
     order,
     names: cards.map((c) => c.aria), // ce que la voix dit de chaque carte (voir scripts/voix/phrases.mjs)
-    visual: `<div>${picture(model)}<div class="gs-row">${boxes}</div></div>`,
+    visual: `<div class="gs-board" style="--n:${order.length}">${picture(model)}<div class="gs-row gs-slots">${boxes}</div></div>`,
     mount(zones, api) {
       mountSequence({
         zones,

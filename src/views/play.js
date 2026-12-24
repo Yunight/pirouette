@@ -15,16 +15,19 @@ import { nb, palettes, pick, sleep, typo } from '../lib/utils.js'
 import { refresh } from '../lib/router.js'
 import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
-import { backButton, levelStars, restartAnim } from '../components/ui.js'
+import { backButton, restartAnim } from '../components/ui.js'
 import { icon } from '../components/icon.js'
 import { pokemonImage } from '../components/pokemon.js'
 import { fillReserve } from '../lib/pokemon-cache.js'
+import { fitScene } from '../lib/fit.js'
 import { enter, pop } from '../lib/motion.js'
 import { renderExplore } from './explore.js'
 import { renderStudio } from './studio/index.js'
 import { sayZh } from '../lib/zh.js'
 
 export const TOTAL = 5
+// « | » marque un silence pour la voix : il ne s'écrit pas.
+const shown = (text) => typo(text.replaceAll(' | ', ' : '))
 const PRAISES = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !']
 const OOPS = ['Oups ! Essaie encore.', 'Presque ! Encore un essai.', "Hmm, ce n'est pas ça. Essaie encore !", 'Pas tout à fait… Essaie encore !']
 
@@ -57,7 +60,7 @@ export function renderPlay(app, id) {
       <header class="topbar">
         ${backButton(`#/monde/${game.world}`)}
         <div class="dots" data-dots aria-label="Progression"></div>
-        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-full">${levelStars(round.level, game.levels)}</span><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
+        <button type="button" aria-label="Choisir le niveau" class="level-chip" data-practice="${!!store.practice}"><span class="level-short" aria-label="Niveau ${round.level} sur ${game.levels}">⭐ ${round.level}/${game.levels}</span></button>
       </header>
       <section class="mascot-row">
         <button type="button" class="mascot-wrap" data-mascot aria-label="Répéter la consigne">${mascotSvg()}</button>
@@ -84,6 +87,7 @@ export function renderPlay(app, id) {
   const choicesEl = $('[data-choices]')
   let mascot = bindMascot($('[data-mascot]'))
   const zones = { visual: visualEl, choices: choicesEl }
+  const stopFit = fitScene(visualEl, choicesEl)
   $('.play-screen').addEventListener('pointerdown', () => {
     if (current) current.interacted = true
   }, { passive: true })
@@ -122,7 +126,7 @@ export function renderPlay(app, id) {
     locked: () => !current || current.locked,
     instruction(text) {
       current.instruction = text
-      promptEl.textContent = typo(text)
+      promptEl.textContent = shown(text)
     },
     correct: (el) => onCorrect(el),
     wrong: (el, msg) => onWrong(el, msg),
@@ -165,7 +169,7 @@ export function renderPlay(app, id) {
     renderDots()
 
     const voiceOn = speechAvailable() && store.state.settings.voice
-    promptEl.innerHTML = typo(voiceOn ? q.prompt : (q.reveal ?? q.prompt))
+    promptEl.innerHTML = shown(voiceOn ? q.prompt : (q.reveal ?? q.prompt))
     visualEl.innerHTML =
       q.visual ??
       (q.listen
@@ -253,7 +257,7 @@ export function renderPlay(app, id) {
     sfx.wrong()
     mascot.mood('oops')
     const help = !message && store.mode!=="challenge" && hint(id,q)
-    if (message && q.type === 'custom') promptEl.textContent = typo(message)
+    if (message && q.type === 'custom') promptEl.textContent = shown(message)
     const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
@@ -277,6 +281,7 @@ export function renderPlay(app, id) {
   }
 
   function finish() {
+    stopFit()
     current = null
     mascot.destroy()
     renderReward(round.reward)
@@ -389,6 +394,7 @@ export function renderPlay(app, id) {
 
   return () => {
     alive = false
+    stopFit()
     timers.forEach(clearTimeout)
     mascot.destroy()
     stopSpeech()

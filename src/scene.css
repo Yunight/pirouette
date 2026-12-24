@@ -1,0 +1,332 @@
+/* ======================================================================
+   L'écran de jeu : une scène aux couleurs du monde, avec un seul grand sujet au milieu,
+   et de grandes réponses posées devant. L'enfant ne lit pas : c'est le dessin qui parle.
+   À charger après style.css et avant telephone.css.
+   ====================================================================== */
+
+/* ---------- Une couleur par monde : le ciel, la colline du fond, celle de devant ---------- */
+.play-screen { --sky: #e9e6ff; --hill: #d3ccff; --hill-2: #c2b8fb; }
+.play-screen:is(.in-nombres, .in-numicon) { --sky: #fff0d2; --hill: #ffdf9f; --hill-2: #ffd17e; }
+.play-screen.in-logique { --sky: #f3e6ff; --hill: #e0c8fb; --hill-2: #d3b4f7; }
+.play-screen.in-monde { --sky: #dcf3ff; --hill: #c3ebb4; --hill-2: #a7dd95; }
+.play-screen:is(.in-anglais, .in-kumon) { --sky: #dff0ff; --hill: #bddcff; --hill-2: #a5cefc; }
+.play-screen.in-chinois { --sky: #ffe9e4; --hill: #ffcdc2; --hill-2: #ffbaad; }
+.play-screen:is(.in-singapour, .in-montessori) { --sky: #dcf6f0; --hill: #b5e8dc; --hill-2: #9cdccd; }
+.play-screen.in-cuisenaire { --sky: #ffe6f0; --hill: #ffc9de; --hill-2: #ffb5d1; }
+.play-screen.in-freinet { --sky: #f8ebdd; --hill: #ecd2b6; --hill-2: #e2c19d; }
+.play-screen.in-mhm { --sky: #ece8ff; --hill: #d2c8ff; --hill-2: #c0b3fb; }
+
+.play-screen .visual-zone {
+  border-radius: 2.25rem;
+  padding: clamp(.6rem, 2dvh, 1.25rem);
+  background:
+    radial-gradient(ellipse 62% 48% at 88% 112%, var(--hill-2) 99%, transparent),
+    radial-gradient(ellipse 78% 44% at 18% 112%, var(--hill) 99%, transparent),
+    var(--sky);
+}
+
+/* ---------- Le sujet remplit la scène, quelle que soit la tablette ---------- */
+.play-screen .visual-zone:has(> :is(.gs-picture, .gs-board, .things, .robot-grid, .search-board, .copy-grid, .compare-pairs, .cube-board, .tangram, .order, .big-letter, .read-word, .listen-btn, .picture)) {
+  container-type: size;
+}
+.visual-zone > .gs-picture { font-size: min(58cqh, 40cqw, 15rem); line-height: 1.1; }
+.visual-zone > .gs-picture.gs-large { font-size: min(66cqh, 25cqw, 16rem); white-space: nowrap; }
+.visual-zone > .gs-picture > .scene { height: 88cqh; max-width: 90cqw; }
+/* Une ombre au sol : le sujet est posé, il ne flotte pas. */
+.visual-zone > :is(.gs-picture, .picture) .emo { filter: drop-shadow(0 .05em 0 rgb(59 42 74 / .13)); }
+.visual-zone > .big-letter { font-size: min(62cqh, 30cqw, 13rem); }
+.visual-zone > .big-word { font-size: min(48cqh, 15cqw, 9rem); }
+.visual-zone > .read-word { font-size: min(48cqh, 15cqw, 9rem, 150cqw / var(--len, 10)); white-space: nowrap; }
+.visual-zone > .big-letter .script-glyph { width: 1.1em; height: 1.1em; }
+.visual-zone > .listen-btn { width: min(68cqh, 40cqw, 13rem); }
+.listen-btn .ico { font-size: 1.1em; }
+.listen-btn.listen-word { width: auto; aspect-ratio: auto; padding: .35em .8em; font-size: 2.4rem; font-weight: 700; }
+.visual-zone > .picture > .emoji-xl { font-size: min(56cqh, 28cqw, 13rem); }
+.visual-zone > .picture:has(> .emoji-xl + *) > .emoji-xl { font-size: min(42cqh, 24cqw, 11rem); }
+
+/* Les caractères chinois : le signe d'abord, sa lecture en dessous. */
+.visual-zone > .gs-picture:has([lang='zh-CN']) { font-size: min(44cqh, 17cqw, 10rem); line-height: 1.15; }
+.visual-zone > .gs-picture [lang='zh-CN'] { display: block; font-family: var(--font-zh); font-weight: 700; color: #b3273a; }
+.visual-zone > .gs-picture [lang='zh-CN'] + small { display: block; font-size: .36em; font-weight: 600; }
+.in-chinois .visual-zone > .gs-picture:not(:has([lang])) { font-size: min(34cqh, 13cqw, 8rem); }
+
+/* Un jour ou un mois, écrit seul. */
+.visual-zone > .gs-picture:not(:has(.emo, img, svg, [lang])) { font-size: min(40cqh, 13cqw, 9rem); white-space: normal; }
+
+/* ---------- Des cases à remplir dans l'ordre ---------- */
+.gs-board {
+  --slot: min(38cqh, calc((96cqw - var(--n) * .6rem) / var(--n)), 8.5rem);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4cqh;
+}
+.gs-board .gs-picture { font-size: min(34cqh, 13cqw, 8rem); line-height: 1.1; }
+.gs-slots { gap: .6rem; flex-wrap: nowrap; }
+.gs-board .gs-slot {
+  min-width: var(--slot);
+  height: var(--slot);
+  padding: 0 .3rem;
+  border: 4px dashed #9976dc;
+  border-radius: 1.4rem;
+  font-size: calc(var(--slot) * .56);
+  font-weight: 700;
+  color: #8a63d8;
+  line-height: 1;
+}
+/* Un mot ou une syllabe, écrit en entier dans sa case. */
+.gs-board .gs-slot.is-filled:not(:has(.emo)) { font-size: calc(var(--slot) * .3); padding-inline: .5rem; color: var(--color-base-content); }
+.play-screen .gs-cards { gap: clamp(.6rem, 1.6vw, 1.1rem); }
+.play-screen .gs-cards .seq-card { min-width: clamp(4.4rem, 12dvh, 7rem); min-height: clamp(4.4rem, 15dvh, 7.5rem); font-size: clamp(1.45rem, 3.6vw, 2.3rem); padding: .4rem .9rem; }
+.play-screen .gs-cards .seq-card:has(> .emo) { font-size: clamp(2.6rem, 9.5dvh, 4.8rem); padding: .3rem; line-height: 1; }
+.play-screen .gs-cards .seq-card:has(> .emo + small) { font-size: clamp(2.2rem, 7.5dvh, 3.8rem); padding: .4rem .8rem; line-height: 1.15; }
+.play-screen .gs-cards small { display: block; font-size: clamp(1rem, 2vw, 1.3rem); }
+
+/* ---------- Les réponses illustrées : le dessin prend toute la carte ---------- */
+.play-screen .choices:has(.kind-gs) { max-width: 58rem; }
+.play-screen .choices-2:has(.kind-gs) { max-width: 40rem; }
+.play-screen .choices-3:has(.kind-gs) { max-width: 48rem; }
+.play-screen .kind-gs { container-type: inline-size; min-height: clamp(6.4rem, 25dvh, 13rem); overflow: hidden; }
+.play-screen .kind-gs > .emo { font-size: min(62cqi, 17dvh, 8.5rem); margin-block: 0; }
+.play-screen .kind-gs:has(small) > .emo { font-size: min(52cqi, 12.5dvh, 6.5rem); }
+.play-screen .kind-gs:has(.emo + .emo) { flex-direction: row; flex-wrap: wrap; align-content: center; }
+.play-screen .kind-gs > .emo:has(+ .emo), .play-screen .kind-gs > .emo + .emo { font-size: min(34cqi, 11dvh, 5.5rem); }
+.play-screen .kind-gs small { font-size: clamp(1rem, min(12cqi, 2.8dvh), 1.45rem); line-height: 1.15; }
+.play-screen .kind-gs .script-glyph { width: min(80cqi, 19dvh); }
+.play-screen .kind-gs [lang='zh-CN'] { font-family: var(--font-zh); font-size: min(34cqi, 9dvh, 4rem); }
+/* Rien sur la scène (« Mes mots », « Ma première phrase ») : les cartes prennent la place. */
+.play-screen .visual-zone:empty + .choices-zone .kind-gs { min-height: clamp(8rem, 42dvh, 19rem); }
+.play-screen .visual-zone:empty + .choices-zone .kind-gs > .emo { font-size: min(66cqi, 26dvh, 11rem); }
+.play-screen .visual-zone:empty + .choices-zone .kind-gs > .emo:has(+ .emo), .play-screen .visual-zone:empty + .choices-zone .kind-gs > .emo + .emo { font-size: min(38cqi, 20dvh, 7rem); }
+
+/* ---------- Les grilles ---------- */
+.robot-grid { gap: clamp(3px, 1cqh, 8px); width: min(92cqh, 92cqw, 30rem); }
+.robot-grid span { border-radius: 22%; font-size: calc(min(92cqh, 92cqw, 30rem) / var(--n) * .62); }
+.search-board { grid-template-columns: repeat(auto-fit, minmax(0, var(--cell))); justify-content: center; width: 100%; gap: clamp(.4rem, 1.6cqh, .8rem); --cell: min(29cqh, 16cqw, 8rem); }
+.search-board button { width: 100%; font-size: calc(var(--cell) * .68); border-radius: 1.4rem; }
+.things { display: grid; grid-template-columns: repeat(var(--n), auto); justify-content: center; gap: clamp(.4rem, 2cqh, 1rem); --cell: min(40cqh, calc(90cqw / var(--n)), 10rem); }
+.things:has(> :nth-child(6)) { --cell: min(40cqh, calc(90cqw / var(--n)), 9rem); }
+.things span { display: grid; place-items: center; width: var(--cell); aspect-ratio: 1; background: #fff; border-radius: 1.5rem; box-shadow: 0 5px 0 rgb(59 42 74 / .1); font-size: calc(var(--cell) * .66); line-height: 1; }
+
+/* Le modèle à gauche, la feuille de l'enfant à droite ; le miroir est entre les deux. */
+.copy-grid { --cell: min(calc(90cqh / var(--rows)), calc((97cqw - 3.8rem) / (2 * var(--cols))), 7rem); gap: 0; padding: .7rem; background: #fff; border-radius: 1.6rem; box-shadow: 0 6px 0 rgb(59 42 74 / .1); grid-template-columns: repeat(calc(2 * var(--cols)), auto); }
+.copy-grid :is(button, span) { width: var(--cell); font-size: calc(var(--cell) * .7); background: none; }
+.copy-grid button { border: 0; }
+.copy-grid button .emo { cursor: pointer; }
+.copy-grid .copy-start { position: relative; margin-left: 2.2rem; }
+.copy-grid .copy-start::before { content: ''; position: absolute; left: -1.2rem; top: 0; bottom: 0; border-left: 5px dashed #cfc0f3; }
+.copy-mirror .copy-start::before { border-left: 7px solid #8fd0f5; }
+
+.compare-pairs { display: grid; grid-template-columns: none; gap: clamp(.5rem, 2.5cqh, 1rem); --cell: min(38cqh, calc(88cqw / var(--n)), 9rem); }
+.compare-pairs > div { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); gap: .3rem; padding: .4rem; border-radius: 1.6rem; background: rgb(255 255 255 / .55); }
+.compare-pairs :is(span, button) { width: auto; font-size: calc(var(--cell) * .62); line-height: 1; }
+.compare-pairs button { background: #fff; border-radius: 1.2rem; box-shadow: 0 4px 0 rgb(59 42 74 / .12); cursor: pointer; }
+/* Six dessins ou plus : les deux grilles côte à côte, sur deux rangées. */
+.compare-pairs:has(> div > :nth-child(6)) { --cell: min(38cqh, calc(42cqw / var(--n)), 9rem); grid-auto-flow: column; }
+
+.tangram { width: min(94cqh, 90cqw, 30rem); overflow: visible; }
+.tangram-tray { gap: .7rem; }
+.tangram-tray .btn { width: clamp(4rem, 14dvh, 6.5rem); height: clamp(4rem, 14dvh, 6.5rem); padding: .5rem; border-radius: 1.4rem; background: #fff; border: 4px solid #fff; box-shadow: 0 5px 0 rgb(59 42 74 / .12); }
+.tangram-tray .btn.is-picked { border-color: var(--color-secondary); translate: 0 -.35rem; }
+.tangram-tray .btn:disabled { opacity: .25; }
+
+.cube-board { width: min(94cqw, 178cqh, 50rem); box-shadow: 0 6px 0 rgb(59 42 74 / .1); }
+.cube-board > div { border: 0; padding: .4rem; }
+.cube-board > div + div { border-left: 4px dashed #c9b8ef; }
+.cube-art { display: block; }
+
+/* ---------- La marchande et le restaurant : la commande, puis ce qu'on pose ---------- */
+.order { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: 1rem; width: min(96cqw, 52rem); height: 92cqh; }
+.goods { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: .6rem 1.4rem; background: #fff; border-radius: 1.6rem; box-shadow: 0 6px 0 rgb(59 42 74 / .1); font-size: min(42cqh, 14cqw, 8rem); line-height: 1; }
+.good { display: grid; justify-items: center; gap: .1em; }
+.price { font-size: .42em; padding: .1em .5em .15em; border-radius: 999px; background: #ffe39a; color: #6b4300; white-space: nowrap; }
+.order-food .goods { font-size: min(34cqh, 10cqw, 6.5rem); }
+.order-food .price { order: 2; }
+.bag { display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: .35rem; padding: .8rem; border: 4px dashed #d8a93f; border-radius: 1.6rem; background: rgb(255 251 238 / .85); font-size: min(17cqh, 7cqw, 3.4rem); line-height: 1; }
+.bag .vignette { display: block; width: 1.35em; height: 1.35em; }
+.bag-empty { font-size: 2.2em; opacity: .55; }
+
+/* ---------- Les boutons d'outils : ce qu'on touche se voit comme un objet ---------- */
+.gs-tools { gap: clamp(.6rem, 1.8vw, 1.2rem); }
+.play-screen .tool { width: clamp(4.6rem, 15dvh, 7rem); height: clamp(4.6rem, 15dvh, 7rem); padding: .4rem; border: 4px solid #fff; border-radius: 1.6rem; background: #fff; font-size: clamp(2.4rem, 8.5dvh, 4rem); box-shadow: 0 6px 0 rgb(59 42 74 / .14); }
+.tool .vignette { width: 100%; height: 100%; }
+.cube-add svg { width: 100%; height: 100%; }
+.play-screen .note-key { width: clamp(4.4rem, 17dvh, 8rem); height: clamp(4.4rem, 17dvh, 8rem); border-radius: 50%; background: #fff; border: 0; font-size: clamp(2.6rem, 10.5dvh, 5rem); box-shadow: 0 6px 0 rgb(59 42 74 / .14); }
+.note-key:disabled { opacity: 1; }
+.tool-done { padding-inline: 1.6rem; font-size: 1.5rem; }
+.bins { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 11rem)); justify-content: center; gap: clamp(.6rem, 1.8vw, 1.2rem); }
+.bin { display: grid; justify-items: center; align-content: center; gap: .3rem; min-height: clamp(6rem, 24dvh, 11rem); padding: .6rem .4rem 1rem; border: 5px solid #d99f55; border-top-width: 11px; border-radius: 1rem 1rem 2.6rem 2.6rem; background: repeating-linear-gradient(90deg, #fbe3bb 0 1.1rem, #f6d7a3 1.1rem 2.2rem); box-shadow: 0 7px 0 rgb(59 42 74 / .14); font-weight: 700; color: #6b4300; cursor: pointer; }
+.bin > span { font-size: clamp(2.4rem, 9dvh, 4.5rem); line-height: 1; }
+.bin small { font-size: clamp(1rem, 2vw, 1.35rem); }
+
+/* ---------- Revoir : un vrai bouton, pas une ligne de texte ---------- */
+.frame-again { padding: .5rem 1.4rem !important; border-radius: 999px; background: #fff; font-size: clamp(1.15rem, 2.4vw, 1.6rem) !important; font-weight: 700; box-shadow: 0 5px 0 rgb(59 42 74 / .12); }
+
+/* ---------- La barre du haut ---------- */
+.level-chip { display: inline-flex; align-items: center; min-height: 46px !important; padding-inline: .8rem; font-size: 1.15rem; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 481px) {
+  .play-screen .bubble { font-size: clamp(1.15rem, 2vw, 1.6rem); }
+  .play-screen .dot { width: 1.55rem; height: 1.55rem; }
+  @media (max-width: 1150px) {
+    .play-screen [data-guide-game] { width: 48px; height: 48px; padding: 0; font-size: 1.4rem; }
+    .play-screen [data-guide-game] span { display: none; }
+  }
+}
+
+/* ---------- Les cartes des mondes : l'image du jeu, en grand ---------- */
+.vignette { display: inline-block; object-fit: contain; pointer-events: none; }
+.world-heading .vignette { width: 1.5em; height: 1.5em; vertical-align: middle; }
+.tile-pic { position: relative; padding: .3rem; min-height: 4.6rem; overflow: hidden; }
+.tile-pic::before { content: ''; position: absolute; width: 88cqi; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .3); }
+.tile-pic > .emo { font-size: min(52cqi, 15dvh); }
+.tile-pic .vignette { position: relative; width: auto; max-width: min(80cqi, 100%); height: min(64cqi, var(--pic, 11dvh), 11rem); filter: drop-shadow(0 4px 0 rgb(59 42 74 / .18)); }
+.games-grid[data-size='s'] .tile-pic .vignette { height: min(74cqi, 34dvh, 15rem); }
+.games-grid[data-size='m'] .tile-pic .vignette { height: min(62cqi, 24dvh, 13rem); }
+.games-grid[data-size='xxl'] .tile-pic .vignette { height: min(68cqi, var(--pic, 10dvh), 9rem); }
+.tile-level { display: flex; align-items: center; gap: .3rem; width: min(78%, 8.5rem); }
+.tile-level-bar { flex: 1; height: .7rem; border-radius: 999px; background: #f3e6d2; overflow: hidden; }
+.tile-level-bar::before { content: ''; display: block; height: 100%; width: max(var(--p), .7rem); border-radius: inherit; background: var(--color-accent); }
+.tile-level .mask { width: 1.3rem; height: 1.3rem; flex: none; }
+/* Le cœur se pose sur l'image sans la couvrir : 46 px à toucher, un cœur discret à voir. */
+.favorite-btn { top: .2rem; right: .2rem; width: 46px; height: 46px; background: none; box-shadow: none; font-size: 1.5rem; }
+.favorite-btn[aria-pressed='false'] { color: rgb(59 42 74 / .28); -webkit-text-stroke: 2px #fff; }
+.favorite-btn[aria-pressed='true'] { color: #ff3d77; background: none; -webkit-text-stroke: 2px #fff; }
+@media (max-width: 560px) {
+  .tile-pic { padding-right: .3rem; }
+  .tile-pic .vignette, .games-grid[data-size] .tile-pic .vignette { height: min(60cqi, 8rem); }
+}
+.quick-game .vignette { width: 1.5em; height: 1.5em; vertical-align: middle; }
+
+/* ---------- L'aventure : la carte, puis les trois jeux de l'île choisie ---------- */
+.adventure-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; }
+.garden { display: flex; gap: .3rem; padding: .35rem .9rem; border-radius: 999px; background: linear-gradient(#e4f8d8, #c5ecb2); font-size: 1.9rem; line-height: 1.2; }
+.garden span:not(.is-won), .island-prize:not(.is-won) { filter: brightness(0); opacity: .16; }
+.adventure .island-map { width: min(100%, 62rem, 3 * 40dvh); }
+.adventure .island-map button { width: clamp(46px, 8.5vw, 5rem); aspect-ratio: 1; font-size: clamp(26px, 5.4vw, 3.2rem); line-height: 1; box-shadow: 0 5px 0 rgb(59 42 74 / .16); cursor: pointer; }
+.adventure .island-map button[aria-pressed='true'] { outline: 5px solid #fff; background: #ffe08a; }
+.adventure .island-map i { position: absolute; right: -.1em; top: -.1em; font-size: .5em; }
+.adventure .island-map span[data-owl] { width: clamp(34px, 6.5vw, 4rem); min-width: 0; min-height: 0; background: none; translate: -50% -100%; pointer-events: none; }
+.adventure .trail { display: block; }
+.island-card { display: grid; gap: .9rem; padding: 1rem 1.2rem 1.2rem; background: #fff; border-radius: 2rem; box-shadow: 0 8px 0 rgb(59 42 74 / .1); }
+.island-card[hidden] { display: none; }
+.island-about { display: flex; align-items: center; gap: 1rem; }
+.island-about > div { flex: 1; }
+.island-about h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.island-about p { font-size: 1.15rem; line-height: 1.25; }
+.island-prize { font-size: 2.8rem; line-height: 1; }
+.island-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.island-game { position: relative; display: flex; align-items: center; justify-content: center; gap: .7rem; min-height: 5.4rem; padding: .5rem .8rem; border-radius: 1.5rem; background: #fff0d9; font-size: 1.3rem; font-weight: 700; line-height: 1.15; box-shadow: 0 5px 0 rgb(59 42 74 / .1); }
+.island-game.is-won { background: #dcf7e5; }
+.island-game .vignette { width: clamp(3.6rem, 11dvh, 5.5rem); aspect-ratio: 1; }
+.island-game > .emo { font-size: 3rem; }
+.island-game i { position: absolute; right: .3rem; top: .1rem; }
+@media (max-width: 560px) {
+  .island-game { flex-direction: column; font-size: 1rem; text-align: center; padding: .5rem .3rem .7rem; gap: .3rem; }
+  .adventure-bar .btn { padding-inline: 1rem; font-size: 1rem; }
+}
+
+/* ---------- Mes histoires ---------- */
+.topbar-end { width: 3.5rem; }
+.story-books { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
+.story-page { border-radius: 2.25rem; }
+.story-text { display: grid; gap: 1.1rem; justify-items: center; }
+.story-line { font-size: clamp(1.3rem, 2.5vw, 1.75rem); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.story-play .vignette { width: 2.4rem; height: 2.4rem; }
+@media (orientation: landscape) and (min-width: 800px) {
+  .story-page { width: min(100%, 68rem); margin-block: auto; gap: 2rem; }
+  .story-page > .scene { width: min(64dvh, 46vw, 34rem); }
+}
+
+/* ---------- La bienvenue : de grands animaux ---------- */
+.welcome-card .avatar-choice { container-type: size; padding: 0; }
+.welcome-card .avatar-choice .emo { width: 82cqi; height: 82cqi; margin: 0; vertical-align: middle; }
+
+/* ---------- L'album : on devine l'ombre de l'autocollant à gagner ---------- */
+.sticker-empty { font-size: clamp(1.7rem, 4.6vw, 2.7rem); }
+.sticker-empty .emo { filter: brightness(0); opacity: .13; }
+
+/* ---------- Suite : les réponses en toutes lettres, les cartes à ranger, le robot ---------- */
+.play-screen .kind-gs:not(:has(.emo, svg, [lang])) { font-size: clamp(1rem, min(4.6vw, 8dvh), 3rem); font-weight: 700; overflow-wrap: normal; }
+.play-screen .visual-zone:has(> .big-letter) + .choices-zone .kind-gs:not(:has(.emo, svg)) { font-size: min(50cqi, 14dvh, 6.5rem); }
+.search-board:not(:has(:nth-child(7))) { --cell: min(46cqh, 17cqw, 10rem); }
+.search-board:has(:nth-child(7)):not(:has(:nth-child(11))) { --cell: min(42cqh, 17cqw, 10rem); grid-template-columns: repeat(5, var(--cell)); }
+.visual-zone > .btn:only-child { min-height: 5.5rem; padding-inline: 2.4rem; font-size: 2rem; }
+.play-screen .robot-steps { gap: clamp(.4rem, 1.4vw, 1rem); }
+.play-screen .robot-steps .btn { width: clamp(46px, 12dvh, 5.5rem); height: clamp(46px, 12dvh, 5.5rem); font-size: clamp(1.6rem, 6dvh, 2.8rem); background: #fff; box-shadow: 0 5px 0 rgb(59 42 74 / .14); }
+.play-screen .robot-steps .btn[data-go] { background: var(--color-success); color: #fff; }
+.robot-plan { display: flex; justify-content: center; gap: .4rem; margin-bottom: .6rem; }
+.robot-plan:empty { display: none; }
+.robot-plan span { display: grid; place-items: center; width: clamp(1.9rem, 6.4dvh, 3rem); aspect-ratio: 1; border-radius: .8rem; border: 3px dashed #c9b8ef; background: rgb(255 255 255 / .7); font-size: clamp(1.2rem, 4dvh, 1.9rem); line-height: 1; }
+.robot-plan span:not(:empty) { border-style: solid; background: #fff; }
+
+/* Pendant la mesure (lib/fit.js), aucune transition ne doit retarder la taille. */
+.is-fitting, .is-fitting * { transition: none !important; }
+
+/* Les barres et les pièces de puzzle restent faciles à attraper. */
+.zh-page { min-height: 46px; }
+
+/* Une hauteur fixe : sans elle, la scène ne connaît pas la sienne et son dessin disparaît (cqh = 0). */
+@media (orientation: portrait) {
+  .play-screen { height: 100dvh; }
+  .play-screen > * { flex-shrink: 0; }
+}
+
+/* Cinq ou six formes, sans dessin au-dessus : deux rangées de trois, en grand. */
+.play-screen .visual-zone:empty + .choices-zone :is(.choices-5, .choices-6):has(.kind-shape) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 34rem; }
+
+/* ---------- Téléphone debout : quatre réponses sur deux rangées, sans faire défiler ---------- */
+@media (max-width: 560px) and (orientation: portrait) {
+  .play-screen .gs-picture:not(:has(.emo, img, svg, [lang])) { font-size: min(30cqh, 15cqw); }
+  .play-screen .choices-4:has(.kind-number) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .play-screen .choices-4 .kind-number { min-height: 5.5rem; padding: .2rem; }
+  .count-zone .obj { min-width: 46px; min-height: 46px; }
+  .panier .obj { min-width: 46px; min-height: 46px; }
+  .visual-zone:has(> .gs-board) .gs-board { --slot: min(38cqh, 21cqw, 8.5rem); }
+  .gs-slots { flex-wrap: wrap; }
+  .gs-board:has(.gs-slot:nth-child(5)) { --slot: min(20cqh, 21cqw, 8.5rem); gap: 2cqh; }
+  .gs-board:has(.gs-slot:nth-child(5)) .gs-picture { font-size: min(18cqh, 13cqw); }
+  .search-board:has(:nth-child(11)) { --cell: min(17cqh, 22cqw); grid-template-columns: repeat(4, var(--cell)); }
+  .order { grid-template-columns: none; grid-template-rows: auto minmax(0, 1fr); gap: .6rem; }
+  .goods { font-size: min(24cqh, 20cqw); }
+  .bag { font-size: min(11cqh, 11cqw); }
+  .copy-grid { padding: .3rem; }
+  .copy-grid .copy-start { margin-left: 1.2rem; }
+  .copy-grid .copy-start::before { left: -.75rem; }
+  .compare-pairs:has(> div > :nth-child(6)) { --cell: min(20cqh, 88cqw / var(--n), 9rem); grid-auto-flow: row; }
+  .search-board:has(:nth-child(7)):not(:has(:nth-child(11))) { --cell: min(21cqh, 29cqw); grid-template-columns: repeat(3, var(--cell)); }
+  .choice.kind-rod, .kind-cz { min-height: 46px; }
+  .share-5 .share-plate { width: 29%; min-height: 8.5rem; }
+  .share-5 .share-pile .obj { font-size: 1.7rem; }
+  .play-screen .kind-gs { min-height: clamp(6rem, 17dvh, 11rem); }
+  .play-screen .kind-gs > .emo { font-size: min(56cqi, 11dvh, 7rem); }
+  .play-screen .kind-gs:has(small) > .emo { font-size: min(48cqi, 9dvh, 5.5rem); }
+  .play-screen .visual-zone:empty + .choices-zone .kind-gs { min-height: 27dvh; }
+  .play-screen .visual-zone:has(+ .choices-zone .kind-gs) { min-height: 6.5rem; }
+}
+
+/* ---------- Un monde entier tient sur l'écran d'une tablette ---------- */
+@media (orientation: portrait) and (min-width: 561px) {
+  .games-grid { --pic: 9.2dvh; }
+  .games-grid[data-size='m'] .tile-pic .vignette { height: min(62cqi, 15dvh); }
+  .screen:has(.zh-note) .games-grid { --pic: 6.8dvh; }
+}
+@media (orientation: landscape) and (min-width: 800px) {
+  .screen:has(.zh-note) .games-grid { --pic: 8.6dvh; }
+  .screen:has(.zh-note) .tile-pic { min-height: 4rem; }
+}
+button[data-mode] { min-height: 46px !important; }
+
+@media (max-width: 560px) {
+  .story-books { flex-wrap: nowrap; }
+  .story-books > * { padding-inline: .8rem; font-size: 1rem; line-height: 1.15; }
+  .story-page > .scene { width: min(100%, 34dvh); margin-inline: auto; }
+  .story-line { font-size: 1.2rem; }
+  .story-text { gap: .7rem; }
+}
+.play-screen .kind-gs:has(.emo + .emo) small { flex-basis: 100%; }
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) {
+  .play-screen .visual-zone:empty + .choices-zone .choices:has(.kind-gs) { max-width: 180dvh; }
+  .play-screen .visual-zone:empty + .choices-zone .kind-gs { min-height: 50dvh; }
+  .play-screen [data-guide-game] { min-height: 46px !important; }
+}

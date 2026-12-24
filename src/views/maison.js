@@ -1,3 +1,4 @@
+import { icon } from '../components/icon.js'
 import { store } from '../lib/store.js'
 import { backButton } from '../components/ui.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
@@ -52,7 +53,7 @@ export function renderHouse(app) {
       <header class="house-header">
         ${backButton('#/', 'Accueil')}
         <h1>Ma maison</h1>
-        <button class="house-help" type="button" aria-label="Écouter comment jouer" data-help>🔊</button>
+        <button class="house-help" type="button" aria-label="Écouter comment jouer" data-help>${icon('sound')}</button>
       </header>
       <div class="house-layout">
         <section class="house-preview" aria-label="La chambre de Pirouette">

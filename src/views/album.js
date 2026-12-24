@@ -1,3 +1,4 @@
+import { icon } from '../components/icon.js'
 import { STICKERS } from '../data/stickers.js'
 import { GENERATIONS, POKEMON, POKEMON_BY_ID } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
@@ -57,7 +58,7 @@ function stickerPage(owned) {
       ${STICKERS.map((s, i) =>
         owned.has(s.id)
           ? `<button type="button" class="sticker" data-id="${s.id}" style="--r:${((i * 37) % 15) - 7}deg" aria-label="${s.n}">${s.e}</button>`
-          : '<div class="sticker sticker-empty" aria-hidden="true">?</div>',
+          : `<div class="sticker sticker-empty" aria-hidden="true">${s.e}</div>`,
       ).join('')}
     </main>`
 }
@@ -121,7 +122,7 @@ function bindPokemon(app) {
       ${pokemonImage(p, 'poke-big', true)}
       <p class="poke-detail-name">${p.name}</p>
       <p class="poke-detail-num">n° ${p.id}</p>
-      <button type="button" class="btn btn-secondary btn-lg rounded-full shadow-pop" data-say-again>🔊 Encore</button>`
+      <button type="button" class="btn btn-secondary btn-lg rounded-full shadow-pop" data-say-again>${icon('sound')} Encore</button>`
     detail.querySelector('[data-say-again]').addEventListener('click', () => say(p.say))
     dialog.showModal()
     say(p.say)

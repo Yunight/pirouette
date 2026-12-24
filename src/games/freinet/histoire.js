@@ -9,7 +9,7 @@ import { mountSequence, slots } from '../sequence.js'
 export const STORIES = [
   { id: 'poussin', steps: [['🥚', "l'œuf"], ['🐣', "le poussin sort de l'œuf"], ['🐥', 'le poussin grandit'], ['🐔', "c'est une poule"]] },
   { id: 'fleur', steps: [['🌰', 'on plante une graine'], ['🌱', 'une petite pousse sort'], ['🌿', 'la plante grandit'], ['🌻', 'la fleur s’ouvre']] },
-  { id: 'grandir', steps: [['👶', 'un bébé'], ['🧒', 'un enfant'], ['🧑', 'un adulte'], ['🧓', 'une personne âgée']] },
+  { id: 'grandir', steps: [['👶', 'un bébé'], ['👧', 'un enfant'], ['👩', 'un adulte'], ['👵', 'une personne âgée']] },
   { id: 'journee', cycle: true, steps: [['🌅', 'le matin, le soleil se lève'], ['☀️', 'à midi, il est tout en haut'], ['🌇', 'le soir, il se couche'], ['🌙', 'la nuit, la lune brille']] },
   { id: 'neige', steps: [['🌨️', 'il neige'], ['⛄', 'on fait un bonhomme de neige'], ['☀️', 'le soleil revient'], ['💧', 'le bonhomme fond']] },
   { id: 'gateau', steps: [['🥚', 'on casse les œufs'], ['🥣', 'on mélange'], ['🎂', 'le gâteau est cuit'], ['🍰', 'on le mange']] },

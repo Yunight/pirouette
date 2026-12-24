@@ -8,13 +8,15 @@ const groups = {
   vêtements: ['👕', '👖', '🧦', '🧥', '👗', '🧤'],
 }
 const objects = Object.values(groups).flat()
+/** Des objets posés côte à côte, chacun sur sa carte. */
+const things = (row) => `<div class="things" style="--n:${row.length > 5 ? Math.ceil(row.length / 2) : row.length}">${row.map((x) => `<span>${x}</span>`).join('')}</div>`
 function missing(l) {
   const row = sample(objects, 3 + Math.floor(l / 2))
   const lost = pick(row)
   const q = quiz(
     row.join(''),
     'Qui a disparu ?',
-    picture(row.join(' ')),
+    things(row),
     lost,
     objects.filter((x) => !row.includes(x)),
     2 + Math.floor(l / 3),
@@ -25,13 +27,13 @@ function missing(l) {
     const panel = choices.firstElementChild
     panel.style.display = 'none'
     const hide = document.createElement('button')
-    hide.className = 'btn btn-primary btn-lg mx-auto flex'
+    hide.className = 'btn btn-primary btn-xl rounded-full shadow-pop mx-auto flex'
     hide.textContent = '🙈 Cacher'
     choices.append(hide)
     hide.onclick = () => {
       hide.remove()
       panel.style.display = ''
-      visual.innerHTML = picture(row.map((x) => (x === lost ? '❓' : x)).join(' '))
+      visual.innerHTML = things(row.map((x) => (x === lost ? '❓' : x)))
       const instruction = 'Touche l’objet qui a disparu.'
       api.instruction(instruction)
       api.say(instruction)
@@ -64,9 +66,9 @@ function rhythm(l) {
     prompt,
     speech: prompt,
     mount({ visual, choices }, api) {
-      visual.innerHTML = '<button class="btn btn-lg btn-primary">🎵 Écouter</button>'
+      visual.innerHTML = '<button class="btn btn-primary btn-xl rounded-full shadow-pop">🎵 Écouter</button>'
       const play = visual.querySelector('button')
-      choices.innerHTML = `<div class="gs-row">${palette.map((x, i) => `<button disabled class="btn btn-circle btn-xl text-3xl" aria-label="Note ${i + 1}">${x}</button>`).join('')}</div>`
+      choices.innerHTML = `<div class="gs-row gs-tools">${palette.map((x, i) => `<button disabled class="btn note-key" aria-label="Note ${i + 1}">${x}</button>`).join('')}</div>`
       const keys = [...choices.querySelectorAll('button')]
       let step = 0
       function flash(i) {
@@ -118,7 +120,7 @@ function sort(l) {
     mount({ visual, choices }, api) {
       let i = 0
       visual.innerHTML = picture(items[i])
-      choices.innerHTML = `<div class="gs-row">${names.map((n) => `<button class="btn btn-xl flex-col h-auto py-3">${groups[n][0]}<small>${n}</small></button>`).join('')}</div>`
+      choices.innerHTML = `<div class="bins" style="--n:${names.length}">${names.map((n) => `<button class="bin"><span>${groups[n][0]}</span><small>${n}</small></button>`).join('')}</div>`
       choices.querySelectorAll('button').forEach(
         (b, k) =>
           (b.onclick = () => {

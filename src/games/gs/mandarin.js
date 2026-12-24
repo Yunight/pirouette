@@ -19,7 +19,7 @@ const lessons = [
     'famille',
     'Ma famille',
     '🏠',
-    '妈妈 māma mama maman 👩|爸爸 bàba baba papa 👨|哥哥 gēge gue-gue grand-frère 👦|姐姐 jiějie djie-djie grande-sœur 👧|奶奶 nǎinai naï-naï grand-mère-paternelle 👵|爷爷 yéye yé-yé grand-père-paternel 👴',
+    '妈妈 māma mama maman 👩|爸爸 bàba baba papa 👨|哥哥 gēge gue-gue grand-frère 🧑|姐姐 jiějie djie-djie grande-sœur 👧|奶奶 nǎinai naï-naï grand-mère-paternelle 👵|爷爷 yéye yé-yé grand-père-paternel 👴',
   ],
   [
     'corps',
@@ -102,7 +102,7 @@ vocab.push(
       const q = quiz(
         zh,
         'Que faut-il acheter ?',
-        picture(zh),
+        picture(`<span lang="zh-CN">${zh}</span>`),
         fruit[k].repeat(n),
         [fruit[(k + 1) % 4].repeat(n), fruit[k].repeat(n === 1 ? 2 : n - 1), fruit[(k + 2) % 4].repeat(n)],
         Math.min(4, 2 + Math.floor(l / 3)),

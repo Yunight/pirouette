@@ -298,6 +298,10 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   couleur, ou un émoji tout neuf) garde celui de **Fluent Emoji** (Microsoft, version « plate », licence
   MIT, https://github.com/microsoft/fluentui-emoji). Pour en ajouter : une planche en grille, puis
   `scripts/dessins/decouper.py`.
+- **Les images des jeux** (une par jeu, sur les cartes des mondes) sont dans `src/vignettes`, sous l’identifiant du
+  jeu : `decouper.py --vignettes`. `src/data/vignettes.js` les affiche.
+- **La scène d’un jeu** (`src/scene.css`) prend la couleur de son monde ; `src/lib/fit.js` agrandit le matériel pour
+  qu’il la remplisse sans dépasser.
   Les grandes images (chapitres de « Mes histoires », vignettes d'« Écoute l'histoire », carte de l'aventure)
   sont dans `src/scenes`, et s'affichent avec `sceneImage()` de `src/data/scenes.js`.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).

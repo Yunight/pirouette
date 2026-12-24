@@ -1,6 +1,7 @@
 import { GAMES, WORLDS } from '../games/index.js'
 import { scoped } from '../lib/profiles.js'
 import { shortcuts, mission } from '../lib/shortcuts.js'
+import { gameIcon } from '../data/vignettes.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
@@ -93,10 +94,10 @@ export function renderHome(app) {
       </header>
 
       <nav class="quick-games" aria-label="Accès rapide">
-        ${recent ? shortcut(recent, 'Dernier jeu', '▶️') : ''}
+        ${recent ? shortcut(recent, 'Dernier jeu', gameIcon(recent)) : ''}
         <details class="daily-plan"><summary>🏆 Ma mission · ${tasks.filter((t) => t.done).length}/3</summary>
           <div class="daily-list">
-          ${tasks.map(({ game, done }) => shortcut(game, done ? 'Terminé' : 'Jouer', done ? '✅' : game.icon)).join('')}
+          ${tasks.map(({ game, done }) => shortcut(game, done ? 'Terminé' : 'Jouer', done ? '✅' : gameIcon(game))).join('')}
           </div>
         </details>
         <div class="home-dock">
@@ -116,8 +117,8 @@ export function renderHome(app) {
       </main>
       <dialog class="modal" data-shelf><form method="dialog" class="modal-box">
         <button class="btn float-right">Fermer</button><h2 class="card-title">Mes favoris</h2>
-        ${favorites.map((g) => shortcut(g, '♥', g.icon)).join('') || '<p>Touche le cœur d’un jeu pour le retrouver ici.</p>'}
-        <h2 class="card-title mt-4">Mes derniers jeux</h2>${history.map((g) => shortcut(g, 'Rejouer', g.icon)).join('')}
+        ${favorites.map((g) => shortcut(g, '♥', gameIcon(g))).join('') || '<p>Touche le cœur d’un jeu pour le retrouver ici.</p>'}
+        <h2 class="card-title mt-4">Mes derniers jeux</h2>${history.map((g) => shortcut(g, 'Rejouer', gameIcon(g))).join('')}
       </form></dialog>
     </div>`
 

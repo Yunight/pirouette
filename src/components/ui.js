@@ -9,6 +9,11 @@ export function levelStars(level, max = 3) {
   return `<span class="lvl-stars ${max > 5 ? 'lvl-stars-10' : ''}" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
 }
 
+/** Le niveau d'un jeu sur sa carte : une barre qui avance vers l'étoile, lisible même sur une petite carte. */
+export function levelBar(level, max) {
+  return `<span class="tile-level" role="img" aria-label="Niveau ${level} sur ${max}"><span class="tile-level-bar" style="--p:${Math.round((level / max) * 100)}%"></span><span class="mask mask-star-2 bg-accent"></span></span>`
+}
+
 export function backButton(href, label = 'Retour') {
   return `<a href="${href}" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" aria-label="${label}">${icon('back')}</a>`
 }

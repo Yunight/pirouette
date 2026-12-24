@@ -1,8 +1,11 @@
+import { mascotSvg } from '../components/mascot.js'
 import { bounce, travel } from '../lib/animation.js'
 import { GAMES_BY_ID } from '../games/index.js'
 import { store } from '../lib/store.js'
 import { backButton, starsBadge } from '../components/ui.js'
 import { say } from '../lib/speech.js'
+import { gameIcon } from '../data/vignettes.js'
+import { icon } from '../components/icon.js'
 
 // Le milieu de chaque île sur l'image src/scenes/carte.webp, en % : [gauche, haut].
 const SPOTS = [
@@ -29,33 +32,42 @@ export function renderAdventure(app) {
   const { games, stars } = store.state
 
   const won = (id) => games[id]?.rounds > 0
-  const garden = islands.filter((t) => t[4].every(won)).map((t) => t[3])
-  app.innerHTML = `<main class="screen">
-    <header class="topbar">${backButton('#/', 'Accueil')}<h1 class="text-xl font-bold">Mon aventure</h1>${starsBadge(stars)}</header>
-    <div class="text-center text-xl font-bold">Mon jardin · ${garden.length}/5</div>
-    <div class="gs-row"><a class="btn btn-secondary rounded-full" href="#/histoires">📖 Mes histoires</a>
-    <button class="btn rounded-full" data-break>🌿 Sans écran</button></div>
+  const done = islands.map((t) => t[4].every(won))
+  // On arrive sur la première île qui n'est pas finie.
+  const here = Math.max(0, done.indexOf(false))
+  app.innerHTML = `<main class="screen adventure">
+    <header class="topbar">${backButton('#/', 'Accueil')}<h1 class="world-heading">🗺️ Mon aventure</h1>${starsBadge(stars)}</header>
+    <div class="adventure-bar">
+      <div class="garden" role="img" aria-label="Mon jardin : ${done.filter(Boolean).length} sur 5">
+        ${islands.map((t, i) => `<span class="${done[i] ? 'is-won' : ''}">${t[3]}</span>`).join('')}
+      </div>
+      <a class="btn btn-secondary btn-lg rounded-full shadow-pop" href="#/histoires">📖 Mes histoires</a>
+      <button class="btn btn-lg rounded-full bg-white shadow-pop" data-break>🌿 Sans écran</button>
+    </div>
     <div hidden class="card bg-white p-4 text-center" data-outside><p></p><button class="btn" data-next>Une autre idée</button></div>
     <div class="island-map">
-    ${islands.map(([emoji, title, , , ids], i) => `<button data-stop="${i}" style="top:${SPOTS[i][1]}%;left:${SPOTS[i][0]}%" aria-label="${title}">${emoji}${ids.every(won) ? '✓' : ''}</button>`).join('')}
-    <span data-owl>🦉</span></div>
-    <div class="gs-picture">🏡 ${garden.map((x) => `<span class="inline-block">${x}</span>`).join(' ')} 🌳</div>
+    ${islands.map(([emoji, title, , , ids], i) => `<button data-stop="${i}" style="top:${SPOTS[i][1]}%;left:${SPOTS[i][0]}%" aria-label="${title}" aria-pressed="${i === here}">${emoji}${ids.every(won) ? '<i>✅</i>' : ''}</button>`).join('')}
+    <span data-owl style="top:${SPOTS[here][1]}%;left:${SPOTS[here][0]}%">${mascotSvg()}</span></div>
     <div class="trail">${islands
       .map(
-        ([icon, name, line, prize, ids], i) => `
-      <section class="card bg-white shadow-pop p-4 gap-3">
-        <h2 class="text-xl font-bold">${icon} ${name} <button class="btn btn-circle btn-secondary" aria-label="Écouter" data-story="${i}">🔊</button></h2>
-        <p>${line}</p>
-        ${ids.map((id) => `<a href="#/jeu/${id}" class="btn h-auto min-h-14 rounded-2xl ${won(id) ? 'bg-green-100' : 'bg-orange-100'}">${GAMES_BY_ID[id].icon} ${GAMES_BY_ID[id].title} ${won(id) ? '✅' : ''}</a>`).join('')}
-        <strong>${ids.filter(won).length}/3 · ${prize}</strong>
+        ([, name, line, prize, ids], i) => `
+      <section class="island-card" ${i === here ? '' : 'hidden'}>
+        <div class="island-about">
+          <button class="btn btn-circle btn-secondary btn-lg text-xl" aria-label="Écouter" data-story="${i}">${icon('sound')}</button>
+          <div><h2>${name}</h2><p>${line}</p></div>
+          <span class="island-prize ${done[i] ? 'is-won' : ''}" role="img" aria-label="À gagner">${prize}</span>
+        </div>
+        <div class="island-games">
+        ${ids.map((id) => `<a href="#/jeu/${id}" class="island-game ${won(id) ? 'is-won' : ''}">${gameIcon(GAMES_BY_ID[id])}<span>${GAMES_BY_ID[id].title}</span>${won(id) ? '<i>✅</i>' : ''}</a>`).join('')}
+        </div>
       </section>`,
       )
       .join('')}</div></main>`
-  app.querySelectorAll('.gs-picture span').forEach((piece, i) => bounce(piece, 0.14 * i))
+  app.querySelectorAll('.garden .is-won').forEach((piece, i) => bounce(piece, 0.14 * i))
   app.querySelectorAll('[data-story]').forEach((b) => (b.onclick = () => say(islands[b.dataset.story][2])))
   const owl = app.querySelector('[data-owl]')
   const stops = app.querySelectorAll('[data-stop]')
-  let last = 0
+  let last = here
   stops.forEach(
     (b, i) =>
       (b.onclick = () => {
@@ -64,6 +76,7 @@ export function renderAdventure(app) {
         travel(stops[last], owl, 0.55)
         last = i
         app.querySelectorAll('.trail section').forEach((el, j) => (el.hidden = j !== i))
+        stops.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
         say(islands[i][1] + '. ' + islands[i][2])
       }),
   )

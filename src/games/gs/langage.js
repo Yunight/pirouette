@@ -25,7 +25,7 @@ function rhyme(l) {
   const q = quiz(
     target,
     prompt + name(target) + ' ?',
-    picture('🏠 ' + split(target)[1]),
+    picture(split(target)[1]),
     odd ? pick(bad) : good,
     odd ? [good, other] : bad,
     odd ? 3 : [2, 2, 3, 3, 4, 4, 3, 3, 4, 5][l - 1],
@@ -120,9 +120,9 @@ function detective(l) {
       prompt +
       ' | ' +
       options.map(name).join(' | '),
-    visual: picture('🔎 ' + sound),
+    visual: `<b class="big-letter big-word">${sound}</b>`,
     mount({ choices }, api) {
-      choices.innerHTML = `<div class="gs-row gs-cards">${options.map((w) => `<button class="seq-card">${label(w)}</button>`).join('')}</div>`
+      choices.innerHTML = `<div class="gs-row seq-cards gs-cards">${options.map((w) => `<button class="seq-card">${label(w)}</button>`).join('')}</div>`
       let left = yes.length
       choices.querySelectorAll('button').forEach(
         (b, i) =>

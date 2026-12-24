@@ -5,12 +5,13 @@ import { say, stopSpeech } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { burst, celebrate } from '../../lib/fx.js'
 import { bindMascot, mascotSvg } from '../../components/mascot.js'
+import { vignette } from '../../data/vignettes.js'
 import { backButton } from '../../components/ui.js'
 import { icon } from '../../components/icon.js'
 
 /** Barre du haut : retour, titre, et ce qu'on veut à droite. */
 export function studioTop(game, { right = '', back = '', title = '' } = {}) {
-  const icon = game.iconIsText ? '' : `<span aria-hidden="true">${game.icon}</span>`
+  const icon = `<span aria-hidden="true">${vignette(game.id, game.iconIsText ? '' : game.icon)}</span>`
   return `<header class="topbar studio-top">
     <div class="studio-back">${back || backButton(`#/monde/${game.world}`)}</div>
     <h1 class="world-heading" data-title>${title || `${icon} ${game.title}`}</h1>

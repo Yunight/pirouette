@@ -1,9 +1,10 @@
-import { game, opened, quiz, sequence, picture } from './kit.js'
+import { game, opened, quiz, sequence, doneButton } from './kit.js'
 import { models } from '../../data/handwriting.js'
 import { ALPHABET, LETTER_NAMES } from '../../data/letters.js'
 import { OBJECTS } from '../../data/objects.js'
 import { pick, rand, sample, shuffle } from '../../lib/utils.js'
 import { sfx } from '../../lib/sound.js'
+import { icon } from '../../components/icon.js'
 
 const count = (l) => Math.min(5, 2 + Math.floor(l / 3))
 function glyph(c, form) {
@@ -15,7 +16,7 @@ function scripts(l) {
   const target = pick(ALPHABET)
   const from = l < 4 ? 0 : l < 7 ? 1 : 2
   const to = l <= 2 ? 1 : l <= 6 ? 2 : l % 2
-  const q = quiz(target, 'Retrouve la même lettre.', picture(glyph(target, from)), target, ALPHABET, count(l), (c) =>
+  const q = quiz(target, 'Retrouve la même lettre.', `<span class="big-letter">${glyph(target, from)}</span>`, target, ALPHABET, count(l), (c) =>
     glyph(c, to),
   )
   q.speech += ' Cherche la lettre ' + LETTER_NAMES[target]
@@ -97,7 +98,7 @@ function loto(l) {
   const q = quiz(
     emoji,
     'Écoute, puis choisis le dessin.',
-    '<button class="btn btn-xl btn-primary" data-sound>🔊 Écouter</button>',
+    `<button type="button" class="listen-btn" data-sound aria-label="Écouter">${icon('sound')}</button>`,
     emoji,
     pool.map((x) => x[0]),
     count(l),
@@ -105,14 +106,19 @@ function loto(l) {
   q.speech = 'Touche le haut-parleur au milieu. Retrouve ce bruit.'
   q.onMount = ({ visual }, api) => {
     const button = visual.querySelector('[data-sound]')
+    // Sans le son, le nom du bruit s'écrit à la place du haut-parleur.
+    const write = () => {
+      button.textContent = name
+      button.classList.add('listen-word')
+    }
     button.onclick = () => {
       if (api.locked()) return
       if (!api.sound || !sfx.sample(notes)) {
-        button.textContent = name
+        write()
         api.say(name)
       }
     }
-    if (!api.sound) button.textContent = name
+    if (!api.sound) write()
   }
   q.success = name
   q.hint = name
@@ -131,7 +137,9 @@ function differences(l) {
     prompt,
     speech: prompt,
     mount({ visual }, api) {
-      visual.innerHTML = `<div class="compare-pairs" style="--n:${n === 3 ? 3 : 4}">${row.map((x) => `<span>${x}</span>`).join('')}<hr>${row.map((x, k) => `<button>${k === i ? extra : x}</button>`).join('')}</div>`
+      visual.innerHTML = `<div class="compare-pairs" style="--n:${n > 5 ? Math.ceil(n / 2) : n}">
+        <div>${row.map((x) => `<span>${x}</span>`).join('')}</div>
+        <div>${row.map((x, k) => `<button>${k === i ? extra : x}</button>`).join('')}</div></div>`
       visual.querySelectorAll('button').forEach(
         (b, k) =>
           (b.onclick = () => {
@@ -163,13 +171,13 @@ function tangram(l) {
     speech: prompt,
     mount({ visual, choices }, api) {
       visual.innerHTML = `<svg class="tangram" viewBox="0 0 100 100">${parts.map((p, i) => `<polygon points="${p}" stroke="#fff" fill="${missing.includes(i) ? '#d8ccf5' : paints[i]}"/>`).join('')}</svg>`
-      choices.innerHTML = `<div class="gs-row">${missing.map((i) => `<button class="btn h-auto p-1" aria-label="Pièce ${i + 1}"><svg width="62" height="62" viewBox="0 0 100 100"><polygon points="${parts[i]}" fill="${paints[i]}"/></svg></button>`).join('')}</div>`
+      choices.innerHTML = `<div class="gs-row tangram-tray">${missing.map((i) => `<button class="btn" aria-label="Pièce ${i + 1}"><svg viewBox="0 0 100 100"><polygon points="${parts[i]}" fill="${paints[i]}"/></svg></button>`).join('')}</div>`
       const buttons = [...choices.querySelectorAll('button')]
       let active = 0,
         left = buttons.length
       function select(i) {
         active = i
-        buttons.forEach((b, k) => b.classList.toggle('btn-primary', i === k))
+        buttons.forEach((b, k) => b.classList.toggle('is-picked', i === k))
       }
       buttons.forEach((b, k) => {
         const poly = b.querySelector('polygon'),
@@ -197,11 +205,18 @@ function tangram(l) {
     },
   }
 }
+// Une couleur par tour : [face, dessus, côté]. Le bouton qui la construit a la même.
+const CUBES = [
+  ['#8061e9', '#c6b5ff', '#503eae'],
+  ['#f58a1f', '#ffc987', '#b85c08'],
+  ['#1fa7a0', '#8fe3dc', '#0f716c'],
+]
+const COLORS = ['violette', 'orange', 'turquoise']
 function cubes(l) {
   const n = l < 4 ? 2 : 3
   const heights = Array.from({ length: n }, () => rand(1, 2 + Math.floor(l / 3)))
   const tower = (values) =>
-    `<svg viewBox="0 0 160 160" class="cube-art">${values.map((h, i) => Array.from({ length: h }, (_, j) => `<g transform="translate(${10 + 46 * i},${124 - j * 26})"><path d="M0 0H32V26H0Z" fill="#8061e9"/><path d="M0 0L12 -8H44L32 0Z" fill="#c6b5ff"/><path d="M32 0L44 -8V18L32 26Z" fill="#503eae"/></g>`).join('')).join('')}</svg>`
+    `<svg viewBox="0 0 160 160" class="cube-art">${values.map((h, i) => Array.from({ length: h }, (_, j) => `<g transform="translate(${10 + 46 * i},${124 - j * 26})"><path d="M0 0H32V26H0Z" fill="${CUBES[i][0]}"/><path d="M0 0L12 -8H44L32 0Z" fill="${CUBES[i][1]}"/><path d="M32 0L44 -8V18L32 26Z" fill="${CUBES[i][2]}"/></g>`).join('')).join('')}</svg>`
   const prompt = 'Construis les mêmes tours. Touche le bouton de la tour pour ajouter un cube.'
   return {
     key: heights.join(),
@@ -210,10 +225,10 @@ function cubes(l) {
     speech: prompt + ' Après la plus haute tour, on repart de zéro.',
     mount({ visual, choices }, api) {
       const built = heights.map(() => 0)
-      visual.innerHTML = `<div class="cube-board">${tower(heights)}<div data-built></div></div>`
+      visual.innerHTML = `<div class="cube-board"><div>${tower(heights)}</div><div data-built></div></div>`
       const draw = () => (visual.querySelector('[data-built]').innerHTML = tower(built))
       draw()
-      choices.innerHTML = `<div class="gs-row">${built.map((_, i) => `<button class="btn btn-lg btn-secondary">+ ${i + 1}</button>`).join('')}<button class="btn btn-lg btn-primary">Valider</button></div>`
+      choices.innerHTML = `<div class="gs-row gs-tools">${built.map((_, i) => `<button class="btn tool cube-add" style="--c:${CUBES[i][0]}" aria-label="Un cube de plus sur la tour ${COLORS[i]}"><svg viewBox="-3 -11 50 40" aria-hidden="true"><path d="M0 0H32V26H0Z" fill="${CUBES[i][0]}"/><path d="M0 0L12 -8H44L32 0Z" fill="${CUBES[i][1]}"/><path d="M32 0L44 -8V18L32 26Z" fill="${CUBES[i][2]}"/><path d="M16 6V20M9 13H23" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></button>`).join('')}${doneButton('Valider')}</div>`
       choices.querySelectorAll('button').forEach(
         (b, i) =>
           (b.onclick = () => {

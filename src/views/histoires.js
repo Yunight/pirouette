@@ -4,6 +4,8 @@ import { GAMES_BY_ID } from '../games/index.js'
 import { say } from '../lib/speech.js'
 import { bounce } from '../lib/animation.js'
 import { sceneImage } from '../data/scenes.js'
+import { gameIcon } from '../data/vignettes.js'
+import { icon } from '../components/icon.js'
 
 // Chaque chapitre : [image de src/scenes, texte lu, jeu à faire pour continuer].
 export const stories = [
@@ -52,12 +54,13 @@ export function renderStories(app) {
   function paint() {
     const step = st.chapters?.[book] ?? 0
     const [scene, line, id] = stories[book][1][step]
-    app.innerHTML = `<main class="screen text-center"><header class="topbar">${backButton('#/aventure', 'Aventure')}<h1 class="font-bold text-xl">Mes histoires</h1></header>
- <nav class="gs-row">${stories.map(([title], i) => `<button class="btn ${book === i ? 'btn-secondary' : ''}" data-book="${i}">${title}</button>`).join('')}</nav>
+    app.innerHTML = `<main class="screen text-center"><header class="topbar">${backButton('#/aventure', 'Aventure')}<h1 class="world-heading">📖 Mes histoires</h1><span class="topbar-end"></span></header>
+ <nav class="story-books">${stories.map(([title], i) => `<button class="album-tab ${book === i ? 'is-on' : ''}" aria-pressed="${book === i}" data-book="${i}">${title}</button>`).join('')}</nav>
  <section class="card story-page bg-white shadow-pop p-5 gap-4 mx-auto items-center">${sceneImage(scene)}
- <div class="grid gap-4 justify-items-center"><b>${id ? `Chapitre ${step + 1} sur 5` : 'Fin de l’histoire'}</b><p class="text-xl">${line}</p>
- <button class="btn rounded-full" data-read>🔊 Écouter</button>
- ${id ? `<a class="btn btn-primary btn-lg" data-mission href="#/jeu/${id}">${GAMES_BY_ID[id].icon} ${GAMES_BY_ID[id].title}</a>` : '<button class="btn btn-primary" data-reset>Relire</button>'}</div></section></main>`
+ <div class="story-text"><div class="dots" role="img" aria-label="${id ? `Chapitre ${step + 1} sur 5` : 'Fin de l’histoire'}">${[0, 1, 2, 3, 4].map((k) => (k < step ? '<span class="dot dot-star">★</span>' : `<span class="dot ${k === step ? 'dot-current' : ''}"></span>`)).join('')}</div>
+ <p class="story-line">${line}</p>
+ <button class="btn btn-secondary btn-circle btn-xl shadow-pop text-2xl" data-read aria-label="Écouter l’histoire">${icon('sound')}</button>
+ ${id ? `<a class="btn btn-primary btn-xl rounded-full shadow-pop story-play" data-mission href="#/jeu/${id}">${gameIcon(GAMES_BY_ID[id])} ${GAMES_BY_ID[id].title}</a>` : '<button class="btn btn-primary btn-xl rounded-full shadow-pop" data-reset>Relire</button>'}</div></section></main>`
     app.querySelectorAll('[data-book]').forEach(
       (b) =>
         (b.onclick = () => {
