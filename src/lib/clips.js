@@ -29,8 +29,8 @@ export function useClips(game) {
   if (pack && store.state.settings.recordedVoice) load(pack)
 }
 
-/** Où trouver les morceaux : le paquet du jeu ouvert d'abord, puis celui de tous les écrans. */
-const packsNow = () => [pack, PACKS.partout].filter(Boolean)
+/** Où trouver les morceaux : le paquet du jeu ouvert d'abord, puis ceux de tous les écrans. */
+const packsNow = () => [pack, PACKS.accueil, PACKS.partout].filter(Boolean)
 const packWith = (key) => packsNow().find((p) => Object.hasOwn(p.index, key))
 
 /** Le fichier entier, demandé une seule fois ; un échec (pas de réseau) sera retenté à la phrase suivante. */

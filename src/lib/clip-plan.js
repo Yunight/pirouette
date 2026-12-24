@@ -13,9 +13,6 @@ export const clipKey = (text) =>
     .replace(/[,\s]+$/, '')
     .trim()
 
-/** Coupe une phrase à sa ponctuation. */
-export const splitPieces = (text) => text.split(/(?<=[.!?…:;,])\s+/).filter((p) => /[\p{L}\d]/u.test(p))
-
 /**
  * Les morceaux qui disent toute la phrase (déjà coupée à ses silences), ou null s'il en manque un :
  * on ne mélange pas deux voix dans une même phrase. has(clé) : ce morceau est-il enregistré ? Chaque morceau : { key, gap }, gap = silence avant, en ms.

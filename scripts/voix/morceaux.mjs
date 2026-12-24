@@ -8,7 +8,7 @@ import { SYLLABLES } from '../../src/data/syllables.js'
 import { HEADS, REAL, WITHOUT_FIRST, WITHOUT_LAST } from '../../src/games/gs/mots.js'
 import { clipKey } from '../../src/lib/clip-plan.js'
 import { cleanForSpeech } from '../../src/lib/speech-text.js'
-import { outsidePhrases } from './dehors.mjs'
+import { homePhrases, outsidePhrases } from './dehors.mjs'
 import { cutPhrases, worldPhrases } from './phrases.mjs'
 
 const NUMBERS = ['', '', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept']
@@ -87,7 +87,7 @@ function letterPieces() {
     'Quelle lettre se cache ?', 'Quelle lettre vient juste après la lettre :', 'Quelle lettre vient juste avant la lettre :',
     "Attention, l'alphabet est à l'envers !", 'Attention, on saute une lettre à chaque fois !',
     'Colle les morceaux.', 'Quel mot entends-tu ?', 'Les morceaux sont mélangés.', 'Quel est le mot ?',
-    'Dis…', 'Enlève au début…', 'Enlève à la fin…', 'Que reste-t-il ?', 'Prends…', 'Ajoute devant…', 'sans…', "c'est…",
+    'Dis…', 'Enlève au début…', 'Enlève à la fin…', 'Que reste-t-il ?', 'Prends…', 'Ajoute devant…', 'sans…', alone("c'est"),
     'Voici un animal rigolo, le…', "Il a le début d'un animal, et la fin d'un autre.", 'Lesquels ?',
     "c'est le début de…", 'et la fin de…',
   ].map((piece) => (typeof piece === 'string' ? { text: piece } : piece))
@@ -105,15 +105,30 @@ const once = (pieces) => {
 /** Les morceaux des six premiers jeux de lettres, écrits à la main. */
 export const letterPack = () => once([...syllablePieces(), ...letterPieces()])
 
+/** Un morceau que les jeux de lettres ont déjà s'enregistre de la même façon : les paquets partagent les fichiers. */
+const shared = (pieces) => {
+  const known = new Map(letterPack().map((p) => [p.file, p]))
+  return once(pieces).map((p) => known.get(p.file) ?? p)
+}
+
+/** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions) ou un monde. */
+export const phrasesOf = (name) =>
+  name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES)
+
 /** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
 export function worldPack(world) {
-  const texts = [...cutPhrases(world === 'partout' ? outsidePhrases() : worldPhrases(world, LETTER_GAMES)).values()].map((text) => {
+  const texts = [...cutPhrases(phrasesOf(world)).values()].map((text) => {
     const word = text.replace(/[\s.,!?…:;]+$/, '')
     if (/^\d+$/.test(word)) return { text: word, spoken: `Écoute bien ce nombre : ${word}.`, cut: true }
     // Un mot seul est dit trop vite.
     return /^\S{1,14}$/.test(word) || word.length < 9 ? alone(word) : { text }
   })
-  return once([...COMMON.map((text) => ({ text })), ...texts])
+  // Les écrans partagent leurs paquets : « partout » ne répète pas « accueil ».
+  if (world === 'accueil') return shared(texts)
+  const pieces = shared([...COMMON.map((text) => ({ text })), ...texts])
+  if (world !== 'partout') return pieces
+  const atHome = new Set(worldPack('accueil').map((p) => p.file))
+  return pieces.filter((p) => !atHome.has(p.file))
 }
 
 if (process.argv[1]?.endsWith('morceaux.mjs')) {

@@ -17,7 +17,7 @@ const defaults = () => ({
   games: {},
   coloring: {}, // coloriages en cours : { dessin: { zone: couleur } }
   studioDone: 0, // activités de l'atelier terminées (une pochette surprise toutes les 3)
-  // recordedVoice : la voix enregistrée, dans les jeux qui en ont une ; sinon, celle de l'appareil partout.
+  // recordedVoice : la voix enregistrée partout où elle sait dire la phrase ; sinon, celle de l'appareil.
   settings: { voice: true, recordedVoice: true, sound: true, rate: 0.9, voiceURI: '' },
   createdAt: Date.now(),
 })

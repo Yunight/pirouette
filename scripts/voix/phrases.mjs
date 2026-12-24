@@ -53,7 +53,7 @@ export function gamePhrases(id) {
       for (let n = 0; n < DRAWS; n++) {
         const q = game.makeQuestion(level, { recent })
         recent = [...recent, q.key ?? q.answer].slice(-4)
-        for (const text of [q.speech ?? q.prompt, q.success, q.again, hint(id, q), ...(q.names ?? [])]) {
+        for (const text of [q.speech ?? q.prompt, q.translation, q.success, q.again, hint(id, q), ...(q.names ?? [])]) {
           if (typeof text === 'string' && !phrases.has(text)) phrases.set(text, splitPauses(text).map(cleanForSpeech))
         }
       }

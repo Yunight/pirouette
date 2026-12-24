@@ -1,16 +1,15 @@
-// La voix enregistrée des jeux de lettres : elle doit savoir dire chacun de ces jeux, seule.
+// La voix enregistrée : elle doit savoir dire chaque jeu et chaque écran, seule.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { letterPack, worldPack, LETTER_GAMES } from '../scripts/voix/morceaux.mjs'
+import { letterPack, LETTER_GAMES, phrasesOf, worldPack } from '../scripts/voix/morceaux.mjs'
 import index from '../src/data/voix/lettres.json'
+import everywhere from '../src/data/voix/partout.json'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
 import { clipKey, planClips } from '../src/lib/clip-plan.js'
 import { packName, stretchSamples } from '../src/lib/clips.js'
 import { hint } from '../src/lib/hints.js'
 import { cleanForSpeech, splitPauses } from '../src/lib/speech.js'
-import { outsidePhrases } from '../scripts/voix/dehors.mjs'
-import { worldPhrases } from '../scripts/voix/phrases.mjs'
 
 const planWith = (parts, entries) => planClips(parts, 600, (key) => Object.hasOwn(entries, key))
 const plan = (text) => planWith(splitPauses(text).map(cleanForSpeech), index)
@@ -23,7 +22,7 @@ describe('les morceaux enregistrés', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, folder), 'utf8'))
 
   it('chaque jeu qui pose des questions en français a son paquet', () => {
-    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('partout')
+    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('accueil', 'partout')
     expect([...new Set(silent)].filter((name) => !packs.includes(name))).toEqual([])
   })
 
@@ -31,9 +30,9 @@ describe('les morceaux enregistrés', () => {
     it(`${name} : l’index et le fichier son correspondent à la liste`, () => {
       const pieces = name === 'lettres' ? letterPack() : worldPack(worldOf(name))
       const entries = read(name)
-      expect(Object.keys(entries)).toEqual(pieces.map((p) => clipKey(p.text)))
+      expect(Object.keys(entries).sort()).toEqual(pieces.map((p) => clipKey(p.text)).sort())
       let end = 0
-      for (const [from, to] of Object.values(entries)) {
+      for (const [from, to] of Object.values(entries).sort((a, b) => a[0] - b[0])) {
         expect(from).toBe(end)
         expect(to).toBeGreaterThan(from)
         end = to
@@ -43,8 +42,8 @@ describe('les morceaux enregistrés', () => {
 
     if (name !== 'lettres') {
       it(`${name} : toutes les phrases de ce monde sont dites par la voix enregistrée`, () => {
-        const entries = read(name)
-        const missing = (name === 'partout' ? outsidePhrases() : worldPhrases(worldOf(name), LETTER_GAMES)).filter((parts) => !planWith(parts, entries))
+        const entries = name === 'partout' ? { ...read('accueil'), ...read(name) } : read(name)
+        const missing = phrasesOf(worldOf(name)).filter((parts) => !planWith(parts, entries))
         expect(missing.slice(0, 5)).toEqual([])
       })
     }
@@ -139,15 +138,18 @@ describe('la voix enregistrée dans le navigateur', () => {
   }
   const size = (k) => index[k][1] - index[k][0]
 
-  it('dans le jeu, elle parle à la place de l’appareil ; ailleurs, non', async () => {
+  it('elle parle à la place de l’appareil, dans les jeux et ailleurs, sauf pour une phrase inconnue', async () => {
     const { say, useClips, played, spoken } = await open()
-    expect(await say('Bravo !')).toBe(true)
+    const outside = (k) => everywhere[k][1] - everywhere[k][0]
+    await say('Bravo !')
     useClips(GAMES_BY_ID.syllabes)
     expect(await say('Super ! chat, 2 syllabes !')).toBe(true)
-    expect(played).toEqual([size('super'), size('chat'), size('2 syllabes')])
     useClips(null)
     await say('Génial !')
-    expect(spoken).toEqual(['Bravo !', 'Génial !'])
+    expect(played).toEqual([outside('bravo'), size('super'), size('chat'), size('2 syllabes'), outside('génial')])
+    expect(spoken).toEqual([])
+    await say('Coucou Zébulon !')
+    expect(spoken).toEqual(['Coucou Zébulon !'])
   })
 
   it('les parents peuvent remettre la voix de l’appareil', async () => {

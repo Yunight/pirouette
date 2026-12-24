@@ -26,8 +26,7 @@ const screens = ['views/', 'views/studio/'].flatMap((dir) =>
 
 /** Les phrases à trous : les bouts qui les composent, chacun écrit comme il doit être dit. */
 const FRAGMENTS = [
-  'Tu as gagné', 'Il va dans ton album.', 'Coucou !', "À quoi on joue aujourd'hui ?", 'Choisis un monde !',
-  'Tu as déjà joué à', 'On essaie encore ensemble ?', 'Tu as', 'autocollants !', 'autocollant !', 'Touche-les pour les écouter.',
+  'Tu as gagné', 'Il va dans ton album.', 'Tu as', 'autocollants !', 'autocollant !', 'Touche-les pour les écouter.',
   'Pokémone !', 'Touche-les pour entendre leur nom.', 'comme', 'Tu as choisi',
   'Bravo ! Tu as tracé', 'Pars du point vert et attrape l’étoile !', 'Trait',
   'Un puzzle de', 'pièces !', 'pièces, sans le dessin sur le plateau !', 'Regarde bien le modèle.', 'Fais glisser chaque pièce à sa place.',
@@ -38,13 +37,22 @@ const FRAGMENTS = [
   'Bravo ! Tu sais compter jusqu’à', 'en chinois !', 'En chinois, bonjour se dit',
 ]
 
+const parts = (texts) => texts.map((text) => text.split('|').map(cleanForSpeech))
+
+/** Les premiers écrans : un petit paquet à part, pour que Pirouette parle dès l'arrivée. */
+export const homePhrases = () =>
+  parts([
+    ...['views/home.js', 'views/world.js', 'views/methodes.js', 'views/welcome.js'].flatMap(written),
+    'Coucou !', "À quoi on joue aujourd'hui ?", 'Choisis un monde !', 'Tu as déjà joué à', 'On essaie encore ensemble ?',
+    ...Object.values(WORLDS).map((w) => w.speech),
+    ...GAMES.map((g) => `${g.title}.`),
+  ])
+
 export function outsidePhrases() {
   const texts = [
     ...[...screens, 'components/coach.js', 'components/levels.js'].flatMap(written),
     ...FRAGMENTS,
-    ...Object.values(WORLDS).map((w) => w.speech),
     ...GAMES.map((g) => g.intro).filter(Boolean),
-    ...GAMES.map((g) => `${g.title}.`),
     ...Array.from({ length: 101 }, (_, n) => `${n}`), 'une', 'un',
     ...Object.values(LETTER_NAMES), ...Object.values(ABC_WORDS).map(([word]) => word),
     ...STICKERS.map((s) => `${s.n}.`),
@@ -56,5 +64,5 @@ export function outsidePhrases() {
     ...DOT_FIGURES.map((f) => `${f.name}.`),
     ...MEMORY_THEMES.flatMap((t) => [t.of, ...t.cards.map(([, name]) => name)]).map((t) => `${t}.`),
   ]
-  return [...texts.map((text) => text.split('|').map(cleanForSpeech)), ...worldPhrases('chinois'), ...worldPhrases('anglais')]
+  return [...parts(texts), ...worldPhrases('chinois'), ...worldPhrases('anglais')]
 }

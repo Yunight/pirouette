@@ -197,12 +197,12 @@ export function renderParents(app) {
               <input type="checkbox" class="toggle toggle-primary" data-set="voice" ${st.settings.voice ? 'checked' : ''} />
             </label>
             <label class="fieldset">
-              <span class="fieldset-legend">Voix des jeux</span>
+              <span class="fieldset-legend">Qui parle ?</span>
               <select class="select w-full" data-recorded>
                 <option value="on">Maîtresse · voix enregistrée</option>
                 <option value="off">Voix de l’appareil</option>
               </select>
-              <span>L’accueil, les histoires et les activités de l’atelier parlent avec la voix de l’appareil.</span>
+              <span>La Maîtresse parle dans tous les jeux et tous les écrans. Le chinois et l’anglais gardent la voix de l’appareil.</span>
             </label>
             <label class="label justify-between w-full text-base-content">
               <span>Bruitages</span>
