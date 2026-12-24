@@ -397,6 +397,9 @@ dessin libre reste juste après « annuler ».
 `python tests/nouveaux_jeux.py`, dans les mêmes conditions, vérifie que les jeux ajoutés le 24/12/2026 tiennent à
 l'écran, et joue vraiment du doigt : labyrinthe, sudoku, boulier, décor et piano.
 
+`python tests/tailles.py`, dans les mêmes conditions, vérifie que les réglettes à choisir sont à l'échelle
+du modèle, que les barres sont entières et que les dessins d'anglais remplissent leur carte.
+
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.
 

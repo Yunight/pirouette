@@ -34,6 +34,33 @@ function enlarge(el, room, min) {
   el.classList.remove('is-fitting')
 }
 
+/**
+ * Des réglettes à choisir pour un modèle : la même unité en haut et en bas, sinon on ne peut pas comparer
+ * les longueurs. On prend la plus grande qui tient dans la scène, dans les cartes et dans l'écran.
+ */
+function matchRods(el, choices, roomOf) {
+  const cards = choices.querySelector('.choices')
+  el.style.zoom = 1
+  el.classList.add('is-fitting')
+  cards.classList.add('is-fitting')
+  const pop = el.parentElement.getBoundingClientRect().width / el.parentElement.offsetWidth || 1
+  const fits = () => {
+    const r = el.getBoundingClientRect()
+    const room = roomOf()
+    if (r.width / pop > room.width + 1 || r.height / pop > room.height + 1 || overflow() >= 4) return false
+    return [...cards.children].every((b) => {
+      const s = getComputedStyle(b)
+      return b.firstElementChild.offsetWidth <= b.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1
+    })
+  }
+  for (let u = 64; u >= 10; u -= u > 30 ? 3 : 1.5) {
+    for (const x of [el, cards]) x.style.setProperty('--cz-u', `${u}px`)
+    if (fits()) break
+  }
+  el.classList.remove('is-fitting')
+  cards.classList.remove('is-fitting')
+}
+
 const overflow = () => document.documentElement.scrollHeight - innerHeight
 
 /** Des réponses sous le bord de l'écran : on les resserre, sans passer sous 46 px. */
@@ -70,12 +97,13 @@ export function fitScene(visual, choices) {
     if (visual.children.length > 1 || el.matches('.rough, :has(canvas, .trace-paper)')) return
     const box = getComputedStyle(visual)
     if (box.containerType === 'size') return
-    el.style.zoom = 1
-    const over = Math.max(0, overflow())
-    const room = {
+    const roomOf = () => ({
       width: visual.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight),
-      height: visual.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom) - over,
-    }
+      height: visual.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom) - Math.max(0, overflow()),
+    })
+    if (el.matches('.cz-zone') && choices.querySelector('.kind-cz .cz')) return matchRods(el, choices, roomOf)
+    el.style.zoom = 1
+    const room = roomOf()
     enlarge(el, room, el.querySelector('button') ? 1 : 0.6)
   }
   const refit = () => {
