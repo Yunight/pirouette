@@ -27,11 +27,16 @@ export function useClips(game) {
   if (pack && last && last !== pack) last.data = last.sounds = null
   last = pack ?? last
   if (pack && store.state.settings.recordedVoice) load(pack)
+  const foreign = PACKS[LANG_OF[game?.world]]
+  if (foreign && store.state.settings.recordedVoice) load(foreign)
 }
 
+/** L'anglais et le chinois ont chacun leur paquet, dit par une voix du pays. */
+const LANG_OF = { anglais: 'en', chinois: 'zh' }
+
 /** Où trouver les morceaux : le paquet du jeu ouvert d'abord, puis ceux de tous les écrans. */
-const packsNow = () => [pack, PACKS.accueil, PACKS.partout].filter(Boolean)
-const packWith = (key) => packsNow().find((p) => Object.hasOwn(p.index, key))
+const packsNow = (lang = 'fr') => (lang === 'fr' ? [pack, PACKS.accueil, PACKS.partout] : [PACKS[lang]]).filter(Boolean)
+const packWith = (key, lang) => packsNow(lang).find((p) => Object.hasOwn(p.index, key))
 
 /** Le fichier entier, demandé une seule fois ; un échec (pas de réseau) sera retenté à la phrase suivante. */
 function load(p) {
@@ -50,9 +55,9 @@ function load(p) {
  * Les morceaux enregistrés qui disent la phrase (voir planClips), ou null : un morceau manque,
  * ou les parents ont gardé la voix de l'appareil.
  */
-export function clipPlan(parts, pauseMs) {
+export function clipPlan(parts, pauseMs, lang) {
   if (!store.state.settings.recordedVoice) return null
-  const packs = packsNow()
+  const packs = packsNow(lang)
   return packs.length ? planClips(parts, pauseMs, (key) => packs.some((p) => Object.hasOwn(p.index, key))) : null
 }
 
@@ -60,9 +65,9 @@ export function clipPlan(parts, pauseMs) {
 export const clipTimes = (key) => packWith(key)?.index[key][2] ?? [0]
 
 /** Prépare les sons d'une phrase. Renvoie null si le fichier ou le son manque : la voix de l'appareil parlera. */
-export async function prepareClips(plan, rate) {
+export async function prepareClips(plan, rate, lang) {
   const ctx = audioContext()
-  const found = plan.map(({ key }) => ({ key, from: packWith(key) }))
+  const found = plan.map(({ key }) => ({ key, from: packWith(key, lang) }))
   if (!ctx || found.some(({ from }) => !from)) return null
   const wait = (ms) => new Promise((r) => setTimeout(r, ms, null))
   const speed = rate / CLIP_RATE

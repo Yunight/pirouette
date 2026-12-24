@@ -8,7 +8,8 @@ import { GAMES, WORLDS, gamesOf } from '../games/index.js'
 import { STICKERS } from '../data/stickers.js'
 import { POKEMON } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
-import { englishVoice, chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { englishVoice, chineseVoice, currentVoice, frenchVoices, hasNaturalVoice, say, sayEn, setVoice, speechAvailable, voiceQuality } from '../lib/speech.js'
+import { EN_HELLO } from '../games/anglais.js'
 import { sayZh } from '../lib/zh.js'
 import { ZH_HELLO } from '../data/chinese.js'
 import { escapeHtml } from '../lib/utils.js'
@@ -90,6 +91,15 @@ function chineseVoiceTip() {
   return "Ajoutez une voix chinoise (mandarin) dans les réglages de synthèse vocale de l'appareil."
 }
 
+// Avec la voix de l'appareil : ce qui dira le chinois et l'anglais.
+function deviceVoicesTip() {
+  const zh = chineseVoice()
+  return `<p class="text-base-content"><span class="font-semibold">Voix chinoise</span> (monde du chinois) :
+      ${zh ? `${escapeHtml(zh.name.replace(/^Microsoft /, ''))} ${voiceQuality(zh) === 'natural' ? '✨' : ''}` : '<span class="text-warning-content font-semibold">aucune sur cet appareil</span>'}</p>
+    ${zh ? '' : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start">${icon('lantern', 'text-xl shrink-0')}<span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`}
+    <p>Voix anglaise · ${englishVoice() ? escapeHtml(englishVoice().name) : 'aucune sur cet appareil : Pirouette dit le mot en français.'}</p>`
+}
+
 // Où trouver une voix plus fluide, selon l'appareil.
 function naturalVoiceTip() {
   const ua = navigator.userAgent
@@ -130,7 +140,6 @@ export function renderParents(app) {
   const globalRate = totals.played ? Math.round((totals.firstTry / totals.played) * 100) : 0
   const voices = frenchVoices()
   const chosen = currentVoice()
-  const zhVoice = chineseVoice()
 
   app.innerHTML = `
     <div class="screen parents gap-5">
@@ -202,7 +211,7 @@ export function renderParents(app) {
                 <option value="on">Maîtresse · voix enregistrée</option>
                 <option value="off">Voix de l’appareil</option>
               </select>
-              <span>La Maîtresse parle dans tous les jeux et tous les écrans. Le chinois et l’anglais gardent la voix de l’appareil.</span>
+              <span>La Maîtresse parle dans tous les jeux et tous les écrans. Les mots chinois et anglais ont chacun leur voix enregistrée.</span>
             </label>
             <label class="label justify-between w-full text-base-content">
               <span>Bruitages</span>
@@ -229,17 +238,9 @@ export function renderParents(app) {
             }
             <button type="button" class="btn btn-secondary" data-test>${icon('play')} Tester la voix</button>
             <div class="divider my-0"></div>
-            <p class="text-base-content"><span class="font-semibold">Voix chinoise</span> (monde du chinois) :
-              ${zhVoice ? `${escapeHtml(zhVoice.name.replace(/^Microsoft /, ''))} ${voiceQuality(zhVoice) === 'natural' ? '✨' : ''}` : '<span class="text-warning-content font-semibold">aucune sur cet appareil</span>'}</p>
-            ${
-              zhVoice
-                ? ''
-                : `<div role="alert" class="alert alert-warning alert-soft text-sm items-start">${icon('lantern', 'text-xl shrink-0')}<span>Sans voix chinoise, Pirouette lit une prononciation approchée avec la voix française. Pour la vraie prononciation : ${chineseVoiceTip()}</span></div>`
-            }
+            ${st.settings.recordedVoice ? '' : deviceVoicesTip()}
             <button type="button" class="btn btn-outline btn-secondary" data-test-zh>${icon('play')} Tester le chinois (你好)</button>
-            <div class="divider my-0"></div>
-            <p>Voix anglaise · ${englishVoice() ? escapeHtml(englishVoice().name) : 'Installez une voix anglaise dans les réglages de synthèse vocale pour écouter les mots.'}</p>
-            <button type="button" class="btn btn-outline btn-secondary" data-test-en ${englishVoice() ? '' : 'disabled'}>${icon('play')} Tester l’anglais</button>
+            <button type="button" class="btn btn-outline btn-secondary" data-test-en>${icon('play')} Tester l’anglais</button>
           </div>
         </section>
       </div>
@@ -311,7 +312,10 @@ export function renderParents(app) {
   }
   const recorded = $('[data-recorded]')
   recorded.value = st.settings.recordedVoice ? 'on' : 'off'
-  recorded.onchange = () => store.updateSettings({ recordedVoice: recorded.value === 'on' })
+  recorded.onchange = () => {
+    store.updateSettings({ recordedVoice: recorded.value === 'on' })
+    renderParents(app)
+  }
   $('[data-name]').addEventListener('input', (e) => store.updateProfile({ name: e.target.value.trim() }))
   bindAvatarGrid(app, (avatar) => store.updateProfile({ avatar }))
 
@@ -327,7 +331,7 @@ export function renderParents(app) {
     say('Bonjour ! Je suis Pirouette.')
   })
   $('[data-test]').addEventListener('click', () => say('Bonjour ! Je suis Pirouette, la petite chouette. On apprend en s’amusant !'))
-  $('[data-test-en]').addEventListener('click', () => say('Hello! Can you find the cat?', { lang: 'en', rate: 0.8 }))
+  $('[data-test-en]').addEventListener('click', () => sayEn(EN_HELLO))
   $('[data-test-zh]').addEventListener('click', () => sayZh(ZH_HELLO))
 
   app.querySelectorAll('[data-level]').forEach((sel) =>

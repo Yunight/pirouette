@@ -112,6 +112,13 @@ export const currentVoice = () => chosen
 export const hasNaturalVoice = () => voices.some((v) => voiceQuality(v) === 'natural')
 export const englishVoice = () => enVoices.find((v) => !isOnline(v)) ??
   (onlineDown || globalThis.navigator?.onLine === false ? null : enVoices[0] ?? null)
+/** Dit un mot anglais ; sans enregistrement ni voix anglaise, dit plutôt sa traduction, s'il y en a une. */
+export const sayEn = (text, { translation, interrupt = true } = {}) =>
+  say(text, {
+    lang: 'en',
+    interrupt,
+    byDevice: () => (englishVoice() || !translation ? say(text, { lang: 'en', rate: 0.8, interrupt, recorded: false }) : say(translation, { interrupt })),
+  })
 /** La voix chinoise utilisée (la meilleure de l'appareil), ou null. */
 export const chineseVoice = () => zhVoices[0] ?? null
 export const hasChineseVoice = () => zhVoices.length > 0
@@ -151,24 +158,26 @@ export function pause(ms = PAUSE_MS) {
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée, ou si la voix est éteinte ou absente.
  * Chaque « | » du texte devient un petit silence (PAUSE_MS). recorded: false garde la voix de l'appareil.
+ * byDevice() : ce que fait l'appareil à la place, quand la phrase n'est pas enregistrée.
  * onPart(i) : la partie i (entre deux « | ») commence.
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
   // Un jeu qui a une voix enregistrée : une seule voix du début à la fin de la phrase.
-  const plan = (opts.lang ?? 'fr') === 'fr' && opts.recorded !== false ? clipPlan(parts.map(cleanForSpeech), PAUSE_MS) : null
-  return plan ? sayClips(plan, opts, () => sayByDevice(parts, opts)) : sayByDevice(parts, opts)
+  const plan = opts.recorded !== false ? clipPlan(parts.map(cleanForSpeech), PAUSE_MS, opts.lang) : null
+  const byDevice = opts.byDevice ?? (() => sayByDevice(parts, opts))
+  return plan ? sayClips(plan, opts, byDevice) : byDevice()
 }
 
 /**
  * La voix enregistrée dit la phrase ; si le fichier ou le son manque, fallback() la fait dire par l'appareil.
  * Une vitesse demandée par le jeu ne compte pas : les syllabes sont déjà enregistrées lentement.
  */
-async function sayClips(plan, { interrupt = true, onStart, onClip, onPart }, fallback) {
+async function sayClips(plan, { interrupt = true, lang, onStart, onClip, onPart }, fallback) {
   if (!store.state.settings.voice || globalThis.document?.hidden) return false
   if (interrupt) stopSpeech()
   const mine = epoch
-  const sounds = await prepareClips(plan, store.state.settings.rate ?? CLIP_RATE)
+  const sounds = await prepareClips(plan, store.state.settings.rate ?? CLIP_RATE, lang)
   if (mine !== epoch) return false
   if (!sounds) return fallback()
   setTalking(1)

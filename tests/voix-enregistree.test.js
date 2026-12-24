@@ -3,6 +3,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { letterPack, LETTER_GAMES, phrasesOf, worldPack } from '../scripts/voix/morceaux.mjs'
 import index from '../src/data/voix/lettres.json'
+import en from '../src/data/voix/en.json'
+import zh from '../src/data/voix/zh.json'
 import everywhere from '../src/data/voix/partout.json'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
@@ -22,8 +24,8 @@ describe('les morceaux enregistrés', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, folder), 'utf8'))
 
   it('chaque jeu qui pose des questions en français a son paquet', () => {
-    const silent = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('accueil', 'partout')
-    expect([...new Set(silent)].filter((name) => !packs.includes(name))).toEqual([])
+    const withPack = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('accueil', 'partout', 'en', 'zh')
+    expect([...new Set(withPack)].filter((name) => !packs.includes(name))).toEqual([])
   })
 
   for (const name of packs) {
@@ -154,12 +156,25 @@ describe('la voix enregistrée dans le navigateur', () => {
     expect(spoken).toEqual(['Coucou Zébulon !'])
   })
 
-  it('un mot chinois approché reste dit par l’appareil, même s’il ressemble à un morceau', async () => {
-    const { played, spoken } = await open()
-    const { sayZh } = await import('../src/lib/zh.js')
+  it('un mot chinois ou anglais est dit par la voix enregistrée, sans voix de ce pays sur l’appareil', async () => {
+    const { sayEn, played, spoken } = await open()
+    const { sayZh, zhApproximate } = await import('../src/lib/zh.js')
+    expect(zhApproximate()).toBe(false)
+    expect(await sayZh({ approx: 'i', zh: '一' })).toBe(true)
+    expect(await sayEn('cat', { translation: 'Cherche le chat.' })).toBe(true)
+    expect(played).toEqual([zh.一, en.cat].map(([from, to]) => to - from))
+    expect(spoken).toEqual([])
+  })
+
+  it('avec la voix de l’appareil : une prononciation approchée, et la traduction du mot anglais', async () => {
+    const { sayEn, played, spoken } = await open()
+    const { store } = await import('../src/lib/store.js')
+    const { sayZh, zhApproximate } = await import('../src/lib/zh.js')
+    store.updateSettings({ recordedVoice: false })
+    expect(zhApproximate()).toBe(true)
     await sayZh({ approx: 'i', zh: '一' })
-    expect(everywhere).toHaveProperty('i')
-    expect(spoken).toEqual(['i'])
+    await sayEn('cat', { translation: 'Cherche le chat.' })
+    expect(spoken).toEqual(['i', 'Cherche le chat.'])
     expect(played).toEqual([])
   })
 

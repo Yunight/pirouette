@@ -31,8 +31,11 @@ def level(sound):
 
 
 def trim(sound):
-    loud = np.flatnonzero(level(sound) > 0.02 * np.abs(sound).max())
-    start, end = max(0, loud[0] - 4) * FRAME, (loud[-1] + 9) * FRAME
+    # L'anglais finit souvent par un souffle très faible (« cake », « milk ») : il faut le garder.
+    faint = target.name == "en"
+    lv, peak = level(sound), np.abs(sound).max()
+    first, last = np.flatnonzero(lv > (0.01 if faint else 0.02) * peak)[0], np.flatnonzero(lv > (0.004 if faint else 0.02) * peak)[-1]
+    start, end = max(0, first - 4) * FRAME, (last + 9) * FRAME
     sound = sound[start:end].copy()
     fade = np.linspace(0, 1, FRAME)
     sound[:FRAME] *= fade
@@ -52,9 +55,21 @@ def last_word(sound):
             gaps.append((i - start, i))
             start = None
     # Le « : » donne le plus long silence, dans la deuxième moitié.
-    length, end = max(g for g in gaps if g[1] > len(quiet) * 0.35)
+    length, end = max(g for g in gaps if g[1] > len(quiet) * (0.5 if target.name == "en" else 0.35))
     assert length >= 10, "pas de silence avant le mot"
     return sound[max(0, end - 4) * FRAME:]
+
+
+def slower(sound, letters):
+    """Une langue nouvelle s'écoute lentement : au moins 0,1 s par lettre latine, 0,35 s par caractère chinois."""
+    wanted = letters * (0.35 if target.name == "zh" else 0.1)
+    tempo = max(0.75, min(1, len(sound) / RATE / wanted))
+    if tempo > 0.97:
+        return sound
+    out = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.3f}", "-f", "f32le", "-"],
+        input=sound.astype(np.float32).tobytes(), stdout=subprocess.PIPE, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
 
 
 def even(sound):
@@ -91,7 +106,8 @@ for piece in pieces:
     sound, rate = sf.read(folder / piece["file"])
     assert rate == RATE
     try:
-        sound = even(trim(last_word(sound) if piece.get("cut") else sound))
+        sound = trim(last_word(sound) if piece.get("cut") else sound)
+        sound = even(slower(sound, len(piece["text"])) if target.name in ("en", "zh") else sound)
     except (AssertionError, ValueError) as error:
         print(f"À refaire : {piece['file']} {piece['text']} : {error}")
         failed = True
