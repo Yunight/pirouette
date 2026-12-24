@@ -9,11 +9,19 @@ let shown = null
 // Les écrans ouverts depuis l'accueil jusqu'à celui-ci. Chaque page de l'historique garde les siens
 // (history.state) : on les retrouve après un geste « retour » ou un rechargement.
 let trail = []
+let worldOf = () => ''
 let leaving = 0 // l'heure du dernier départ, tant que l'écran suivant n'est pas là
 
 // Profondeur d'un écran : accueil (0), les méthodes, l'album ou les parents (1), un monde (2), un jeu (3).
 // On glisse vers la gauche en avançant, vers la droite en revenant.
 const depth = (hash) => (hash.startsWith('#/jeu/') ? 3 : hash.startsWith('#/monde/') ? 2 : hash === '#/' ? 0 : 1)
+
+/** Le décor derrière l'écran prend les couleurs du monde où l'on est (src/monde.css). */
+function paint(hash) {
+  const [, kind, id] = hash.split('/')
+  const world = kind === 'monde' ? id : kind === 'jeu' ? worldOf(id) : kind
+  document.documentElement.dataset.world = world || 'accueil'
+}
 
 export function defineRoute(pattern, view) {
   routes.push([pattern, view])
@@ -71,6 +79,7 @@ function show(hash, arrive) {
     const m = hash.match(re)
     if (m) {
       window.scrollTo(0, 0)
+      paint(hash)
       cleanup = view(app, ...m.slice(1)) || null
       if (arrive) enter(app)
       return
@@ -79,8 +88,10 @@ function show(hash, arrive) {
   location.hash = '#/'
 }
 
-export function startRouter(root) {
+/** world : le monde d'un jeu, d'après son nom. */
+export function startRouter(root, world = worldOf) {
   app = root
+  worldOf = world
   window.addEventListener('hashchange', refresh)
   root.addEventListener('click', (e) => {
     const link = e.target.closest('a[href^="#/"]')

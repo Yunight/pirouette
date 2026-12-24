@@ -9,6 +9,7 @@ import '@fontsource-variable/fredoka'
 import './style.css'
 import './scene.css'
 import './paysage.css'
+import './monde.css'
 import './telephone.css'
 
 import { store } from './lib/store.js'
@@ -22,6 +23,7 @@ import { startEmoji } from './lib/emoji.js'
 import { icon } from './components/icon.js'
 import { mascotSvg, bindMascot } from './components/mascot.js'
 import { landscape } from './components/landscape.js'
+import { GAMES_BY_ID } from './games/index.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
 import { renderMethodes } from './views/methodes.js'
@@ -42,6 +44,8 @@ defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)
 defineRoute(/^#\/parents$/, renderParents)
 
 const app = document.getElementById('app')
+// Le décor, derrière tous les écrans : il reste en place, seules ses couleurs changent.
+document.body.insertAdjacentHTML('afterbegin', landscape({ backdrop: true }))
 installMotion()
 installPress()
 // Les émojis deviennent des dessins Fluent, les mêmes sur toutes les tablettes.
@@ -78,7 +82,7 @@ function splash() {
       if (!profile.name && !profile.skipped) history.replaceState(null, '', '#/bienvenue')
       const opening = app.querySelector('.splash')
       if (!calm()) document.body.append(opening)
-      startRouter(app)
+      startRouter(app, (id) => GAMES_BY_ID[id]?.world)
       enterLandscape(opening)
       // Sur iPad, la toute première phrase doit partir pendant le toucher.
       unlockSpeech()
