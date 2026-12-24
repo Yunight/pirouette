@@ -3,9 +3,9 @@ import { collect, emojiKey, fluentDrawing, isEmoji, usedEmoji } from '../scripts
 
 describe('les émojis dessinés (Fluent Emoji)', () => {
   it('chaque émoji de l’appli a son dessin', () => {
-    const { drawings, missing } = collect()
+    const { own, drawings, missing } = collect()
     expect(missing).toEqual([])
-    expect(Object.keys(drawings).length).toBeGreaterThan(300)
+    expect(Object.keys(own).length + Object.keys(drawings).length).toBeGreaterThan(300)
     for (const [viewBox, body] of Object.values(drawings)) {
       expect(viewBox).toMatch(/^0 0 \d+ \d+$/)
       expect(body).toMatch(/^<(g|path|defs|circle|ellipse|rect)/)
