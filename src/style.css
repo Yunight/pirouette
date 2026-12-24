@@ -137,6 +137,23 @@
       translate 0.12s ease,
       box-shadow 0.12s ease;
   }
+  /* Le toucher : un rond de lumière sous le doigt (lib/motion.js). */
+  .touch-ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483647;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 226 122 / 0.35) 0 50%, #ffb703 53% 62%, #fff 64% 68%, transparent 70%);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  /* « Moins d'animations » : rien ne bouge, mais la touche change de teinte. */
+  [data-motion='calm'] :is(button, a[href]):active {
+    opacity: 0.7;
+  }
   .shadow-pop:active {
     translate: 0 4px;
     box-shadow:
@@ -552,6 +569,13 @@
   .choice.is-dim {
     opacity: 0.35 !important;
     scale: 0.94;
+  }
+  /* La voix dit le nom de cette carte. */
+  .is-said {
+    outline: 6px solid #ffb703;
+    outline-offset: 3px;
+    scale: 1.06;
+    z-index: 2;
   }
   .choice.is-hint {
     border-color: var(--color-accent);

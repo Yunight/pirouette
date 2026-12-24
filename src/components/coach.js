@@ -1,6 +1,6 @@
 import { say } from '../lib/speech.js'
 import { hint } from '../lib/hints.js'
-import { travel } from '../lib/animation.js'
+import { calm, travel } from '../lib/animation.js'
 
 const patterns = {
   robot: ['🤖', '➡️', '▶', '⭐', 'Choisis une flèche puis appuie sur le triangle pour avancer.'],
@@ -11,6 +11,28 @@ const patterns = {
   musique: ['🔴', '🔵', '🔴', '🔵', 'Écoute, puis touche les mêmes couleurs dans le même ordre.'],
   disparu: ['🦊', '🐻', '🙈', '🐻', 'Regarde les objets, cache-les puis retrouve celui qui a disparu.'],
   cahier: ['🟢', '✍️', '→', '✓', 'Pars du point vert. Suis le modèle avec ton doigt.'],
+}
+
+/** Un jeu dont le geste a sa propre explication (robot, panier…). */
+export const hasGestures = (game) => Object.hasOwn(patterns, game.id)
+
+/** La main de Pirouette va toucher la carte `to` ; la promesse finit quand elle l'a touchée. */
+export async function handTouches(root, to) {
+  const hand = document.createElement('span')
+  hand.className = 'demo-hand'
+  hand.textContent = '☝️'
+  hand.setAttribute('aria-hidden', 'true')
+  root.append(hand)
+  const card = to.getBoundingClientRect()
+  const at = (x, y, scale = 1) => `translate(${x}px, ${y}px) scale(${scale})`
+  const [x, y] = [card.left + card.width / 2 - hand.offsetWidth / 2, card.top + card.height * 0.55]
+  hand.style.transform = at(x, y)
+  if (calm()) await new Promise((r) => setTimeout(r, 900))
+  else {
+    const from = at(innerWidth / 2, innerHeight)
+    await hand.animate({ transform: [from, at(x, y), at(x, y), at(x, y - 12, 0.86)], offset: [0, 0.65, 0.85, 1] }, { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {})
+  }
+  return hand
 }
 
 export function demo(root, game, q) {
@@ -36,8 +58,7 @@ export function demo(root, game, q) {
   for (const step of steps) {
     const card = document.createElement('span')
     card.className = 'gs-slot'
-    if (choice && !order && !pattern) card.innerHTML = step
-    else card.textContent = step
+    card.innerHTML = step
     area.append(card)
   }
   root.append(box)

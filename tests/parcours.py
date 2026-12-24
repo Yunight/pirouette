@@ -74,7 +74,8 @@ with sync_playwright() as pw:
     page.context.set_offline(False)
     saved = state(page)
     game = saved["games"]["comparer"]
-    assert game["rounds"] == 1 and game["level"] == 2 and saved["stars"] == 5
+    # Une partie réussie ne suffit pas pour monter : il en faut deux de suite.
+    assert game["rounds"] == 1 and game["level"] == 1 and game["streak"] == 1 and saved["stars"] == 5
     assert len(saved["stickers"]) == len(saved["pokemon"]) == 1
     assert not errors, errors
     page.goto(URL + "#/")

@@ -151,6 +151,7 @@ export function pause(ms = PAUSE_MS) {
  * Dit un texte. Renvoie une promesse résolue à la fin de la phrase :
  * true si elle a été dite jusqu'au bout, false si elle a été coupée, ou si la voix est éteinte ou absente.
  * Chaque « | » du texte devient un petit silence (PAUSE_MS). recorded: false garde la voix de l'appareil.
+ * onPart(i) : la partie i (entre deux « | ») commence.
  */
 export function say(text, opts = {}) {
   const parts = splitPauses(text)
@@ -163,7 +164,7 @@ export function say(text, opts = {}) {
  * La voix enregistrée dit la phrase ; si le fichier ou le son manque, fallback() la fait dire par l'appareil.
  * Une vitesse demandée par le jeu ne compte pas : les syllabes sont déjà enregistrées lentement.
  */
-async function sayClips(plan, { interrupt = true, onStart, onClip }, fallback) {
+async function sayClips(plan, { interrupt = true, onStart, onClip, onPart }, fallback) {
   if (!store.state.settings.voice || globalThis.document?.hidden) return false
   if (interrupt) stopSpeech()
   const mine = epoch
@@ -172,10 +173,11 @@ async function sayClips(plan, { interrupt = true, onStart, onClip }, fallback) {
   if (!sounds) return fallback()
   setTalking(1)
   onStart?.()
-  for (const [i, { gap }] of plan.entries()) {
+  for (const [i, { gap, part }] of plan.entries()) {
     if (gap && !(await pause(gap))) return false
     talkListeners.forEach((fn) => fn(true, 'word'))
     onClip?.(i)
+    if (part !== plan[i - 1]?.part) onPart?.(part)
     await playClip(sounds[i])
     if (mine !== epoch) return false
   }
@@ -184,14 +186,18 @@ async function sayClips(plan, { interrupt = true, onStart, onClip }, fallback) {
 }
 
 function sayByDevice(parts, opts) {
-  if (parts.length < 2) return sayOne(parts[0] ?? '', opts)
+  const starting = (i) => () => {
+    if (!i) opts.onStart?.()
+    opts.onPart?.(i)
+  }
+  if (parts.length < 2) return sayOne(parts[0] ?? '', { ...opts, onStart: starting(0) })
   return (async () => {
     // Le premier morceau coupe ce qui se disait ; si la phrase commence par un silence, on le coupe aussi.
     if (!parts[0]) stopSpeech()
-    let ended = parts[0] ? await sayOne(parts[0], opts) : canSpeak()
-    for (const part of parts.slice(1)) {
+    let ended = parts[0] ? await sayOne(parts[0], { ...opts, onStart: starting(0) }) : canSpeak()
+    for (const [i, part] of parts.slice(1).entries()) {
       if (!ended || !(await pause())) return false
-      if (part) ended = await sayOne(part, { ...opts, interrupt: false, onStart: undefined })
+      if (part) ended = await sayOne(part, { ...opts, interrupt: false, onStart: starting(i + 1) })
     }
     return ended
   })()

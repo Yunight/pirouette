@@ -5,6 +5,7 @@
 import { animate, stagger } from 'motion'
 
 import { calm } from './animation.js'
+import { tapSound } from './sound.js'
 export { calm }
 
 /** Ressort vif, sans rebond : la carte s'enfonce dès que le doigt la touche. */
@@ -70,18 +71,41 @@ export function pop(el, from = 0.85) {
 const PRESSABLE = 'button, a[href], .choice, [data-press]'
 const SKIP = '.obj, .piece, .pot, [data-no-press], [disabled]'
 
+/**
+ * Un rond de lumière sous le doigt : même un toucher très bref se voit.
+ * Seulement transform et opacity, et l'élément disparaît aussitôt : rien à recalculer pour la tablette.
+ */
+function ripple({ clientX, clientY }, el) {
+  const ring = document.createElement('span')
+  ring.className = 'touch-ring'
+  ring.setAttribute('aria-hidden', 'true')
+  // Une fenêtre ouverte passe devant toute la page : le rond doit y être aussi.
+  ;(el.closest('dialog[open]') ?? document.body).append(ring)
+  const at = `translate(${clientX}px, ${clientY}px) translate(-50%, -50%)`
+  const light = ring.animate(
+    [{ transform: `${at} scale(.35)`, opacity: 1 }, { transform: `${at} scale(.9)`, opacity: 0.9, offset: 0.55 }, { transform: `${at} scale(1)`, opacity: 0 }],
+    { duration: 420, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'both' },
+  )
+  const done = () => ring.remove()
+  light.finished.then(done, done)
+}
+
 /** À appeler une fois : un seul écouteur pour toute l'appli. */
 export function installPress() {
   if (typeof document === 'undefined') return
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (calm() || (e.pointerType === 'mouse' && e.button !== 0)) return
+      if (e.pointerType === 'mouse' && e.button !== 0) return
       const el = e.target.closest(PRESSABLE)
-      if (!el || el.matches(SKIP)) return
+      if (!el || el.matches('[data-no-press], [disabled]') || calm()) return
+      ripple(e, el)
+      // Un tout petit « toc » dans les doigts (Android ; l'iPad n'a pas de vibreur).
+      if (e.pointerType === 'touch') navigator.vibrate?.(8)
+      if (el.matches(SKIP)) return
       // Le départ est écrit : sans lui, Motion part d'une taille nulle, le bouton disparaît sous le doigt
       // et, sur une tablette lente, le toucher tombe à côté.
-      animate(el, { transform: [pose(), pose(0.96)] }, PRESS)
+      animate(el, { transform: [pose(), pose(0.93)] }, PRESS)
       const up = () => {
         el.removeEventListener('pointerup', up)
         el.removeEventListener('pointercancel', up)
@@ -94,4 +118,10 @@ export function installPress() {
     },
     { passive: true },
   )
+  // Après les écouteurs du bouton : si le jeu a déjà fait son bruit, on n'en ajoute pas.
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.(PRESSABLE)
+    // Le piano joue sa note dès le contact.
+    if (el && !el.matches('[data-no-press], [disabled], .piano-key')) tapSound(e)
+  })
 }

@@ -106,7 +106,12 @@ function mallet(freq, start = 0, { gain = 0.16, long = 0.5, bright = 0.3 } = {})
   }
 }
 
-const on = () => store.state.settings.sound
+const on = () => {
+  lastSound = performance.now()
+  return store.state.settings.sound
+}
+/** Le moment du dernier bruitage demandé (voir tapSound). */
+let lastSound = -Infinity
 
 export const sfx = {
   sample(notes) {
@@ -170,4 +175,9 @@ export const sfx = {
     if (!on()) return
     ;[783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093].forEach((f, i) => mallet(f, i * 0.05, { gain: 0.08, long: 0.6, bright: 0.6 }))
   },
+}
+
+/** Chaque bouton touché fait un petit bruit, sauf si son propre bruitage vient de partir. */
+export function tapSound(event) {
+  if (lastSound < event.timeStamp) sfx.tap()
 }

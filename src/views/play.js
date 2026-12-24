@@ -1,5 +1,5 @@
 import {finishChapter} from './histoires.js'
-import { demo } from '../components/coach.js'
+import { demo, handTouches, hasGestures } from '../components/coach.js'
 import { bounce, calm, illustrate, lively, rewards, travel } from '../lib/animation.js'
 import { hint } from '../lib/hints.js'
 import { concept, reviewTarget } from '../lib/review.js'
@@ -26,6 +26,8 @@ import { enter, pop } from '../lib/motion.js'
 import { renderExplore } from './explore.js'
 import { renderStudio } from './studio/index.js'
 import { sayZh } from '../lib/zh.js'
+import { cardName, namingStart } from '../lib/said-cards.js'
+import { splitPauses } from '../lib/speech-text.js'
 
 export const TOTAL = 5
 // « | » marque un silence pour la voix : il ne s'écrit pas.
@@ -33,7 +35,12 @@ const shown = (text) => typo(text.replaceAll(' | ', ' : '))
 const PRAISES = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !']
 const OOPS = ['Oups ! Essaie encore.', 'Presque ! Encore un essai.', "Hmm, ce n'est pas ça. Essaie encore !", 'Pas tout à fait… Essaie encore !']
 
+// « Rejouer » : on ne redit pas le nom du jeu.
+let replayed = ''
+
 export function renderPlay(app, id) {
+  const known = replayed === id
+  replayed = ''
   const game = GAMES_BY_ID[id]
   if (!game) {
     location.hash = '#/'
@@ -81,7 +88,7 @@ export function renderPlay(app, id) {
     if(!current || current.locked)return
     if($('[data-demo]')) return $('[data-demo]').click()
     current.assisted=round.assisted=true
-    demo(app,game,current.q)
+    showExample()
   }
   const dotsEl = $('[data-dots]')
   const promptEl = $('[data-prompt]')
@@ -101,7 +108,12 @@ export function renderPlay(app, id) {
     return say(q.en, { lang: 'en', rate: 0.8, interrupt })
   }
   const speak = async (text, q) => {
-    const ended = await say(text)
+    // Quand la voix énumère les réponses, chaque carte brille à son tour.
+    const cards = [...choicesEl.querySelectorAll('button')]
+    const start = namingStart(splitPauses(text), cards.map(cardName))
+    const light = (i) => cards.forEach((card, k) => card.classList.toggle('is-said', k === i))
+    const ended = await say(text, start < 0 ? {} : { onPart: (i) => light(i - start) })
+    if (start >= 0) light(-1)
     if (!ended || !(q?.zh || q?.en)) return ended
     return (await pause()) && listen(q, false)
   }
@@ -164,12 +176,8 @@ export function renderPlay(app, id) {
     )
   }
 
-  function next(first = false) {
-    if (round.index >= TOTAL) return finish()
-    const q = nextQuestion(game, round.level, round.ctx, reviewTarget(store.game(id).concepts, round.index))
-    current = { q, attempts: 0, locked: false }
-    renderDots()
-
+  /** Pose une question à l'écran, sans la dire. */
+  function show(q) {
     const voiceOn = speechAvailable() && store.state.settings.voice
     promptEl.innerHTML = shown(voiceOn ? q.prompt : (q.reveal ?? q.prompt))
     visualEl.innerHTML =
@@ -187,6 +195,79 @@ export function renderPlay(app, id) {
     }
     q.onMount?.(zones, api)
     illustrate(visualEl)
+    visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
+      sfx.tap()
+      if (q.zh || q.en) listen(q, true)
+      else speakPrompt()
+    })
+  }
+
+  /**
+   * « Montre-moi » : Pirouette joue une autre question du même jeu, la main touche la bonne carte,
+   * puis la question de l'enfant revient. Sa réponse n'est jamais montrée.
+   */
+  async function showExample() {
+    const mine = current
+    const { q } = mine
+    const other = hasGestures(game) ? null : anotherQuestion(q)
+    if (!other) return demo(app, game, q)
+    if (other.type === 'custom') return demo(app, game, other)
+    const screen = $('.play-screen')
+    const running = () => alive && current === mine && screen.classList.contains('is-demo')
+    const back = () => {
+      if (!running()) return
+      stopSpeech()
+      screen.classList.remove('is-demo')
+      screen.querySelectorAll('.demo-hand, .demo-stop').forEach((el) => el.remove())
+      mine.locked = false
+      show(q)
+      if (mine.attempts) showAnswerIfStuck()
+      speak(`À toi ! | ${q.speech}`, q)
+    }
+    mine.locked = true
+    screen.classList.add('is-demo')
+    show(other)
+    const stop = document.createElement('button')
+    stop.type = 'button'
+    stop.className = 'btn btn-success rounded-full text-white demo-stop'
+    stop.innerHTML = `${icon('check')} À moi !`
+    stop.onclick = back
+    $('.bubble').append(stop)
+    await speak(`Regarde Pirouette ! | ${other.speech}`, other)
+    if (!running()) return
+    const card = choicesEl.querySelector(`.choice[data-i="${other.choices.findIndex((c) => c.value === other.answer)}"]`)
+    await handTouches(screen, card)
+    if (!running()) return
+    card.classList.add('is-correct')
+    sfx.pop()
+    await Promise.all([say(other.success ?? ''), sleep(1300)])
+    back()
+  }
+
+  /** Une autre question du même niveau, avec une autre réponse si le jeu en a plusieurs. */
+  function anotherQuestion(q) {
+    let near = null
+    for (let i = 0; i < 40; i++) {
+      const x = nextQuestion(game, round.level, { recent: [q.key ?? q.answer] })
+      if (x.type === 'custom' ? !x.order : x.type !== q.type) continue
+      const same = x.type === 'custom' ? String(x.order) === String(q.order) : String(x.key ?? x.answer) === String(q.key ?? q.answer)
+      if (same) continue
+      if (x.type === 'custom' || String(x.answer) !== String(q.answer)) return x
+      near ??= x
+    }
+    return near
+  }
+
+  function next(first = false) {
+    if (round.index >= TOTAL) return finish()
+    const q = nextQuestion(game, round.level, round.ctx, reviewTarget(store.game(id).concepts, round.index))
+    current = { q, attempts: 0, locked: false }
+    renderDots()
+    show(q)
+
+    // L'enfant ne lit pas le titre : la voix dit où il est, puis la première question.
+    if (first && !known) speak(`${game.title}. | ${q.speech}`, q)
+    else speakPrompt()
     if (store.mode==='learn' && first) bounce($('[data-guide-game]'))
     // Signaler la possibilité de réécouter, sans donner la réponse ni couper la voix.
     if (lively()) {
@@ -202,13 +283,6 @@ export function renderPlay(app, id) {
         if (idle()) bounce(choicesEl.querySelector('[data-demo]'))
       }, 25000)
     }
-    visualEl.querySelector('[data-listen]')?.addEventListener('click', () => {
-      sfx.tap()
-      if (q.zh || q.en) listen(q, true)
-      else speakPrompt()
-    })
-
-    speakPrompt()
   }
 
   async function onCorrect(el) {
@@ -263,8 +337,13 @@ export function renderPlay(app, id) {
     const msg = message || help || pick(OOPS)
     speak(!message && q.again ? `${msg} ${q.again}` : msg, q)
 
-    // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
-    if (current.attempts >= (store.mode==="learn"?1:store.mode==="challenge"?3:2) && q.choices) {
+    showAnswerIfStuck()
+  }
+
+  // Après 2 erreurs, on montre doucement la bonne réponse : pas de frustration.
+  function showAnswerIfStuck() {
+    const { q, attempts } = current
+    if (attempts >= (store.mode==="learn"?1:store.mode==="challenge"?3:2) && q.choices) {
       const idx = q.choices.findIndex((c) => c.value === q.answer)
       choicesEl.querySelector(`.choice[data-i="${idx}"]`)?.classList.add('is-hint')
     }
@@ -279,7 +358,9 @@ export function renderPlay(app, id) {
     // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
     const pokemon = stars === TOTAL ? store.awardPokemon() : null
     if (pokemon) fillReserve(store.state.pokemon)
-    return { stars, levelUp, sticker, pokemon, chapter:finishChapter(id) }
+    // Une première partie réussie : encore une, et le niveau monte.
+    const almost = !store.practice && change === 0 && store.game(id).streak === 1 && store.game(id).level < game.levels
+    return { stars, levelUp, almost, sticker, pokemon, chapter:finishChapter(id) }
   }
 
   function finish() {
@@ -289,7 +370,7 @@ export function renderPlay(app, id) {
     renderReward(round.reward)
   }
 
-  function renderReward({ stars, levelUp, sticker, pokemon,chapter }) {
+  function renderReward({ stars, levelUp, almost, sticker, pokemon,chapter }) {
     const title = stars >= 4 ? 'Bravo !' : stars >= 2 ? 'Bien joué !' : 'Tu as fini !'
     const text =
       stars === TOTAL
@@ -315,7 +396,7 @@ export function renderPlay(app, id) {
               ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
             </div>
             <p class="reward-text">${text}</p>
-            ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
+            ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : almost ? `<p class="reward-text">🌱 Encore une partie comme ça, et tu montes !</p>` : ''}
           </div>
           <div class="reward-prizes">
             <div data-sticker-zone class="min-h-40 grid place-items-center">
@@ -348,7 +429,10 @@ export function renderPlay(app, id) {
     ].join(' ')
     later(() => say(message), 400)
 
-    app.querySelector('[data-again]').addEventListener('click', () => refresh())
+    app.querySelector('[data-again]').addEventListener('click', () => {
+      replayed = id
+      refresh()
+    })
     // Le coffret s'ouvre, puis la surprise en sort.
     const reveal = async (button, zone, html, line) => {
       await openGift(button)

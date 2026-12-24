@@ -15,7 +15,7 @@ MEASURE = """() => {
 
 failures = []
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     for width, height in SIZES:
         p = browser.new_page(viewport=dict(width=width, height=height), has_touch=True, reduced_motion="reduce")
         p.goto(url)

@@ -15,18 +15,18 @@ export const clipKey = (text) =>
 
 /**
  * Les morceaux qui disent toute la phrase (déjà coupée à ses silences), ou null s'il en manque un :
- * on ne mélange pas deux voix dans une même phrase. has(clé) : ce morceau est-il enregistré ? Chaque morceau : { key, gap }, gap = silence avant, en ms.
+ * on ne mélange pas deux voix dans une même phrase. has(clé) : ce morceau est-il enregistré ? Chaque morceau : { key, gap, part }, gap = silence avant, en ms ; part = numéro de la partie de phrase.
  */
 export function planClips(parts, pauseMs, has) {
   const plan = []
   let gap = 0
-  for (const part of parts) {
+  for (const [index, part] of parts.entries()) {
     // Les mots, chacun avec sa ponctuation : « lapin ! ».
     const words = part.match(/[^\s]*[\p{L}\d][^\s]*(\s+[^\s\p{L}\d]+(?=\s|$))*/gu) ?? []
     const keys = cover(words, has)
     if (!keys) return null
     for (const { key, end } of keys) {
-      plan.push({ key, gap })
+      plan.push({ key, gap, part: index })
       gap = /[.!?…:;]\s*»?$/.test(end) ? SENTENCE_MS : /,$/.test(end) ? COMMA_MS : 0
     }
     gap = plan.length ? Math.max(gap, SENTENCE_MS) + pauseMs : 0

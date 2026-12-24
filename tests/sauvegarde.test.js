@@ -140,8 +140,8 @@ describe('deux fenêtres ouvertes en même temps', () => {
 
 describe('changer de niveau', () => {
   it.each([
-    [5, 3, 4],
-    [4, 3, 4],
+    [5, 3, 3],
+    [4, 3, 3],
     [3, 3, 3],
     [2, 3, 2],
     [0, 1, 1],
@@ -150,6 +150,19 @@ describe('changer de niveau', () => {
     const store = await openApp()
     store.setLevel('compter', level)
     store.finishRound('compter', firstTry, 5, 10)
+    expect(store.game('compter').level).toBe(after)
+  })
+
+  it.each([
+    [[5, 4], 4],
+    [[4, 3, 5], 3],
+    [[4, 3, 5, 5], 4],
+    [[5, 5, 5], 4],
+    [[5, 5, 5, 5], 5],
+  ])('des parties à %j au niveau 3 : niveau %i (deux réussites de suite pour monter)', async (rounds, after) => {
+    const store = await openApp()
+    store.setLevel('compter', 3)
+    for (const firstTry of rounds) store.finishRound('compter', firstTry, 5, 10)
     expect(store.game('compter').level).toBe(after)
   })
 })
