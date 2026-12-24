@@ -12,11 +12,29 @@ const FILES = ${JSON.stringify(files)}
 const VOICES = ${JSON.stringify(voices)}
 const VOICE_CACHE = 'voix'
 
+// Les fichiers de assets/ portent une empreinte dans leur nom : même nom, même contenu. Une mise à jour
+// reprend ceux que la tablette a déjà, et ne télécharge que les nouveaux.
+// cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page rangée
+// avec les nouveaux scripts donnerait un écran blanc sans internet.
+async function keep(cache, file) {
+  const had = file.startsWith('assets/') && (await caches.match(file, { ignoreVary: true }))
+  const res = had || (await fetch(new Request(file, { cache: 'reload' })))
+  if (!res.ok) throw new Error(file + ' : ' + res.status)
+  await cache.put(file, res)
+}
+
 self.addEventListener('install', (event) => {
-  // cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page rangée
-  // avec les nouveaux scripts donnerait un écran blanc sans internet.
-  const fresh = FILES.map((f) => new Request(f, { cache: 'reload' }))
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()))
+  // Douze à la fois : il y a des centaines de petits dessins, et l'enfant joue pendant ce temps.
+  const install = async () => {
+    const cache = await caches.open(CACHE)
+    const queue = [...FILES]
+    const worker = async () => {
+      while (queue.length) await keep(cache, queue.shift())
+    }
+    await Promise.all(Array.from({ length: 12 }, worker))
+    await self.skipWaiting()
+  }
+  event.waitUntil(install())
 })
 
 self.addEventListener('activate', (event) => {

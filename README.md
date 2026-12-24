@@ -290,10 +290,13 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
 
 ## Images et icônes
 
-- Les images (animaux, fruits, objets…) sont les **Fluent Emoji** de Microsoft, version « plate »
-  (licence MIT, https://github.com/microsoft/fluentui-emoji) : les mêmes sur un iPad, une tablette
-  Android ou un ordinateur. Les jeux écrivent des émojis ordinaires ; `src/lib/emoji.js` les remplace
-  à l'écran par leur dessin, et `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés.
+- Les images (animaux, fruits, objets…) sont les **dessins de Pirouette**, dans `src/dessins` (un WebP par
+  émoji, nommé d'après son code), dessinés avec Codex dans le style de la chouette. Les jeux écrivent des
+  émojis ordinaires ; `src/lib/emoji.js` les remplace à l'écran par leur dessin, et
+  `scripts/emoji-plugin.mjs` n'embarque que les dessins utilisés. Un émoji sans dessin (flèches, ronds de
+  couleur, ou un émoji tout neuf) garde celui de **Fluent Emoji** (Microsoft, version « plate », licence
+  MIT, https://github.com/microsoft/fluentui-emoji). Pour en ajouter : une planche en grille, puis
+  `scripts/dessins/decouper.py`.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
 
