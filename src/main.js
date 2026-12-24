@@ -27,7 +27,6 @@ import { landscape } from './components/landscape.js'
 import { GAMES_BY_ID, menuOf } from './games/index.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
-import { renderMethodes } from './views/methodes.js'
 import { renderPlay } from './views/play.js'
 import { renderAlbum } from './views/album.js'
 import { renderParents } from './views/parents.js'
@@ -38,7 +37,6 @@ defineRoute(/^#\/aventure$/, renderAdventure)
 defineRoute(/^#\/histoires$/, renderStories)
 defineRoute(/^#\/maison$/, renderHouse)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
-defineRoute(/^#\/methodes$/, renderMethodes)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
 defineRoute(/^#\/jeu\/([\w-]+)$/, renderPlay)
 defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)

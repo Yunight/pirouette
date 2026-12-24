@@ -12,7 +12,6 @@ import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { starsBadge, worldCard } from '../components/ui.js'
 import { icon } from '../components/icon.js'
 import { bindFavorites, favoriteButton } from '../components/favorite.js'
-import { closeLists } from './world.js'
 import { land, pop } from '../lib/motion.js'
 
 const FUN = [
@@ -25,10 +24,10 @@ const FUN = [
   'Touche un grand bouton pour commencer !',
 ]
 
-// Les jeux des méthodes ont leur propre écran, rangés par ce qu'on y fait.
+// Une carte pour les jeux des méthodes : elle ouvre le premier de leurs quatre onglets.
 const METHODES = {
   id: 'methodes',
-  href: '#/methodes',
+  href: '#/monde/je-compte',
   title: 'Je manipule',
   subtitle: 'compter, comparer…',
   cubes: ['🧮', '✋', '💡'],
@@ -45,11 +44,10 @@ const HOME_WORLDS = [
   WORLDS.monde,
 ]
 
-/** Un des trois jeux de la mission. Celui à faire maintenant est entouré. */
+/** Un des trois jeux de la mission : une pastille. Celui à faire maintenant est entouré. */
 const missionGame = ({ game, done }, next) => `
   <a href="#/jeu/${game.id}" class="mission-game ${game.tile} ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}" aria-label="${game.title}${done ? ', terminé' : ''}">
-    <span class="mission-pic" aria-hidden="true">${gameIcon(game)}</span>
-    <span class="mission-title">${game.title}</span>
+    ${gameIcon(game)}
     ${done ? '<span class="mission-check" aria-hidden="true">✅</span>' : ''}
   </a>`
 
@@ -66,7 +64,6 @@ export function renderHome(app) {
   const tasks = mission(store.state.games)
   const next = tasks.findIndex((t) => !t.done)
   const collected = stickers.length + pokemon.length
-  closeLists()
   const shortcut = (game, label, symbol) => `
     <a class="quick-game" href="#/jeu/${game.id}">
       <span aria-hidden="true">${symbol}</span>
@@ -92,14 +89,13 @@ export function renderHome(app) {
         </section>
       </header>
 
-      <section class="mission" aria-label="Ma mission : ${tasks.filter((t) => t.done).length} sur 3">
-        <h2 class="mission-head">${next < 0 ? '🎉 Mission réussie !' : '🏆 Ma mission'}</h2>
-        <div class="mission-games">${tasks.map((t, i) => missionGame(t, i === next)).join('')}</div>
-      </section>
-
-      <main class="home-worlds">${HOME_WORLDS.map(worldCard).join('')}</main>
+      <main class="worlds home-worlds">${HOME_WORLDS.map(worldCard).join('')}</main>
 
       <nav class="home-dock" aria-label="Mes affaires">
+        <div class="mission" role="group" aria-label="Ma mission : ${tasks.filter((t) => t.done).length} sur 3">
+          <span class="mission-head"><span aria-hidden="true">${next < 0 ? '🎉' : '🏆'}</span> Ma mission</span>
+          ${tasks.map((t, i) => missionGame(t, i === next)).join('')}
+        </div>
         <a class="dock-btn" href="#/album" aria-label="Mon album : ${collected} sur ${STICKERS.length + POKEMON.length}"><span aria-hidden="true">📒</span> Mon album</a>
         <a class="dock-btn" href="#/maison"><span aria-hidden="true">🏡</span> Ma maison</a>
         <a class="dock-btn" href="#/aventure"><span aria-hidden="true">🗺️</span> Aventure</a>

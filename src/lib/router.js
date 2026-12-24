@@ -12,7 +12,7 @@ let trail = []
 let worldOf = () => ''
 let leaving = 0 // l'heure du dernier départ, tant que l'écran suivant n'est pas là
 
-// Profondeur d'un écran : accueil (0), les méthodes, l'album ou les parents (1), un monde (2), un jeu (3).
+// Profondeur d'un écran : accueil (0), l'album ou les parents (1), un monde (2), un jeu (3).
 // On glisse vers la gauche en avançant, vers la droite en revenant.
 const depth = (hash) => (hash.startsWith('#/jeu/') ? 3 : hash.startsWith('#/monde/') ? 2 : hash === '#/' ? 0 : 1)
 
@@ -45,6 +45,12 @@ function follow(hash) {
     return location.replace(hash)
   }
   location.hash = hash
+}
+
+/** Change d'onglet : le nouvel écran prend la place de l'ancien, « retour » ne repasse pas par chaque onglet. */
+export function swap(hash) {
+  trail.pop()
+  location.replace(hash)
 }
 
 export function refresh() {
