@@ -1,4 +1,5 @@
 // Dessin libre : on dessine avec le doigt, on change de couleur, on pose des tampons.
+// La rosace magique est la même feuille, où chaque trait se répète huit fois autour du centre.
 // Le dessin est gardé comme une liste de traits (et pas comme une image) :
 // on peut annuler, et il se redessine quand la tablette tourne.
 import { COLORS, PALETTE } from '../../data/drawings.js'
@@ -15,7 +16,9 @@ const PAPER = '#ffffff'
 
 export function renderDrawing(app, game) {
   const life = lifecycle()
-  let strokes = loadDrawing()
+  const rosette = game.id === 'rosace'
+  const turns = rosette ? 8 : 1
+  let strokes = loadDrawing(game.id)
   let cleared = null // ce qu'on a effacé avec la poubelle (la flèche le rend)
   let tool = { kind: 'pen', color: 'bleu' }
   let size = 1
@@ -28,7 +31,7 @@ export function renderDrawing(app, game) {
           <button type="button" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" data-undo aria-label="Annuler">${icon('undo')}</button>`,
       })}
       <div class="drawing-layout">
-        <div class="paper" data-paper><canvas data-canvas aria-label="Feuille de dessin"></canvas></div>
+        <div class="paper ${rosette ? 'paper-rosette' : ''}" data-paper><canvas data-canvas aria-label="Feuille de dessin"></canvas></div>
         <div class="palette drawing-tools" aria-label="Outils">
           ${PALETTE.map(
             (c) =>
@@ -57,6 +60,18 @@ export function renderDrawing(app, game) {
   const rainbow = (i) => `hsl(${(i * 7) % 360} 90% 55%)`
   const colorOf = (s, i) => (s.c === 'arc-en-ciel' ? rainbow(i) : s.c)
 
+  /** Refait le même trait autour du centre de la feuille (une seule fois pour le dessin libre). */
+  function around(g, draw) {
+    for (let k = 0; k < turns; k++) {
+      g.save()
+      g.translate(W / 2, H / 2)
+      g.rotate((k * 2 * Math.PI) / turns)
+      g.translate(-W / 2, -H / 2)
+      draw()
+      g.restore()
+    }
+  }
+
   function drawSegment(g, s, i) {
     const [x0, y0] = s.p[Math.max(0, i - 1)]
     const [x1, y1] = s.p[i]
@@ -64,10 +79,12 @@ export function renderDrawing(app, game) {
     g.lineWidth = s.w * unit()
     g.lineCap = 'round'
     g.lineJoin = 'round'
-    g.beginPath()
-    g.moveTo(x0 * W, y0 * H)
-    g.lineTo(x1 * W + (i === 0 ? 0.01 : 0), y1 * H)
-    g.stroke()
+    around(g, () => {
+      g.beginPath()
+      g.moveTo(x0 * W, y0 * H)
+      g.lineTo(x1 * W + (i === 0 ? 0.01 : 0), y1 * H)
+      g.stroke()
+    })
   }
 
   /** Un trait entier : une seule ligne quand il n'a qu'une couleur (bien plus rapide que bout à bout). */
@@ -77,10 +94,12 @@ export function renderDrawing(app, game) {
     g.lineWidth = s.w * unit()
     g.lineCap = 'round'
     g.lineJoin = 'round'
-    g.beginPath()
-    g.moveTo(s.p[0][0] * W, s.p[0][1] * H)
-    for (let i = 1; i < s.p.length; i++) g.lineTo(s.p[i][0] * W, s.p[i][1] * H)
-    g.stroke()
+    around(g, () => {
+      g.beginPath()
+      g.moveTo(s.p[0][0] * W, s.p[0][1] * H)
+      for (let i = 1; i < s.p.length; i++) g.lineTo(s.p[i][0] * W, s.p[i][1] * H)
+      g.stroke()
+    })
   }
 
   // Les dessins des tampons se préparent tout de suite : ils sont prêts au premier toucher.
@@ -104,11 +123,11 @@ export function renderDrawing(app, game) {
     const px = s.w * unit()
     // Le même dessin que sur le bouton du tampon (sinon, l'émoji de la tablette).
     const img = emojiImage(s.e, stampReady)
-    if (img) return g.drawImage(img, s.x * W - px / 2, s.y * H - px / 2, px, px)
+    if (img) return around(g, () => g.drawImage(img, s.x * W - px / 2, s.y * H - px / 2, px, px))
     g.font = `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText(s.e, s.x * W, s.y * H)
+    around(g, () => g.fillText(s.e, s.x * W, s.y * H))
   }
   const drawAll = (g, list) => list.forEach((s) => (s.t === 'stamp' ? drawStamp(g, s) : drawLine(g, s)))
 
@@ -177,13 +196,13 @@ export function renderDrawing(app, game) {
   const saveSoon = () => {
     life.clear(saveTimer)
     saveTimer = life.later(() => {
-      const kept = saveDrawing(strokes)
+      const kept = saveDrawing(strokes, game.id)
       // Dit une seule fois : l'enfant peut finir son dessin, qui reste à l'écran.
       if (!kept && !full) say("Ta feuille est toute pleine ! Quand tu as fini, touche « J'ai fini » pour en prendre une nouvelle.")
       full = !kept
     }, 600)
   }
-  life.onEnd(() => saveDrawing(strokes))
+  life.onEnd(() => saveDrawing(strokes, game.id))
 
   const point = (e) => {
     const r = canvas.getBoundingClientRect()
@@ -310,6 +329,6 @@ export function renderDrawing(app, game) {
   mark(app.querySelector('[data-color="bleu"]'))
   markSize()
   resize()
-  say('Dessine avec ton doigt ! Tu peux changer de couleur, et poser des tampons.')
+  say(rosette ? 'Dessine avec ton doigt ! Chaque trait se répète tout autour, comme par magie.' : 'Dessine avec ton doigt ! Tu peux changer de couleur, et poser des tampons.')
   return () => life.end()
 }

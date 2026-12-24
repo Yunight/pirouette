@@ -1711,6 +1711,10 @@
     padding-block: 0.4rem 0.6rem;
     max-height: calc(round(up, var(--n) / var(--cols), 1) * var(--tile-max));
   }
+  /* Plus de 21 jeux : une colonne de plus, pour garder tout le monde sur l'écran d'une tablette. */
+  .games-grid.is-full {
+    --tile-gap: 0.7rem;
+  }
   .games-grid[data-size='s'] {
     --tile-max: 22rem;
   }
@@ -1729,6 +1733,9 @@
     .games-grid[data-size='xxl'] {
       --cols: 5;
     }
+    .games-grid.is-full {
+      --cols: 6;
+    }
   }
   @media (orientation: landscape) and (min-width: 900px) {
     .games-grid[data-size='s'] {
@@ -1742,6 +1749,9 @@
     }
     .games-grid[data-size='xxl'] {
       --cols: 7;
+    }
+    .games-grid.is-full {
+      --cols: 8;
     }
   }
   .game-entry {

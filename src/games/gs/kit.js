@@ -1,4 +1,4 @@
-import { shuffle, sample } from '../../lib/utils.js'
+import { pick, shuffle, sample } from '../../lib/utils.js'
 import { icon } from '../../components/icon.js'
 import { slots, mountSequence } from '../sequence.js'
 
@@ -94,4 +94,26 @@ export function named({ key, prompt, spoken = prompt, reveal = spoken.replaceAll
   q.hint = hint
   q.again = again
   return q
+}
+
+/**
+ * Un jeu de questions sur un thème. sets : { nom: { prompt, answers: [[dessin, nom]], items: [[dessin, phrase, n° de la réponse]] } }.
+ * plan : pour chaque niveau, les thèmes ouverts et le nombre de réponses proposées.
+ */
+export const topic = (sets, plan) => (l) => {
+  const [open, count] = plan[l - 1]
+  const id = pick(open)
+  const { prompt, answers, items } = sets[id]
+  const [icon, text, n] = pick(open.length > 1 ? items : opened(items, l))
+  const written = `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
+  return named({
+    key: id + ' ' + text,
+    prompt: written,
+    reveal: written,
+    spoken: `${prompt} | ${text}`,
+    image: icon,
+    good: answers[n],
+    bads: answers,
+    count: Math.min(count, answers.length),
+  })
 }

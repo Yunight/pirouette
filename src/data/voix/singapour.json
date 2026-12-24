@@ -185,5 +185,22 @@
 "un ballon":[1013880,1017360],
 "un cube":[1017360,1020720],
 "ont-elles ensemble":[1020720,1025760],
-"ont-ils ensemble":[1025760,1030800]
+"ont-ils ensemble":[1025760,1030800],
+"sont poussées à gauche":[1030800,1036440],
+"à gauche":[1036440,1039800],
+"rouges et":[1039800,1043640],
+"fais":[1043640,1046040],
+"touche les perles pour les pousser":[1046040,1055040],
+"puis touche vérifier":[1055040,1062120],
+"il faut":[1062120,1065240],
+"une rangée de":[1065240,1069920],
+"faut-il encore pousser":[1069920,1076160],
+"pour faire":[1076160,1080000],
+"compte les perles qui sont restées à droite":[1080000,1090200],
+"en haut":[1090200,1093440],
+"en bas":[1093440,1096320],
+"les perles rouges ensemble font":[1096320,1106040],
+"quand il y en a cinq et cinq":[1106040,1115400],
+"il en manque":[1115400,1119360],
+"il y en a trop":[1119360,1123800]
 }

@@ -23,19 +23,19 @@ function play(game, level, runs = 300) {
 }
 
 describe('les mondes des méthodes', () => {
-  it('Singapour et Montessori ont chacun trois jeux', () => {
-    expect(gamesOf('singapour').map((g) => g.id)).toEqual(['cadre-dix', 'liens-nombres', 'barres'])
-    expect(gamesOf('montessori').map((g) => g.id)).toEqual(['lettres-rugueuses', 'barres-numeriques', 'perles'])
+  it('Singapour et Montessori ont chacun quatre jeux', () => {
+    expect(gamesOf('singapour').map((g) => g.id)).toEqual(['cadre-dix', 'liens-nombres', 'barres', 'boulier'])
+    expect(gamesOf('montessori').map((g) => g.id)).toEqual(['lettres-rugueuses', 'barres-numeriques', 'perles', 'nuances'])
   })
 
-  it('sept méthodes, rangées derrière une carte, trois jeux chacune', () => {
+  it('sept méthodes, rangées derrière une carte, quatre jeux chacune', () => {
     expect(METHODS.map((w) => w.id)).toEqual(['singapour', 'montessori', 'kumon', 'cuisenaire', 'numicon', 'freinet', 'mhm'])
-    for (const w of METHODS) expect(gamesOf(w.id), w.id).toHaveLength(3)
-    expect(gamesOf('kumon').map((g) => g.id)).toEqual(['kumon-plus', 'kumon-moins', 'tableau-nombres'])
-    expect(gamesOf('cuisenaire').map((g) => g.id)).toEqual(['reglettes', 'trains-reglettes', 'escalier'])
-    expect(gamesOf('numicon').map((g) => g.id)).toEqual(['plaques', 'plaques-ensemble', 'sac-a-toucher'])
-    expect(gamesOf('freinet').map((g) => g.id)).toEqual(['imprimerie', 'balance', 'histoire'])
-    expect(gamesOf('mhm').map((g) => g.id)).toEqual(['nombre-du-jour', 'doigts', 'piste'])
+    for (const w of METHODS) expect(gamesOf(w.id), w.id).toHaveLength(4)
+    expect(gamesOf('kumon').map((g) => g.id)).toEqual(['kumon-plus', 'kumon-moins', 'tableau-nombres', 'labyrinthes'])
+    expect(gamesOf('cuisenaire').map((g) => g.id)).toEqual(['reglettes', 'trains-reglettes', 'escalier', 'combien-de-fois'])
+    expect(gamesOf('numicon').map((g) => g.id)).toEqual(['plaques', 'plaques-ensemble', 'sac-a-toucher', 'pair-impair'])
+    expect(gamesOf('freinet').map((g) => g.id)).toEqual(['imprimerie', 'balance', 'histoire', 'laboratoire'])
+    expect(gamesOf('mhm').map((g) => g.id)).toEqual(['nombre-du-jour', 'doigts', 'piste', 'nombre-mystere'])
   })
 })
 
