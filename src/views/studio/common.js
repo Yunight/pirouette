@@ -7,7 +7,9 @@ import { burst, celebrate } from '../../lib/fx.js'
 import { bindMascot, mascotSvg } from '../../components/mascot.js'
 import { vignette } from '../../data/vignettes.js'
 import { backButton } from '../../components/ui.js'
+import { giftButton, openGift, stickerSurprise } from '../../components/gift.js'
 import { icon } from '../../components/icon.js'
+import { landscape } from '../../components/landscape.js'
 
 /** Barre du haut : retour, titre, et ce qu'on veut à droite. */
 export function studioTop(game, { right = '', back = '', title = '' } = {}) {
@@ -70,25 +72,20 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
   const { levelUp, sticker } = store.finishActivity(game.id, { stars, maxLevel: game.levels ?? 0 })
   const more = `${icon('games')} ${game.world === 'atelier' ? 'Autres activités' : 'Autres jeux'}`
   const overlay = document.createElement('div')
-  overlay.className = 'done-overlay'
+  overlay.className = 'done-overlay reward-screen'
   overlay.innerHTML = `
+    ${landscape({ rays: true })}
     <div class="reward-card done-card" role="dialog" aria-modal="true" aria-label="${title}">
-      <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
-      <h2 class="reward-title">${title}</h2>
-      ${text ? `<p class="reward-text">${text}</p>` : ''}
-      <div class="reward-stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} gagnée${stars > 1 ? 's' : ''}">
-        ${Array.from({ length: stars }, (_, i) => `<span class="mask mask-star-2 reward-star on" style="--i:${i}"></span>`).join('')}
+      <div class="reward-head">
+        <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
+        <h2 class="reward-title cutout" data-text="${title}" style="--len:${title.length}">${title}</h2>
+        <div class="reward-stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} gagnée${stars > 1 ? 's' : ''}">
+          ${Array.from({ length: stars }, (_, i) => `<span class="mask mask-star-2 reward-star on" style="--i:${i}"></span>`).join('')}
+        </div>
+        ${text ? `<p class="reward-text">${text}</p>` : ''}
+        ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
       </div>
-      ${levelUp ? `<div class="level-up pop-in">🚀 Niveau ${levelUp} débloqué !</div>` : ''}
-      ${
-        sticker
-          ? `<div data-sticker-zone class="grid place-items-center">
-               <button type="button" class="pochette" data-pochette aria-label="Ouvrir la pochette surprise">
-                 <span class="pochette-art">🎁</span><span class="pochette-label">Touche la pochette surprise !</span>
-               </button>
-             </div>`
-          : ''
-      }
+      ${sticker ? `<div class="reward-prizes"><div data-sticker-zone class="grid place-items-center">${giftButton()}</div></div>` : ''}
       <div class="reward-actions">
         <button type="button" class="btn btn-primary btn-xl rounded-full shadow-pop" data-again>${againLabel}</button>
         <a href="#/monde/${game.world}" class="btn btn-secondary btn-xl rounded-full shadow-pop">${more}</a>
@@ -117,18 +114,19 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
     overlay.remove()
     again?.()
   })
-  overlay.querySelector('[data-pochette]')?.addEventListener('click', () => {
-    const zone = overlay.querySelector('[data-sticker-zone]')
-    sfx.magic()
-    zone.innerHTML = `
-      <div class="sticker-reveal">
-        <span class="sticker-big">${sticker.e}</span>
-        <p class="text-xl font-bold">Nouvel autocollant !</p>
-        <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
-      </div>`
-    burst(zone)
-    mascot.mood('happy')
-    say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
-  })
+  overlay.querySelector('[data-pochette]')?.addEventListener(
+    'click',
+    async (e) => {
+      await openGift(e.currentTarget)
+      if (!overlay.isConnected) return
+      const zone = overlay.querySelector('[data-sticker-zone]')
+      sfx.magic()
+      zone.innerHTML = stickerSurprise(sticker)
+      burst(zone)
+      mascot.mood('happy')
+      say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
+    },
+    { once: true },
+  )
   return overlay
 }

@@ -1,4 +1,5 @@
-// Petits bruitages générés avec Web Audio : aucun fichier son à charger.
+// Les bruitages, fabriqués avec Web Audio : aucun fichier son à charger.
+// Un petit instrument à lames (entre le marimba et le célesta), dans une pièce qui résonne un peu.
 import { store } from './store.js'
 
 let ctx = null
@@ -63,6 +64,48 @@ function noise(start, dur, gain = 0.35) {
   src.start(c.currentTime + start)
 }
 
+/** La sortie des bruitages : le son direct, plus un léger écho de pièce. Montée une seule fois. */
+let room = null
+function studio(c) {
+  if (room?.context === c) return room
+  room = c.createGain()
+  const len = Math.floor(c.sampleRate * 0.9)
+  const echo = c.createBuffer(2, len, c.sampleRate)
+  for (let side = 0; side < 2; side++) {
+    const data = echo.getChannelData(side)
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.5)
+  }
+  const reverb = c.createConvolver()
+  reverb.buffer = echo
+  const wet = c.createGain()
+  wet.gain.value = 0.16
+  room.connect(c.destination)
+  room.connect(reverb).connect(wet).connect(c.destination)
+  return room
+}
+
+/**
+ * Une lame frappée : la note, plus un éclat aigu très court au moment du choc.
+ * bright : de 0 (bois doux) à 1 (clochette).
+ */
+function mallet(freq, start = 0, { gain = 0.16, long = 0.5, bright = 0.3 } = {}) {
+  const c = ac()
+  if (!c) return
+  const t0 = c.currentTime + start
+  for (const [ratio, level, length] of [[1, 1, long], [3.93, bright * 0.5, long * 0.28], [9.2, bright * 0.16, 0.06]]) {
+    if (freq * ratio > 12000) continue
+    const o = c.createOscillator()
+    const g = c.createGain()
+    o.frequency.value = freq * ratio
+    g.gain.setValueAtTime(0, t0)
+    g.gain.linearRampToValueAtTime(gain * level, t0 + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + length)
+    o.connect(g).connect(studio(c))
+    o.start(t0)
+    o.stop(t0 + length + 0.02)
+  }
+}
+
 const on = () => store.state.settings.sound
 
 export const sfx = {
@@ -78,7 +121,7 @@ export const sfx = {
     if (over) tone(freq * over, 0, long * 0.6, { type: 'sine', gain: gain * 0.35 })
   },
   tap() {
-    if (on()) tone(700, 0, 0.07, { type: 'sine', gain: 0.1 })
+    if (on()) mallet(587.33, 0, { gain: 0.11, long: 0.16, bright: 0.15 })
   },
   pop() {
     if (on()) tone(420, 0, 0.13, { type: 'sine', gain: 0.18, slide: 2 })
@@ -88,17 +131,18 @@ export const sfx = {
   },
   correct() {
     if (!on()) return
-    ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.075, 0.22))
+    ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => mallet(f, i * 0.075, { long: 0.45 + i * 0.12, gain: 0.17 }))
   },
+  /** Deux lames graves et douces : on essaie encore, ce n'est pas une punition. */
   wrong() {
     if (!on()) return
-    tone(330, 0, 0.16, { type: 'sine', gain: 0.13 })
-    tone(247, 0.15, 0.26, { type: 'sine', gain: 0.13 })
+    mallet(329.63, 0, { gain: 0.17, long: 0.3, bright: 0.06 })
+    mallet(261.63, 0.15, { gain: 0.17, long: 0.42, bright: 0.06 })
   },
   star() {
     if (!on()) return
-    tone(1318.5, 0, 0.12, { type: 'sine', gain: 0.12 })
-    tone(1760, 0.07, 0.18, { type: 'sine', gain: 0.1 })
+    mallet(1318.5, 0, { gain: 0.1, long: 0.4, bright: 0.7 })
+    mallet(1760, 0.07, { gain: 0.09, long: 0.7, bright: 0.7 })
   },
   clap() {
     if (on()) noise(0, 0.12)
@@ -107,14 +151,23 @@ export const sfx = {
     if (!on()) return
     const notes = [523.25, 659.25, 783.99, 659.25, 783.99, 1046.5]
     const times = [0, 0.14, 0.28, 0.46, 0.6, 0.78]
-    notes.forEach((f, i) => tone(f, times[i], i === notes.length - 1 ? 0.6 : 0.18, { gain: 0.15 }))
+    notes.forEach((f, i) => mallet(f, times[i], { gain: 0.15, long: i === 5 ? 1.4 : 0.45 }))
+    // La basse, puis l'accord final.
+    ;[[130.81, 0], [196, 0.46], [130.81, 0.78]].forEach(([f, t]) => mallet(f, t, { gain: 0.16, long: 0.9, bright: 0.05 }))
+    ;[659.25, 783.99].forEach((f) => mallet(f, 0.78, { gain: 0.09, long: 1.3 }))
   },
   levelUp() {
     if (!on()) return
-    ;[392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.2, { type: 'square', gain: 0.06 }))
+    ;[392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => mallet(f, i * 0.07, { gain: 0.12, long: 0.35 + i * 0.12, bright: 0.5 }))
   },
+  /** Le coffret qui tremble avant de s'ouvrir. */
+  rattle() {
+    if (!on()) return
+    for (let i = 0; i < 5; i++) mallet(i % 2 ? 196 : 164.81, i * 0.075, { gain: 0.1 + i * 0.015, long: 0.12, bright: 0.2 })
+  },
+  /** Une pluie de clochettes : la surprise sort. */
   magic() {
     if (!on()) return
-    for (let i = 0; i < 8; i++) tone(900 + i * 180, i * 0.05, 0.15, { type: 'sine', gain: 0.07 })
+    ;[783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093].forEach((f, i) => mallet(f, i * 0.05, { gain: 0.08, long: 0.6, bright: 0.6 }))
   },
 }

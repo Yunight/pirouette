@@ -17,6 +17,8 @@ import { whenVisible } from '../lib/tablet.js'
 import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, restartAnim } from '../components/ui.js'
 import { icon } from '../components/icon.js'
+import { giftButton, openGift, stickerSurprise, surprise } from '../components/gift.js'
+import { landscape } from '../components/landscape.js'
 import { pokemonImage } from '../components/pokemon.js'
 import { fillReserve } from '../lib/pokemon-cache.js'
 import { fitScene } from '../lib/fit.js'
@@ -304,10 +306,11 @@ export function renderPlay(app, id) {
 
     app.innerHTML = `
       <div class="screen reward-screen">
+        ${landscape({ rays: true })}
         <div class="reward-card">
           <div class="reward-head">
             <div class="mascot-wrap reward-mascot is-happy" data-mascot>${mascotSvg()}</div>
-            <h1 class="reward-title">${title}</h1>
+            <h1 class="reward-title cutout" data-text="${title}" style="--len:${title.length}">${title}</h1>
             <div class="reward-stars" role="img" aria-label="${stars} étoiles sur ${TOTAL}">
               ${Array.from({ length: TOTAL }, (_, i) => `<span class="mask mask-star-2 reward-star ${i < stars ? 'on' : ''}" style="--i:${i}"></span>`).join('')}
             </div>
@@ -316,23 +319,9 @@ export function renderPlay(app, id) {
           </div>
           <div class="reward-prizes">
             <div data-sticker-zone class="min-h-40 grid place-items-center">
-              ${
-                sticker
-                  ? `<button type="button" class="pochette" data-pochette aria-label="Ouvrir la pochette surprise">
-                       <span class="pochette-art">🎁</span><span class="pochette-label">Touche la pochette surprise !</span>
-                     </button>`
-                  : '<p class="text-xl font-semibold">🏆 Tu as tous les autocollants ! +3 étoiles</p>'
-              }
+              ${sticker ? giftButton() : '<p class="reveal-name">🏆 Tu as tous les autocollants ! +3 étoiles</p>'}
             </div>
-            ${
-              pokemon
-                ? `<div data-pokemon-zone class="min-h-40 grid place-items-center">
-                     <button type="button" class="pochette pochette-gold" data-pokeball aria-label="Ouvrir la pochette dorée">
-                       <span class="pochette-art">🎁</span><span class="pochette-label">Sans-faute ! Un Pokémon !</span>
-                     </button>
-                   </div>`
-                : ''
-            }
+            ${pokemon ? `<div data-pokemon-zone class="min-h-40 grid place-items-center">${giftButton(true)}</div>` : ''}
           </div>
           <div class="reward-actions">
             ${chapter?'<a class="btn btn-primary" href="#/histoires">📖 La suite</a>':''}
@@ -360,34 +349,30 @@ export function renderPlay(app, id) {
     later(() => say(message), 400)
 
     app.querySelector('[data-again]').addEventListener('click', () => refresh())
-    app.querySelector('[data-pochette]')?.addEventListener('click', () => {
-      const zone = app.querySelector('[data-sticker-zone]')
+    // Le coffret s'ouvre, puis la surprise en sort.
+    const reveal = async (button, zone, html, line) => {
+      await openGift(button)
+      if (!alive) return
       sfx.magic()
-      zone.innerHTML = `
-        <div class="sticker-reveal">
-          <span class="sticker-big">${sticker.e}</span>
-          <p class="text-xl font-bold">Nouvel autocollant !</p>
-          <a href="#/album" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Voir mon album</a>
-        </div>`
-      bounce(zone.querySelector('.sticker-big'))
+      zone.innerHTML = html
       burst(zone)
       mascot.mood('happy')
-      say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
-    })
-    app.querySelector('[data-pokeball]')?.addEventListener('click', () => {
-      const zone = app.querySelector('[data-pokemon-zone]')
-      sfx.magic()
-      zone.innerHTML = `
-        <div class="sticker-reveal">
-          ${pokemonImage(pokemon, 'poke-big', true)}
-          <p class="text-xl font-bold">${pokemon.name}</p>
-          <a href="#/album/pokemon" class="btn btn-accent rounded-full shadow-pop">${icon('sticker')} Mes Pokémon</a>
-        </div>`
-      bounce(zone.querySelector('.sticker-big'))
-      burst(zone)
-      mascot.mood('happy')
-      say(`Tu as gagné | ${pokemon.say} !`)
-    })
+      say(line)
+    }
+    const prize = (selector, zone, html, line) =>
+      app.querySelector(selector)?.addEventListener('click', (e) => reveal(e.currentTarget, app.querySelector(zone), html(), line), { once: true })
+    prize(
+      '[data-pochette]',
+      '[data-sticker-zone]',
+      () => stickerSurprise(sticker),
+      sticker && `Tu as gagné ${sticker.n} ! Il va dans ton album.`,
+    )
+    prize(
+      '[data-pokeball]',
+      '[data-pokemon-zone]',
+      () => surprise(pokemonImage(pokemon, 'poke-big', true), pokemon.name, '#/album/pokemon', `${icon('sticker')} Mes Pokémon`),
+      pokemon && `Tu as gagné | ${pokemon.say} !`,
+    )
   }
 
   next(true)

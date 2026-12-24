@@ -22,7 +22,10 @@ with sync_playwright() as pw:
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(url)
+    assert p.evaluate(LOOPS) == [], ("ouverture", p.evaluate(LOOPS))
     p.locator("[data-start]").click()
+    # Le paysage s'efface tout seul après l'entrée dans l'appli.
+    p.wait_for_selector(".splash", state="detached")
     p.locator("[data-skip]").click()
     for name, selector in [("", ".home"), ("jeu/compter", ".choice"), ("jeu/train", ".wagon-missing"),
                            ("jeu/suites", ".cell-missing"), ("jeu/lettre-cachee", ".slot-missing")]:
