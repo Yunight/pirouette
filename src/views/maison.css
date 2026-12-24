@@ -362,6 +362,8 @@
   padding: .2rem;
 }
 
+.house-swatches h3 { grid-column: 1 / -1; margin-top: .4rem; font-size: 1rem; font-weight: 700; }
+
 .house-swatches button {
   display: grid;
   align-content: center;
@@ -388,6 +390,9 @@
   border-radius: .5rem;
   font-size: 1.3rem;
 }
+
+.house-swatch img { width: 2.6rem; height: 2.2rem; object-fit: contain; }
+.house-swatch.is-drawn { height: 2.2rem; }
 
 .house-screen button:focus-visible {
   outline: 3px solid #6944bd;

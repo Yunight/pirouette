@@ -21,7 +21,7 @@ describe('les émojis dessinés (Fluent Emoji)', () => {
       expect(data.length, file).toBeLessThan(16_000)
     }
     const used = new Set([...usedEmoji()].map(drawingName))
-    expect(readdirSync('src/dessins').filter((f) => !used.has(f))).toEqual([])
+    expect(readdirSync('src/dessins').filter((f) => f.endsWith('.webp') && !used.has(f))).toEqual([])
   })
 
   it('les symboles de texte restent du texte : « Nidoran♀ », ©', () => {
