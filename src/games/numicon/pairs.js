@@ -89,7 +89,8 @@ export default {
       prompt,
       speech: prompt,
       again: even ? 'Pair, c’est quand tout va par deux.' : 'Impair, c’est quand il y en a un tout seul.',
-      visual: '',
+      // Un rappel de ce que veut dire le mot, pour l'enfant qui ne lit pas.
+      visual: plates ? '' : `<div class="gs-picture gs-large">${even ? '👯' : '🧍'}</div>`,
       choices: shuffle([answer, ...others]).map((n) => (plates ? plateChoice(n) : { value: n, label: String(n) })),
       answer,
       success: told(answer),

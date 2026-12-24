@@ -278,6 +278,10 @@
 /* ---------- Téléphone debout : quatre réponses sur deux rangées, sans faire défiler ---------- */
 @media (max-width: 560px) and (orientation: portrait) {
   .play-screen .gs-picture:not(:has(.emo, img, svg, [lang])) { font-size: min(30cqh, 15cqw); }
+  /* Des images avec leur nom, à ranger : deux par rangée, même quand le nom est long. */
+  .play-screen .gs-cards .seq-card:has(> small) { width: 46%; }
+  /* Un seul dessin peut prendre plus de largeur que deux côte à côte. */
+  .visual-zone > .gs-picture.gs-large:has(.emo:only-child) { font-size: min(66cqh, 44cqw); }
   .play-screen .choices-4:has(.kind-number) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .play-screen .choices-4 .kind-number { min-height: 5.5rem; padding: .2rem; }
   .count-zone .obj { min-width: 46px; min-height: 46px; }
@@ -312,8 +316,9 @@
   .screen:has(.zh-note) .games-grid { --pic: 6.8dvh; }
 }
 @media (orientation: landscape) and (min-width: 800px) {
-  .screen:has(.zh-note) .games-grid { --pic: 8.6dvh; }
-  .screen:has(.zh-note) .tile-pic { min-height: 4rem; }
+  .games-grid[data-size='xxl'] { --pic: 9.2dvh; }
+  .screen:has(.zh-note) .games-grid { --pic: 7dvh; }
+  .screen:has(.zh-note) .tile-pic { min-height: 3.2rem; }
 }
 button[data-mode] { min-height: 46px !important; }
 
@@ -336,7 +341,7 @@ button[data-mode] { min-height: 46px !important; }
 .stage { display: grid; place-items: center; width: 100%; height: 100%; }
 
 .world-map { position: relative; width: min(97cqw, 194cqh); aspect-ratio: 1000 / 504; border-radius: 1.6rem; background: #bfe6fb; box-shadow: 0 6px 0 rgb(59 42 74 / .1); }
-.world-map svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.world-map > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .world-map path { fill: #dbe7ec; stroke: #dbe7ec; stroke-width: 3; stroke-linejoin: round; }
 /* Un trait large et invisible autour : le petit continent se touche aussi bien que le grand. */
 .world-map .is-open { fill: var(--c); stroke: var(--c); cursor: pointer; }
@@ -345,15 +350,14 @@ button[data-mode] { min-height: 46px !important; }
 .world-map span { position: absolute; translate: -50% -50%; font-size: min(7cqw, 14cqh); line-height: 1; pointer-events: none; }
 
 .maze { position: relative; --m: min(94cqw / var(--w), 94cqh / var(--h)); width: calc(var(--m) * var(--w)); aspect-ratio: calc(var(--w) * 40 + 6) / calc(var(--h) * 40 + 6); touch-action: none; cursor: pointer; }
-.maze svg { display: block; width: 100%; height: 100%; }
+.maze > svg { display: block; width: 100%; height: 100%; }
 .maze-floor { fill: #fff; }
 .maze-walls { fill: none; stroke: #5b4a6b; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .maze-path { fill: none; stroke: #ffb02e; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
 .maze span { position: absolute; translate: -50% -50%; font-size: calc(var(--m) * .62); line-height: 1; pointer-events: none; }
 
-.sudoku { --m: min(92cqh, 92cqw, 32rem); display: grid; grid-template-columns: repeat(var(--n), 1fr); width: var(--m); aspect-ratio: 1; gap: clamp(3px, 1cqh, 7px); }
+.sudoku { --m: min(92cqh, 92cqw, 32rem); display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); width: var(--m); aspect-ratio: 1; gap: clamp(3px, 1cqh, 7px); }
 .sudoku span { display: grid; place-items: center; min-width: 0; min-height: 0; background: #fff; border-radius: 18%; font-size: calc(var(--m) / var(--n) * .66); line-height: 1; }
-.sudoku[style*='--n:4'] { grid-template-columns: 1fr 1fr 1fr 1fr; }
 .sudoku[style*='--n:4'] span:nth-child(4n + 2) { margin-right: 6%; }
 .sudoku[style*='--n:4'] span:nth-child(4n + 3) { margin-left: 6%; }
 .sudoku[style*='--n:4'] span:nth-child(n + 5):nth-child(-n + 8) { margin-bottom: 6%; }
@@ -390,7 +394,7 @@ button[data-mode] { min-height: 46px !important; }
 .ruler i { width: 10%; aspect-ratio: 1; border: 2px solid #fff; border-radius: 18%; background: #8a63d8; box-shadow: inset 0 -.25em 0 rgb(0 0 0 / .16); }
 
 .boulier { display: grid; gap: .8rem; padding: .8rem 1rem; border: 10px solid #c98c4e; border-radius: 1.4rem; background: #fffaf0; }
-.boulier-row { position: relative; display: flex; width: 34rem; max-width: 84vw; padding: .25rem 0; }
+.boulier-row { position: relative; display: flex; width: 34rem; max-width: min(84vw, 100vw - 7rem); padding: .25rem 0; }
 button.boulier-row { cursor: pointer; }
 .boulier-row::before { content: ''; position: absolute; left: -.4rem; right: -.4rem; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: #b9a68f; }
 /* Dix perles sur treize places : celles qui sont poussées vont à gauche, un vide les sépare des autres. */
@@ -413,6 +417,9 @@ button.boulier-row { cursor: pointer; }
 .two-by-two span { display: grid; place-items: center; font-size: calc(var(--m) * .74); line-height: 1; }
 .mystery-band { display: flex; gap: clamp(2px, .5cqw, 6px); --m: min(90cqh, 97cqw / var(--n) - 6px, 5.5rem); }
 .mystery-band span { display: grid; place-items: center; width: var(--m); aspect-ratio: .8; border-radius: .8rem; background: #fff; font-size: calc(var(--m) * .56); font-weight: 700; }
+@media (max-width: 560px) and (orientation: portrait) {
+  .mystery-band { --m: min(17cqw, 24cqh); flex-wrap: wrap; justify-content: center; max-width: calc(var(--m) * 5 + 40px); }
+}
 .mystery-band .is-clue { background: #ffe27a; }
 .lab-result { display: flex; align-items: center; justify-content: center; gap: .25em; }
 .lab-result.is-magnet-0 span:first-child { animation: attracted .5s .2s ease-in both; }

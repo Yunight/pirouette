@@ -78,7 +78,7 @@ const ORIGINS = {
     prompt: 'Avec quoi est-ce fabriqué ?',
     answers: [['🌾', 'avec du blé'], ['🍊', 'avec des oranges'], ['🥔', 'avec des pommes de terre'], ['🍅', 'avec des tomates'], ['🫒', 'avec des olives'], ['🍎', 'avec des pommes']],
     items: [
-      ['🥖', 'le pain', 0], ['🧃', 'le jus d’orange', 1], ['🍟', 'les frites', 2], ['🍝', 'la sauce rouge des pâtes', 3], ['🥗', 'l’huile d’olive de la salade', 4], ['🥧', 'la tarte aux pommes', 5],
+      ['🥖', 'le pain', 0], ['🧃', 'le jus de pomme', 5], ['🍟', 'les frites', 2], ['🍝', 'la sauce rouge des pâtes', 3], ['🥗', 'l’huile d’olive de la salade', 4], ['🥧', 'la tarte aux pommes', 5],
       ['🥐', 'le croissant', 0], ['🍲', 'la soupe à la tomate', 3], ['🥣', 'la purée', 2], ['🍪', 'la farine des biscuits', 0],
     ],
   },

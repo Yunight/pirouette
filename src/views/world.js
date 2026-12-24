@@ -24,7 +24,7 @@ export function renderWorld(app, worldId) {
         ${starsBadge(store.state.stars)}
       </header>
       ${worldId === 'chinois' ? approxNote() : ''}
-      <main class="games-grid" data-size="${games.length <= 4 ? 's' : games.length <= 6 ? 'm' : games.length <= 12 ? 'l' : games.length <= 15 ? 'xl' : 'xxl'}" style="--n:${games.length}">
+      <main class="games-grid ${games.length > 21 ? 'is-full' : ''}" data-size="${games.length <= 4 ? 's' : games.length <= 6 ? 'm' : games.length <= 12 ? 'l' : games.length <= 15 ? 'xl' : 'xxl'}" style="--n:${games.length}">
         ${games
           .map(
             (g) => `

@@ -36,6 +36,8 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 📖 Je lis | Lire une syllabe, un mot simple, puis une petite phrase (la voix ne donne pas la réponse) |
 | ↕️ Les contraires | Vingt paires de mots contraires, puis sans image |
 | 🧺 La famille des mots | Nommer une famille (des fruits, des outils…), trouver l'intrus, le petit mot caché dans le grand (dentiste → dent) |
+| 👂 Presque pareil | Distinguer des mots qui ne changent que d'un son (pain, bain, main), pareil ou pas pareil |
+| 📰 À quoi ça sert, un écrit ? | Reconnaître une liste, une recette, une lettre, une affiche… et savoir à quoi elles servent |
 | 📖 L'abécédaire | Découverte libre : nom des lettres, un mot par lettre, comptine |
 
 **Les nombres et les formes**
@@ -54,6 +56,7 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🔺 Les formes | Carré, rectangle, triangle, cercle… jusqu'au pentagone ; compter les côtés, l'intrus, des devinettes |
 | 🎲 Les solides | Cube, boule, cylindre, pyramide, puis pavé et cône ; ce qui roule, le carré n'est pas un cube, les objets du quotidien, compter les faces, tracer le tour d'une face |
 | 🎨 Les suites logiques | Continuer un algorithme, le compléter au milieu, des suites de nombres et qui grandissent |
+| 📏 Grand, petit, long, court | Comparer et ranger des tailles, des longueurs, des contenances ; mesurer un crayon avec des cubes |
 | 🔢 Compter jusqu'à 30 | Découverte libre de la file numérique |
 
 **Le monde** (repères de temps, vivant, matière, prudence)
@@ -67,6 +70,14 @@ Sur tablette, « Ajouter à l'écran d'accueil » l'ouvre en plein écran.
 | 🦜 Le corps des animaux | Poils, plumes, écailles ; ailes, pattes, nageoires ; ce qu'ils mangent |
 | 🏙️ En ville et ailleurs | Les lieux du quartier, puis la ville, la campagne, la mer et la montagne |
 | 🦺 Attention, prudence ! | Reconnaître un danger, se protéger, prendre soin de la planète |
+| 🌍 Le tour du monde | Les sept continents sur une planisphère, puis où trouver un animal ou un monument |
+| 🥛 D’où ça vient ? | L'animal ou la plante derrière un aliment, un objet ; ce qui pousse sur un arbre ou sous la terre |
+| 👷 Les métiers | Reconnaître un métier à ce qu'on y fait, puis à ses outils |
+| ⏳ Vite ou longtemps ? | Comparer et ranger des durées, d'éternuer à devenir un grand arbre |
+
+**La logique** : loto sonore, différences, tangram, tours, miroir, robot, tri… et trois jeux pour raisonner sur ce
+qu'on voit : 👥 les ombres, 🧩 le petit sudoku (3 × 3 puis 4 × 4, jamais besoin de deviner) et le tableau magique
+(une forme en haut, une couleur à gauche).
 
 **Les méthodes**
 
@@ -82,6 +93,7 @@ niveaux 6 à 10 pour aller plus loin.
 | 🔴 Le cadre à 10 | Voir une quantité d'un coup d'œil, les compléments à 10 et à 20, passer par 10 (8 + 5) |
 | 🔗 Le tout et les parties | Composer et décomposer les nombres jusqu'à 20 : 7, c'est 4 et 3 (le « lien des nombres ») |
 | 📊 Les barres | Le modèle en barres jusqu'à 20 : le tout, une partie, « de plus », « de moins », deux étapes |
+| 🧮 Le boulier | Lire et faire un nombre jusqu'à 20 avec des perles rangées par 5 et par 10 |
 
 **Montessori** (apprendre avec les mains)
 
@@ -90,6 +102,7 @@ niveaux 6 à 10 pour aller plus loin.
 | ✍️ Les lettres rugueuses | Suivre une lettre, un chiffre, un nombre, une syllabe puis un petit mot avec le doigt |
 | 📏 Les barres rouges et bleues | Associer un nombre à une longueur, comparer, assembler deux barres, de 11 à 19 |
 | 📿 Les perles dorées | Dizaines et unités jusqu'à 99, avec les perles et les cartes des nombres (20 et 5 = 25) |
+| 🎨 Les nuances de couleur | Retrouver deux nuances pareilles, ranger de la plus claire à la plus foncée |
 
 **Kumon** (de petits pas, une seule nouveauté à la fois)
 
@@ -98,6 +111,7 @@ niveaux 6 à 10 pour aller plus loin.
 | ➕ Plus 1, plus 2 | Surcompter : garder le grand nombre dans sa tête et compter encore, +1, +2, +3, les doubles, jusqu'à 20 |
 | ➖ Moins 1, moins 2 | Reculer sur la bande : −1, −2, −3, les doubles à l'envers, 10 − 4, jusqu'à 20 |
 | 🔢 Le tableau des nombres | Le nombre qui manque sur la bande, à rebours, de 2 en 2, puis les tableaux de 30, 50 et 100 |
+| 🌀 Les labyrinthes | Tracer un chemin avec le doigt, de 6 à 60 cases |
 
 **Cuisenaire** (des réglettes de couleur : chaque longueur est un nombre)
 
@@ -106,6 +120,7 @@ niveaux 6 à 10 pour aller plus loin.
 | 🟨 Les réglettes de couleur | Associer une couleur, une longueur et un nombre, comparer, ranger de la plus courte à la plus longue |
 | 🚃 Les trains de réglettes | Composer un nombre avec deux ou trois wagons (5, c'est 2 et 3), les doubles, les amis de 10 |
 | 🪜 L'escalier | La réglette qui manque, un cube de plus ou de moins, la 3e réglette du train, l'escalier de 2 en 2 |
+| 🔁 Combien de fois ? | Recouvrir une grande réglette avec des petites toutes pareilles : 3 rouges font une vert foncé |
 
 **Numicon** (des plaques à trous : on voit le nombre par paires)
 
@@ -114,6 +129,7 @@ niveaux 6 à 10 pour aller plus loin.
 | 🟠 Les plaques à trous | Reconnaître une plaque d'un coup d'œil, un de plus, un de moins, 10 et encore |
 | 🧩 Deux plaques ensemble | Deux plaques font une plaque : additions jusqu'à 10, compléter une forme, les doubles, faire 10 |
 | 👝 Le sac à toucher | Reconnaître une plaque grise, tournée, sans trous : la forme suffit à dire le nombre |
+| 👯 Deux par deux | Les nombres pairs et impairs, avec les trous des plaques puis avec les chiffres |
 
 **Freinet** (le tâtonnement, l'imprimerie, l'expression de l'enfant)
 
@@ -122,6 +138,7 @@ niveaux 6 à 10 pour aller plus loin.
 | 🔤 L'imprimerie | Composer un mot avec les lettres de l'imprimerie : copier, son prénom, de mémoire, puis un mot entendu |
 | ⚖️ La balance | Comparer des masses : le plus lourd, le plus léger, pareil, puis ranger trois ou quatre boules en raisonnant |
 | 🎞️ Raconte l'histoire | Remettre 3 à 5 images dans l'ordre du temps : d'abord, ensuite, puis, enfin |
+| 🧪 Le petit laboratoire | Deviner puis vérifier : l'aimant, la lumière, les mélanges de couleurs, ce qui fond ou gèle |
 
 **MHM** (la méthode heuristique de maths : manipuler, représenter, raisonner)
 
@@ -130,6 +147,7 @@ niveaux 6 à 10 pour aller plus loin.
 | 📅 Le nombre du jour | Un nombre sous plusieurs formes : dés, dominos, doigts, cadre à 10 ; la boîte cachée, l'intrus |
 | 🖐️ Les doigts | Montrer un nombre avec ses doigts, les doigts baissés pour faire 10, les doubles, jusqu'à 20 |
 | 🎲 La piste | Avancer et reculer sur une piste : la case d'arrivée, de départ, de combien on a avancé, une course |
+| 🎁 Le nombre mystère | Trouver un nombre avec des indices : plus grand que, le double de, dizaines et unités |
 
 **L'atelier**
 
@@ -141,10 +159,14 @@ niveaux 6 à 10 pour aller plus loin.
 | 🃏 Mémory | Retrouver les paires (animaux, fruits, véhicules, mer), de 3 à 20 paires |
 | ✏️ Relie les points | 62 figures : jusqu'à 20, de 2, 5 ou 10 en 10, à rebours, de A à T, de a à t, de 11 à 30 |
 | 🖌️ Dessin libre | Dessiner au doigt, avec un pinceau arc-en-ciel et des tampons |
+| 🌸 La rosace magique | Chaque trait se répète tout autour : premiers pas vers la symétrie |
+| 🏞️ Mon décor | Poser des personnages dans un paysage, puis raconter son histoire |
+| 🎹 Mon piano | Inventer une musique, ou suivre les touches qui brillent pour jouer trois airs connus |
 
 **L’anglais**
 
-Quatre jeux pour retrouver les animaux, les fruits, les couleurs et les nombres de 1 à 10.
+Onze thèmes de dix mots (animaux, fruits, couleurs, nombres, corps, vêtements, maison, repas, transports,
+nature, actions), et « Combien ? » pour comprendre un nombre et un nom ensemble : « three cats ».
 Chaque jeu propose dix niveaux, des premiers mots aux phrases courtes. Le haut-parleur
 répète le mot ou la phrase. Installer une voix anglaise sur l’appareil pour entendre
 la prononciation anglaise. Sans cette voix, Pirouette donne un indice en français.
@@ -369,6 +391,9 @@ dessin libre reste juste après « annuler ».
 
 `python tests/programme.py`, dans les mêmes conditions, vérifie que les jeux du programme de grande section
 (histoires, syllabes, lecture, mois, matières…) tiennent entiers sur tablette et sur téléphone, à chaque niveau.
+
+`python tests/nouveaux_jeux.py`, dans les mêmes conditions, vérifie que les jeux ajoutés le 24/12/2026 tiennent à
+l'écran, et joue vraiment du doigt : labyrinthe, sudoku, boulier, décor et piano.
 
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.

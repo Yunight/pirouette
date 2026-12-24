@@ -3,8 +3,9 @@ import { game } from '../gs/kit.js'
 import { mountSequence, slots } from '../sequence.js'
 import { pick, range, shuffle } from '../../lib/utils.js'
 
+// Pas d’orange : en fonçant, il devient marron.
 // [nom, teinte, saturation]
-const HUES = [['bleu', 214, 85], ['rouge', 356, 78], ['vert', 140, 52], ['violet', 268, 62], ['orange', 26, 92], ['rose', 330, 78]]
+const HUES = [['bleu', 214, 85], ['rouge', 356, 78], ['vert', 140, 52], ['violet', 268, 62], ['rose', 330, 78]]
 /** La nuance k sur n, de la plus claire (0) à la plus foncée. */
 const tone = ([, h, s], k, n) => `hsl(${h} ${s}% ${Math.round(88 - (64 * k) / (n - 1))}%)`
 const tablet = (color) => `<span class="tablet" style="--c:${color}" aria-hidden="true"></span>`
