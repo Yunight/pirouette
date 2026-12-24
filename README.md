@@ -301,6 +301,7 @@ là où on le voit (`src/lib/label-fit.js`).
 src/
   main.js            écran de démarrage et routes
   style.css          thème DaisyUI « pirouette » et animations
+  paysage.css        le paysage de l'ouverture et de la récompense, selon l'heure (components/landscape.js)
   games/             un fichier par jeu + registre (un dossier par méthode)
   views/             accueil, méthodes, monde, moteur de jeu, album, parents…
     studio/          activités de l'atelier et découverte du chinois

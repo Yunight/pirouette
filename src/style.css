@@ -75,7 +75,8 @@
     -webkit-touch-callout: none;
     overscroll-behavior: none;
   }
-  /* Les bulles de couleur ne bougent pas quand on fait défiler. Un calque à part, plutôt que
+  /* Le même pays que sur l'écran « Jouer » (paysage.css), en très pâle : le ciel, le soleil, deux collines.
+     Il ne bouge pas quand on fait défiler. Un calque à part, plutôt que
      « background-attachment: fixed » : le fond n'est plus redessiné à chaque image. */
   body::before {
     content: '';
@@ -84,10 +85,10 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      radial-gradient(circle at 6% 10%, #ffe3bf 0 9rem, transparent 9.1rem),
-      radial-gradient(circle at 96% 6%, #dcefff 0 12rem, transparent 12.1rem),
-      radial-gradient(circle at 90% 94%, #ffe0ec 0 10rem, transparent 10.1rem),
-      radial-gradient(circle at 3% 90%, #e1f7e6 0 8rem, transparent 8.1rem);
+      radial-gradient(ellipse 75% 17rem at 86% 100%, #d5efcf 99.5%, transparent),
+      radial-gradient(ellipse 85% 14rem at 10% 100%, #e3f5da 99.5%, transparent),
+      radial-gradient(circle at 5% 7%, #fff0c9 0 7rem, rgb(255 246 222 / 0.9) 7.1rem 10rem, transparent 10.1rem),
+      linear-gradient(#d8efff, #eef8ff 32%, #fffaf2 68%);
     will-change: transform;
   }
   input,
@@ -1473,7 +1474,9 @@
     border: 5px solid #fff;
     /* La couleur la plus soutenue est en bas à gauche, sous le nom du monde. */
     background:
-      radial-gradient(circle at 94% 6%, rgb(255 255 255 / 0.2) 0 6.5rem, transparent 6.6rem),
+      radial-gradient(ellipse 85% 46% at 92% 104%, rgb(30 10 70 / 0.13) 99%, transparent),
+      radial-gradient(ellipse 95% 40% at 12% 106%, rgb(30 10 70 / 0.17) 99%, transparent),
+      radial-gradient(circle at 88% 14%, rgb(255 255 255 / 0.28) 0 1.9rem, rgb(255 255 255 / 0.12) 2rem 3.4rem, transparent 3.5rem),
       linear-gradient(200deg, var(--w1) 10%, var(--w2) 80%);
     box-shadow:
       0 10px 0 rgb(59 42 74 / 0.16),
@@ -2837,15 +2840,9 @@
     font: inherit;
     padding: 1rem;
   }
-  .splash-mascot {
-    width: clamp(9rem, 30vw, 14rem);
-  }
   .splash-title {
-    font-size: clamp(3.4rem, 12vw, 6rem);
     font-weight: 700;
-    letter-spacing: 0.02em;
     line-height: 1;
-    text-shadow: 0 6px 0 rgb(59 42 74 / 0.1);
   }
   .rainbow span:nth-child(6n + 1) { color: #ff7a59; }
   .rainbow span:nth-child(6n + 2) { color: #ffb020; }
@@ -2853,20 +2850,9 @@
   .rainbow span:nth-child(6n + 4) { color: #3f9dff; }
   .rainbow span:nth-child(6n + 5) { color: #7b5cff; }
   .rainbow span:nth-child(6n + 6) { color: #ee4f8b; }
-  .rainbow span {
-    display: inline-block;
-    animation: float 2.4s ease-in-out infinite;
-  }
-  .rainbow span:nth-child(2n) {
-    animation-delay: -1.2s;
-  }
   .splash-sub {
     font-size: clamp(1.1rem, 3vw, 1.5rem);
     font-weight: 600;
-    opacity: 0.8;
-  }
-  .splash-go {
-    margin-top: 0.5rem;
   }
   /* ---------- Barre de téléchargement ---------- */
   .boot {
@@ -3032,10 +3018,6 @@
 }
 
 /* ---------- Animations ---------- */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
 @keyframes pop-in {
   0% { transform: scale(0.6); opacity: 0; }
   70% { transform: scale(1.06); opacity: 1; }
@@ -3718,6 +3700,8 @@
   }
   .paper {
     position: relative;
+    /* La feuille n'a pas de taille à elle : elle remplit sa case, aussi sur une tablette debout. */
+    align-self: stretch;
     min-height: 0;
     background: #fff;
     border-radius: 1.6rem;
@@ -3849,17 +3833,7 @@
     place-items: center;
     padding: 1rem;
     overflow-y: auto;
-    background: rgb(59 42 74 / 0.35);
     animation: fade-in 0.25s ease both;
-  }
-  .done-card {
-    gap: 0.6rem;
-  }
-  .done-card .reward-mascot {
-    width: clamp(4.5rem, 12vh, 6.5rem);
-  }
-  .done-card .pochette-art {
-    font-size: clamp(3.6rem, 11vh, 5.5rem);
   }
 
   /* ---------- Chinois ---------- */

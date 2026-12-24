@@ -1,6 +1,6 @@
 import {renderStories} from './views/histoires.js'
 import {renderHouse} from './views/maison.js'
-import { installMotion, gesture } from './lib/animation.js'
+import { calm, installMotion, gesture } from './lib/animation.js'
 import { renderAdventure } from './views/adventure.js'
 import { installLevels } from './components/levels.js'
 import '@fontsource/andika/latin-400.css'
@@ -8,6 +8,7 @@ import '@fontsource/andika/latin-700.css'
 import '@fontsource-variable/fredoka'
 import './style.css'
 import './scene.css'
+import './paysage.css'
 import './telephone.css'
 
 import { store } from './lib/store.js'
@@ -20,6 +21,7 @@ import { installPress } from './lib/motion.js'
 import { startEmoji } from './lib/emoji.js'
 import { icon } from './components/icon.js'
 import { mascotSvg, bindMascot } from './components/mascot.js'
+import { landscape } from './components/landscape.js'
 import { renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
 import { renderMethodes } from './views/methodes.js'
@@ -53,9 +55,12 @@ function splash() {
     .join('')
   app.innerHTML = `
     <button type="button" class="splash" data-start data-no-press aria-label="Commencer à jouer">
-      <div class="mascot-wrap splash-mascot">${mascotSvg()}</div>
-      <h1 class="splash-title rainbow">${title}</h1>
-      <p class="splash-sub">Apprendre en s'amusant</p>
+      ${landscape()}
+      <span class="splash-head">
+        <h1 class="splash-title rainbow cutout" data-text="Pirouette" aria-label="Pirouette">${title}</h1>
+        <span class="splash-sub">Apprendre en s'amusant</span>
+      </span>
+      <span class="mascot-wrap splash-mascot">${mascotSvg()}</span>
       <span class="btn btn-primary btn-xl rounded-full shadow-pop splash-go text-2xl px-12">${icon('play')} Jouer</span>
     </button>`
   const owl = bindMascot(app.querySelector('.splash-mascot'))
@@ -71,12 +76,29 @@ function splash() {
       const { profile } = store.state
       // replaceState ne déclenche pas « hashchange » : pas de double affichage.
       if (!profile.name && !profile.skipped) history.replaceState(null, '', '#/bienvenue')
+      const opening = app.querySelector('.splash')
+      if (!calm()) document.body.append(opening)
       startRouter(app)
+      enterLandscape(opening)
       // Sur iPad, la toute première phrase doit partir pendant le toucher.
       unlockSpeech()
     },
     { once: true },
   )
+}
+
+// L'écran « Jouer » reste un instant par-dessus l'accueil, le temps d'y entrer. L'accueil, lui, est affiché
+// tout de suite : sur iPad, sa première phrase doit partir pendant le toucher.
+function enterLandscape(opening) {
+  if (!opening.isConnected) return
+  opening.inert = true
+  opening.classList.add('is-leaving')
+  const leave = opening.animate(
+    [{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.5)' }],
+    { duration: 520, easing: 'ease-in', fill: 'forwards' },
+  )
+  const done = () => opening.remove()
+  leave.finished.then(done, done)
 }
 
 setupTablet()
