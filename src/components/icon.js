@@ -21,6 +21,8 @@ const ICONS = {
   sticker: 'icon-[ph--sticker-fill]',
   user: 'icon-[ph--user-circle-fill]',
   controller: 'icon-[ph--game-controller-fill]',
+  steps: 'icon-[ph--steps-fill]',
+  hand: 'icon-[ph--hand-pointing-fill]',
   target: 'icon-[ph--target-fill]',
   broom: 'icon-[ph--broom-fill]',
   bulb: 'icon-[ph--lightbulb-fill]',

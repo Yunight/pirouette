@@ -18,9 +18,9 @@
   --color-base-300: #f3e2c7;
   --color-base-content: #3b2a4a;
   /* Assez soutenues pour qu'un gros texte blanc se lise dessus (3,5:1 au moins). */
-  --color-primary: #e8522d;
+  --color-primary: #d1431c;
   --color-primary-content: #ffffff;
-  --color-secondary: #2a7de6;
+  --color-secondary: #1f6cd2;
   --color-secondary-content: #ffffff;
   --color-accent: #ffc83d;
   --color-accent-content: #4a3300;
@@ -1692,8 +1692,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    min-height: 5.2rem;
-    padding: 0.45rem 0.4rem 0.5rem;
+    min-height: 3.6rem;
+    padding: 0.35rem 0.35rem 0.4rem;
   }
   .tile-title {
     font-size: clamp(1.15rem, 2.2vw, 1.4rem);
@@ -1703,18 +1703,6 @@
   }
   .games-grid[data-size$='l'] .tile-title {
     font-size: 1.15rem;
-  }
-  .games-grid[data-size$='l'] .lvl-star {
-    width: 0.8rem;
-    height: 0.8rem;
-  }
-  .tile-badge {
-    border-radius: 999px;
-    padding: 0.2rem 0.8rem;
-    background: var(--color-base-200);
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.3;
   }
   .tile-sky { --tile: linear-gradient(160deg, #62c6ff, #3d86f5); }
   .tile-violet { --tile: linear-gradient(160deg, #b29bff, #7a55f0); }
@@ -2974,7 +2962,7 @@
   }
   .play-screen .level-chip { min-height: 46px; }
   @media (max-width: 1000px) {
-    .play-screen [data-guide-game] span { display: none; }
+    .play-screen [data-guide-game] span:not(.ico) { display: none; }
     .play-screen .dot { width: 1.45rem; height: 1.45rem; }
     .play-screen [data-guide-game] { width: 46px; padding: 0; }
   }
@@ -3408,11 +3396,20 @@
 
   /* ---------- Mémory ---------- */
   .mem-grid {
+    --cols: var(--long);
+    --rows: var(--short);
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: clamp(0.6rem, 1.8vw, 1.1rem);
     width: min(100%, calc((100dvh - 9.5rem) * var(--cols) / var(--rows)));
     margin: auto;
+  }
+  /* Tablette ou téléphone debout : la grille se met debout aussi, les cartes sont plus grandes. */
+  @media (max-aspect-ratio: 1) {
+    .mem-grid {
+      --cols: var(--short);
+      --rows: var(--long);
+    }
   }
   .mem-card {
     aspect-ratio: 1;
@@ -4294,6 +4291,8 @@ html[data-nav='back']::view-transition-new(screen) {
     height: calc(var(--cz-u) * 0.95);
     border: 3px dashed #6b5a7a;
     border-radius: 0.3rem;
+    font-size: calc(var(--cz-u) * 0.72);
+    line-height: 1;
     font-weight: 800;
     color: #6b5a7a;
     flex: none;
@@ -5265,7 +5264,7 @@ html[data-motion="calm"] .owl-rest .eyes, html[data-motion="calm"] .owl-rest .ow
 .play-screen [data-guide-game]{min-height:46px;background:#fff0c7;flex-shrink:0}
 @media(max-width:600px),(max-height:650px){
  .play-screen [data-guide-game]{width:46px;padding:0;font-size:1.2rem}
- .play-screen [data-guide-game] span{display:none}
+ .play-screen [data-guide-game] span:not(.ico){display:none}
 }
 @media(max-width:480px){
  .play-screen .bubble{display:grid;grid-template-columns:1fr 46px 46px;align-items:center;gap:4px;max-width:100%}

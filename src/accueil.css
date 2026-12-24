@@ -57,7 +57,7 @@
 .theme-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.4rem, 1vw, .8rem); }
 .theme-tab { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.4rem; padding: .3rem .5rem; border-radius: 1.2rem; background: #fff; font-size: clamp(.95rem, 1.7vw, 1.25rem); font-weight: 700; line-height: 1.1; text-align: center; }
 .theme-tab > span { font-size: 1.6em; line-height: 1; }
-.theme-tab.is-on { color: #fff; background: linear-gradient(200deg, var(--w1), var(--w2) 70%); text-shadow: 0 2px 0 rgb(20 5 60 / .28); box-shadow: 0 0 0 4px #fff, 0 9px 12px rgb(var(--shade) / .3); }
+.theme-tab.is-on { color: #fff; background: linear-gradient(200deg, var(--w2), color-mix(in srgb, var(--w2) 78%, #000)); text-shadow: 0 2px 0 rgb(20 5 60 / .28); box-shadow: 0 0 0 4px #fff, 0 9px 12px rgb(var(--shade) / .3); }
 /* Cinq jeux tiennent sur une ligne : les onglets ont pris la hauteur d'une deuxième. */
 @media (orientation: landscape) and (min-width: 900px) { .theme-tabs ~ .games-grid[data-size='m'] { --cols: 5; } }
 @media (max-width: 700px) { .theme-tab { flex-direction: column; gap: .15rem; font-size: .85rem; } }
@@ -80,6 +80,35 @@
 @media (orientation: landscape) and (min-width: 900px) and (max-height: 660px) {
   .games-grid.is-full .game-tile { min-height: 7.6rem; }
   .games-grid.is-full .tile-pic { min-height: 3.4rem; }
-  .games-grid.is-full .tile-label { min-height: 4rem; gap: .2rem; padding-block: .25rem; }
-  .games-grid.is-full .tile-title { font-size: 1rem; }
+  .games-grid.is-full .tile-label { min-height: 2.9rem; padding-block: .2rem; }
+  .games-grid.is-full .tile-title { font-size: min(1rem, 172cqi / var(--len)); }
+}
+
+/* ---------- Les jeux d'un monde : une grande image, un nom ; le niveau n'apparaît qu'à partir du deuxième ---------- */
+.game-tile { position: relative; }
+.tile-level { position: absolute; top: .7rem; right: .7rem; display: inline-flex; align-items: center; gap: .2rem; padding: .1rem .5rem; border-radius: 999px; background: #fff; color: var(--color-base-content); font-size: 1rem; font-weight: 700; line-height: 1.4; box-shadow: 0 2px 0 rgb(var(--shade) / .25); }
+/* Un mot très long (« transformations ») rapetisse : on ne coupe jamais un mot, l'enfant apprend à les lire. */
+.games-grid .tile-title { font-size: min(1.15rem, 172cqi / var(--len)); }
+.games-grid:is([data-size='s'], [data-size='m']) .tile-title { font-size: min(clamp(1.15rem, 2.2vw, 1.4rem), 172cqi / var(--len)); }
+.world-pill { background: linear-gradient(200deg, color-mix(in srgb, var(--w1) 25%, var(--w2)), var(--w2) 70%); }
+
+/* ---------- Ce qui se touche en jouant : jamais petit quand il reste de la place ---------- */
+@media (min-height: 600px) {
+  .play-screen .gs-cards:not(:has(:nth-child(5))) .seq-card:has(> .emo:only-child) { min-width: min(17dvh, 21vw); min-height: min(17dvh, 21vw); font-size: min(12dvh, 15vw); }
+  .gs-board .gs-picture { font-size: min(42cqh, 24cqw, 9rem); }
+}
+@media (orientation: portrait) and (min-width: 561px) {
+  .play-screen .seq-letters .seq-card { min-width: min(12vw, 6.5rem); font-size: 3.4rem; }
+  .play-screen .robot-steps .btn { width: 6.5rem; height: 6.5rem; font-size: 3.2rem; }
+}
+@media (max-width: 560px) and (min-height: 600px) {
+  .play-screen .robot-steps { gap: 2vw; }
+  .play-screen .robot-steps .btn { width: 20vw; height: 20vw; font-size: 9vw; }
+  .play-screen .seq-letters { flex-wrap: nowrap; gap: 2vw; }
+  .play-screen .seq-letters .seq-card { flex: 1 1 0; min-width: 0; max-width: 19vw; padding-inline: 0; }
+  .play-screen .seq-letters:has(:nth-child(7)) { flex-wrap: wrap; }
+  .play-screen .seq-letters:has(:nth-child(7)) .seq-card { flex: 0 0 20vw; }
+}
+@media (orientation: portrait) {
+  .visual-zone > .read-word { font-size: min(48cqh, 28cqw, 11rem, 150cqw / var(--len, 10)); }
 }

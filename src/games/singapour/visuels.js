@@ -13,7 +13,7 @@ export function tenFrame(n, size = 10, color = 'red') {
 function stepFor(k, r) {
   const cols = Math.ceil(Math.sqrt(k))
   const rows = Math.ceil(k / cols)
-  return Math.min((1.3 * r) / cols, (1.3 * r) / rows)
+  return Math.min((1.45 * r) / cols, (1.45 * r) / rows)
 }
 
 /**
@@ -29,7 +29,7 @@ function objectsIn(k, e, x, y, r, step = stepFor(k, r)) {
     const inRow = Math.min(cols, k - row * cols)
     const cx = x + (i % cols - (inRow - 1) / 2) * step
     const cy = y + (row - (rows - 1) / 2) * step
-    out.push(`<text x="${cx}" y="${cy}" font-size="${step * 0.82}" dominant-baseline="central" text-anchor="middle">${e}</text>`)
+    out.push(`<text x="${cx}" y="${cy}" font-size="${step * 0.92}" dominant-baseline="central" text-anchor="middle">${e}</text>`)
   }
   return out.join('')
 }

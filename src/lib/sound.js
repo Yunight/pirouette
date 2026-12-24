@@ -114,11 +114,6 @@ const on = () => {
 let lastSound = -Infinity
 
 export const sfx = {
-  sample(notes) {
-    if (!on() || !ac()) return false
-    notes.forEach((f,i)=>{ if(f) tone(f,i*.23,.21,{type:f<200?"triangle":"sine",gain:.14,slide:f>1400?f*1.3:0}) })
-    return true
-  },
   /** Une note du piano : le timbre de base, et parfois un second son plus aigu qui le colore. */
   note(freq, { type = 'triangle', long = 0.7, over = 0, gain = 0.2 } = {}) {
     if (!on()) return

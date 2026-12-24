@@ -44,7 +44,7 @@ export function renderMemory(app, game) {
     app.innerHTML = `
       <div class="screen studio memory-screen">
         ${studioTop(game, { right: `<button type="button" aria-label="Choisir le niveau" class="level-chip">${levelStars(level, game.levels)}</button>` })}
-        <main class="mem-grid" style="--cols:${cols};--rows:${rows}">
+        <main class="mem-grid" style="--long:${cols};--short:${rows}">
           ${cards
             .map(
               ([e], i) => `

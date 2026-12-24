@@ -167,7 +167,7 @@
   .play-screen .dot { width: 1.55rem; height: 1.55rem; }
   @media (max-width: 1150px) {
     .play-screen [data-guide-game] { width: 48px; height: 48px; padding: 0; font-size: 1.4rem; }
-    .play-screen [data-guide-game] span { display: none; }
+    .play-screen [data-guide-game] span:not(.ico) { display: none; }
   }
 }
 
@@ -181,10 +181,6 @@
 .games-grid[data-size='s'] .tile-pic .vignette { height: min(74cqi, 34dvh, 15rem); }
 .games-grid[data-size='m'] .tile-pic .vignette { height: min(62cqi, 24dvh, 13rem); }
 .games-grid[data-size='xxl'] .tile-pic .vignette { height: min(68cqi, var(--pic, 10dvh), 9rem); }
-.tile-level { display: flex; align-items: center; gap: .3rem; width: min(78%, 8.5rem); }
-.tile-level-bar { flex: 1; height: .7rem; border-radius: 999px; background: #f3e6d2; overflow: hidden; }
-.tile-level-bar::before { content: ''; display: block; height: 100%; width: max(var(--p), .7rem); border-radius: inherit; background: var(--color-accent); }
-.tile-level .mask { width: 1.3rem; height: 1.3rem; flex: none; }
 @media (max-width: 560px) {
   .tile-pic .vignette, .games-grid[data-size] .tile-pic .vignette { height: min(60cqi, 8rem); }
 }

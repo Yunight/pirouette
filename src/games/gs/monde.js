@@ -14,11 +14,11 @@ const lessons = [
       '🦌 cerf 1',
       '🐿️ écureuil 1',
       '🐪 dromadaire 2',
-      '🦂 scorpion_du_désert 2',
+      '🦂 scorpion 2',
       '🐻‍❄️ ours_polaire 3',
-      '🐧 manchot_empereur 3',
-      '🐖 cochon_domestique 4',
-      '🐔 poule_domestique 4',
+      '🐧 manchot 3',
+      '🐖 cochon 4',
+      '🐔 poule 4',
       '🦈 requin 0',
       '🦊 renard 1',
       '🐄 vache 4',
@@ -27,24 +27,24 @@ const lessons = [
       '🐑 mouton 4',
       '🪼 méduse 0',
       '🐗 sanglier 1',
-      '🐴 cheval_de_trait 4',
+      '🐴 cheval 4',
       '🦀 crabe 0',
       '🐦 pic-vert 1',
-      '🦆 canard_domestique 4',
+      '🦆 canard 4',
     ],
   ],
   [
     'saisons',
     'Les saisons',
     '🍂',
-    'Quelle saison évoque cette scène en France métropolitaine ?',
+    'C’est quelle saison ?',
     ['🌸 printemps', '☀️ été', '🍂 automne', '⛄ hiver'],
     [
       '🌷 les_tulipes_fleurissent_après_le_froid 0',
       '🌳 les_arbres_retrouvent_leurs_feuilles 0',
       '🏖️ les_grandes_vacances_en_juillet 1',
       '🌞 les_journées_les_plus_longues 1',
-      '🍁 les_feuilles_des_chênes_tombent 2',
+      '🍁 les_feuilles_tombent 2',
       '🎃 les_vacances_de_la_Toussaint 2',
       '🎄 Noël 3',
       '❄️ la_saison_la_plus_froide 3',
@@ -74,7 +74,7 @@ const lessons = [
       '🌷 sentir_une_fleur 2',
       '✍️ tenir_un_crayon 3',
       '⚽ taper_dans_un_ballon_avec_la_chaussure 4',
-      '🎤 articuler_les_mots 5',
+      '🎤 parler 5',
       '📖 regarder_les_images 0',
       '🔔 entendre_la_cloche 1',
       '🚴 plier_la_jambe 6',
@@ -95,7 +95,7 @@ const lessons = [
     'emotions',
     'Les émotions',
     '😊',
-    'Quel visage peut montrer ce sentiment ?',
+    'Quel visage va avec ?',
     ['😊 joie', '😢 tristesse', '😠 colère', '😨 peur', '😮 surprise'],
     [
       '🎁 je_suis_très_content 0',
@@ -105,14 +105,14 @@ const lessons = [
       '🎉 je_ne_m’attendais_pas_à_cette_fête 4',
       '🏆 je_saute_de_joie 0',
       '🧸 mon_doudou_me_manque_et_je_pleure 1',
-      '🌙 je_suis_effrayé_par_une_ombre 3',
+      '🌙 j’ai_peur_d’une_ombre 3',
       '🍦 je_mange_ma_glace_préférée 0',
       '👋 mon_amie_déménage_très_loin 1',
       '🧱 on_a_cassé_ma_tour_exprès 2',
       '🕷️ une_grosse_araignée_me_fait_reculer 3',
       '🎩 un_lapin_sort_du_chapeau_du_magicien 4',
       '🤗 je_retrouve_mon_papa_après_l’école 0',
-      '🥀 ma_fleur_est_morte 1',
+      '🥀 ma_fleur_est_fanée 1',
       '🙅 on_m’a_pris_mon_jouet_sans_demander 2',
       '🦖 j’ai_rêvé_d’un_monstre_et_je_tremble 3',
       '📦 je_trouve_un_cadeau_que_je_n’attendais_pas 4',
@@ -122,8 +122,8 @@ const lessons = [
     'sens',
     'Les cinq sens',
     '👃',
-    'Quel sens te renseigne ?',
-    ['👁️ vue', '👂 ouïe', '👃 odorat', '🖐️ toucher', '👅 goût'],
+    'Avec quoi ?',
+    ['👁️ les_yeux', '👂 les_oreilles', '👃 le_nez', '🖐️ les_mains', '👅 la_langue'],
     [
       '🎨 je_vois_les_couleurs 0',
       '🎹 j’entends_le_piano 1',
@@ -137,15 +137,19 @@ const lessons = [
       '🐦 j’écoute_les_oiseaux 1',
       '🥖 je_respire_la_bonne_odeur_du_pain 2',
       '🌵 je_sens_que_ça_pique_mes_doigts 3',
-      '🍫 je_savoure_le_chocolat 4',
-      '🌠 j’observe_une_étoile_filante 0',
+      '🍫 je_goûte_le_chocolat 4',
+      '🌠 je_vois_une_étoile_filante 0',
       '⏰ j’entends_le_réveil 1',
       '🧀 je_trouve_que_ce_fromage_sent_fort 2',
       '🪨 je_sens_que_le_caillou_est_rugueux 3',
-      '🧂 je_remarque_que_la_soupe_est_trop_salée 4',
+      '🧂 je_goûte_la_soupe_trop_salée 4',
     ],
   ],
 ]
+/** La situation d'abord, la question ensuite : « Je suis fâché. Quel visage va avec ? » */
+const STORY_FIRST = ['saisons', 'emotions', 'sens']
+/** Le nom du sens arrive après la réponse : l'enfant montre l'oreille, puis il entend « l'ouïe ». */
+const SENSES = { 'les yeux': 'la vue', 'les oreilles': 'l’ouïe', 'le nez': 'l’odorat', 'les mains': 'le toucher', 'la langue': 'le goût' }
 const names = (s) => s.split(' ')[1].replaceAll('_', ' ')
 const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
   game(
@@ -155,7 +159,7 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
     icon,
     ['sky', 'mint', 'violet', 'pink', 'sun'][k],
     prompt,
-    ['Deux réponses illustrées', 'Trois réponses', 'Quatre réponses', 'Nouveaux exemples', 'Toutes les possibilités'],
+    ['Deux réponses illustrées', 'Trois réponses', 'Quatre réponses', 'Nouveaux exemples', 'Tous les exemples'],
     (l) => {
       const item = pick(opened(items, l))
       const [image, , index] = item.split(' ')
@@ -166,11 +170,13 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
         answers[index],
         // Une surprise peut aussi rendre content : jamais les deux réponses ensemble.
         id === 'emotions' && index === '4' ? answers.slice(1) : answers,
-        Math.min(answers.length, 6, 2 + Math.floor(l / 2)),
+        Math.min(4, 2 + Math.floor(l / 2)), // la voix les lit toutes : pas plus de quatre à retenir
         (a) => a.split(' ')[0] + '<small>' + names(a) + '</small>',
       )
+      if (STORY_FIRST.includes(id)) q.speech = `${names(item)}. | ${prompt}`
       q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
       q.success = names(q.answer)
+      if (id === 'sens') q.success += `, c’est ${SENSES[q.success]}.`
       // À l'écran, la situation se détache de la question ; la voix garde sa phrase d'un seul souffle.
       const text = names(item)
       q.prompt = `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
@@ -187,7 +193,7 @@ const timelines = [
     'journee',
     'Ma journée',
     '🌅',
-    ['🌅 réveil', '🥣 petit-déjeuner', '🎒 arrivée_à_l’école', '🍽️ déjeuner', '🛝 jeux_après_la_classe', '🌙 coucher'],
+    ['🌅 réveil', '🥣 petit-déjeuner', '🎒 arrivée_à_l’école', '🍽️ déjeuner', '🛝 jeux', '🌙 coucher'],
   ],
   [
     'semaine',
@@ -206,11 +212,11 @@ const MORE_STEPS = {
     ['🌱 pousse', '🌸 fleur_du_cerisier', '🍒 cerise', '🥧 tarte_aux_cerises'],
   ],
   cycle: [
-    ['🥚 œuf', '🐣 éclosion', '🐥 poussin', '🐔 poule'],
-    ['👶 bébé', '👧 enfant', '👩 adulte', '👵 personne_âgée'],
+    ['🥚 œuf', '🐣 l’œuf_s’ouvre', '🐥 poussin', '🐔 poule'],
+    ['👶 bébé', '👧 enfant', '👩 adulte', '👵 grand-mère'],
   ],
   journee: [
-    ['🛁 bain', '🍲 dîner', '🪥 brossage_des_dents', '📖 histoire_du_soir', '😴 sommeil'],
+    ['🛁 bain', '🍲 dîner', '🪥 lavage_des_dents', '📖 histoire_du_soir', '😴 dodo'],
     ['☀️ matin', '🍽️ midi', '🍪 goûter', '🌆 soir', '🌙 nuit'],
   ],
 }
@@ -242,7 +248,8 @@ for (const [id, title, icon, original] of timelines) {
             (x) => names(part[order.indexOf(x)]),
           )
           // Les noms dans l'ordre des cartes mélangées, jamais dans le bon ordre : ce serait dire la réponse.
-          q.speech += ' | ' + q.names.join(' | ')
+          if (STORY_FIRST.includes(id)) q.speech = `${names(item)}. | ${prompt}`
+      q.speech += ' | ' + q.names.join(' | ')
           return q
         }
         const before = l >= 9
@@ -262,7 +269,8 @@ for (const [id, title, icon, original] of timelines) {
             : `Aujourd’hui, c’est ${names(from)}. Demain, ce sera…`
           q.speech = q.prompt
         }
-        q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
+        if (STORY_FIRST.includes(id)) q.speech = `${names(item)}. | ${prompt}`
+      q.speech += ' | ' + q.choices.map((c) => names(c.value)).join(' | ')
         return q
       },
     ),
