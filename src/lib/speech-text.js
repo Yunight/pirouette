@@ -1,6 +1,7 @@
 // Le texte tel que la voix doit le lire. À part de speech.js pour servir aussi à scripts/voix/, sans navigateur.
 
 // Les émojis seraient lus en toutes lettres (« visage souriant ») : on les retire.
+// biome-ignore lint/suspicious/noMisleadingCharacterClass: chaque caractère est retiré séparément, exprès.
 const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu
 
 /**

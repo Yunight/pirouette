@@ -47,7 +47,7 @@ export function renderMemory(app, game) {
         <main class="mem-grid" style="--cols:${cols};--rows:${rows}">
           ${cards
             .map(
-              ([e, name], i) => `
+              ([e], i) => `
             <button type="button" class="mem-card" data-c="${i}" style="--i:${i}" aria-label="carte ${i + 1}">
               <span class="mem-inner">
                 <span class="mem-face mem-back" aria-hidden="true"></span>

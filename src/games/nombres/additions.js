@@ -1,5 +1,5 @@
 import { OBJECTS } from '../../data/objects.js'
-import { de, nb, noun, numberChoices, pick, pickAvoiding, rand } from '../../lib/utils.js'
+import { de, nb, noun, numberChoices, pick, rand } from '../../lib/utils.js'
 import { group, numCard, writtenEq } from './calcul.js'
 
 // [plus petit premier nombre, plus grand, plus petit second, plus grand, total maximum]

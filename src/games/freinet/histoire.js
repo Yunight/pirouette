@@ -68,7 +68,7 @@ function ordering(story, { given, extra = null }) {
         order: steps.map((_, i) => `s${i}`),
         given,
         placed: (c) => c.html,
-        said: (c, i) => {
+        said: (_, i) => {
           const instruction = 'Touche l’image qui vient ensuite.'
           api.instruction(instruction)
           return `${LINK(i, n)}, ${steps[i][1]}. | ${instruction}`

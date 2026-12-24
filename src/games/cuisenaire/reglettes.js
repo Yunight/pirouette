@@ -6,7 +6,7 @@ import { CZ, cubes, cz, czRow, rodChoice, swatch, theRod } from './kit.js'
 // mesurer avec des cubes blancs ; comparer et ranger des longueurs.
 
 /** Ranger des réglettes de la plus courte à la plus longue (ou l'inverse). */
-function arrange(level, ctx, count, longFirst) {
+function arrange(count, longFirst) {
   const ns = sample(range(1, 10), count)
   const order = [...ns].sort((a, b) => (longFirst ? b - a : a - b))
   const which = longFirst ? 'la plus longue' : 'la plus courte'
@@ -56,9 +56,9 @@ export default {
   intro: 'Voici les réglettes : chaque couleur a sa longueur.',
 
   makeQuestion(level, ctx) {
-    if (level === 5) return arrange(level, ctx, 3, false)
-    if (level === 9) return arrange(level, ctx, 5, false)
-    if (level === 10) return arrange(level, ctx, 5, true)
+    if (level === 5) return arrange(3, false)
+    if (level === 9) return arrange(5, false)
+    if (level === 10) return arrange(5, true)
 
     if (level === 4) {
       const ns = sample(range(1, 10), 3)

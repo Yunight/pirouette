@@ -1,7 +1,6 @@
 // Découverte du chinois : toucher un nombre ou une couleur pour l'entendre en chinois,
 // ou tout écouter d'un coup (« Compte en chinois », « Toutes les couleurs »).
 import { ZH_COLORS, ZH_NUMBERS, ZH_TEENS } from '../../data/chinese.js'
-import { COLORS } from '../../data/drawings.js'
 import { say, stopSpeech } from '../../lib/speech.js'
 import { sfx } from '../../lib/sound.js'
 import { sayFrZh, sayZh, zhApproximate } from '../../lib/zh.js'
