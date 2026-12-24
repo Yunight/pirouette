@@ -342,11 +342,11 @@ button[data-mode] { min-height: 46px !important; }
 
 .world-map { position: relative; width: min(97cqw, 194cqh); aspect-ratio: 1000 / 504; border-radius: 1.6rem; background: #bfe6fb; box-shadow: 0 6px 0 rgb(59 42 74 / .1); }
 .world-map > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.world-map path { fill: #dbe7ec; stroke: #dbe7ec; stroke-width: 3; stroke-linejoin: round; }
+.world-map > svg path { fill: #dbe7ec; stroke: #dbe7ec; stroke-width: 3; stroke-linejoin: round; }
 /* Un trait large et invisible autour : le petit continent se touche aussi bien que le grand. */
-.world-map .is-open { fill: var(--c); stroke: var(--c); cursor: pointer; }
-.world-map .is-hint { stroke: #3b2a4a; stroke-width: 7; }
-.world-map .is-correct { stroke: #1f9d55; stroke-width: 8; }
+.world-map > svg .is-open { fill: var(--c); stroke: var(--c); cursor: pointer; }
+.world-map > svg .is-hint { stroke: #3b2a4a; stroke-width: 7; }
+.world-map > svg .is-correct { stroke: #1f9d55; stroke-width: 8; }
 .world-map span { position: absolute; translate: -50% -50%; font-size: min(7cqw, 14cqh); line-height: 1; pointer-events: none; }
 
 .maze { position: relative; --m: min(94cqw / var(--w), 94cqh / var(--h)); width: calc(var(--m) * var(--w)); aspect-ratio: calc(var(--w) * 40 + 6) / calc(var(--h) * 40 + 6); touch-action: none; cursor: pointer; }
