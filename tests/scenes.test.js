@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LISTENING } from '../src/data/histoires-lues.js'
@@ -25,5 +26,9 @@ describe('les grandes images (src/scenes)', () => {
       const q = GAMES_BY_ID['ecoute-histoire'].makeQuestion(level, { recent: [] })
       expect(JSON.stringify(q).includes('class=\\"scene\\"'), `niveau ${level}`).toBe(level < 9)
     }
+  })
+
+  it('les jeux se chargent aussi sans Vite, pour enregistrer la voix', () => {
+    execFileSync(process.execPath, ['--input-type=module', '-e', "await import('./src/games/index.js')"])
   })
 })

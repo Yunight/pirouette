@@ -1,6 +1,7 @@
 // Les grandes images de Pirouette (src/scenes) : les chapitres de « Mes histoires » (lune-1, lili-1…) et les
 // vignettes de « Écoute l'histoire » (le nom de l'histoire).
-const files = import.meta.glob('../scenes/*.webp', { eager: true, query: '?url', import: 'default' })
+// Sans Vite (scripts/voix, lancé par Node seul), il n'y a pas d'image à montrer.
+const files = import.meta.env ? import.meta.glob('../scenes/*.webp', { eager: true, query: '?url', import: 'default' }) : {}
 
 export const sceneUrl = (name) => files[`../scenes/${name}.webp`]
 
