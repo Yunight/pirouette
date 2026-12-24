@@ -19,8 +19,9 @@ FRAME = RATE // 100  # 10 ms
 
 
 def key(text):
-    """Comme clipKey dans src/lib/clips.js."""
-    text = re.sub(r"\s*[.!?…:,]+(\s+|$)", ", ", text.lower().replace("’", "'"))
+    """Comme clipKey dans src/lib/clip-plan.js."""
+    text = re.sub(r'[«»"+]', " ", text.lower().replace("’", "'"))
+    text = re.sub(r"\s+", " ", re.sub(r"\s*[.!?…:;,]+(\s+|$)", ", ", text))
     return re.sub(r"[,\s]+$", "", text).strip()
 
 
@@ -85,14 +86,16 @@ def syllables(sound, count):
 pieces = json.loads(Path(sys.argv[1]).read_text())
 folder, target = Path(sys.argv[2]), Path(sys.argv[3])
 target.parent.mkdir(parents=True, exist_ok=True)
-data, index = b"", {}
-for i, piece in enumerate(pieces):
-    sound, rate = sf.read(folder / f"{i:03}.wav")
+data, index, failed = b"", {}, False
+for piece in pieces:
+    sound, rate = sf.read(folder / piece["file"])
     assert rate == RATE
     try:
         sound = even(trim(last_word(sound) if piece.get("cut") else sound))
     except (AssertionError, ValueError) as error:
-        sys.exit(f"{i:03} {piece['text']} : {error}")
+        print(f"À refaire : {piece['file']} {piece['text']} : {error}")
+        failed = True
+        continue
     mp3 = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
          "-c:a", "libmp3lame", "-b:a", "40k", "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3", "-"],
@@ -104,6 +107,8 @@ for i, piece in enumerate(pieces):
         entry.append(syllables(sound, k.count(",") + 1))
     index[k] = entry
     data += mp3
+if failed:
+    sys.exit("Effacer ces fichiers, puis relancer enregistrer.py avec une autre prise.")
 target.with_suffix(".mp3").write_bytes(data)
 target.with_suffix(".json").write_text(
     "{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, separators=(',', ':'))}" for k, v in index.items()) + "\n}\n")

@@ -1,15 +1,40 @@
 // Les morceaux de phrases à enregistrer pour les jeux qui ont une voix enregistrée.
-// Lancer « node scripts/voix/morceaux.mjs > morceaux.json », puis voir enregistrer.py.
+// Lancer « node scripts/voix/morceaux.mjs monde > morceaux.json » (sans nom de monde : les six jeux écrits
+// à la main), puis voir enregistrer.py.
+import { createHash } from 'node:crypto'
 import { INITIAL_WORDS, FIRST_SYLLABLE_WORDS, READ_WORDS, SYLLABLE_WORDS } from '../../src/data/words.js'
 import { LETTER_NAMES } from '../../src/data/letters.js'
 import { SYLLABLES } from '../../src/data/syllables.js'
 import { HEADS, REAL, WITHOUT_FIRST, WITHOUT_LAST } from '../../src/games/gs/mots.js'
-import { clipKey } from '../../src/lib/clip-key.js'
+import { clipKey } from '../../src/lib/clip-plan.js'
+import { cleanForSpeech } from '../../src/lib/speech-text.js'
+import { homePhrases, outsidePhrases } from './dehors.mjs'
+import { cutPhrases, worldPhrases } from './phrases.mjs'
 
 const NUMBERS = ['', '', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept']
 
 // Un mot seul est dit trop vite : on le fait dire après une petite phrase, que paquet.py coupe ensuite.
 const alone = (word) => ({ text: word, spoken: `Écoute bien ce mot : ${word}.`, cut: true })
+
+/** Ce que la mascotte dit dans tous les jeux. */
+const COMMON = [
+  'Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !',
+  'Oups ! Essaie encore.', 'Presque ! Encore un essai.', "Hmm, ce n'est pas ça. Essaie encore !", 'Pas tout à fait… Essaie encore !',
+  'Dis le mot lentement. Frappe une fois pour chaque morceau.',
+  'Tu as gagné toutes les étoiles !',
+  'Tu as gagné une étoile !',
+  ...[2, 3, 4].map((n) => `Tu as gagné ${n} étoiles !`),
+  'Tu as fini !',
+  'Tu as bien travaillé ! Bravo pour tes efforts !',
+  ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `Tu passes au niveau ${n} !`),
+  "C'est un peu plus difficile maintenant.",
+  'Touche la pochette surprise !',
+  'Sans faute ! Un Pokémone se cache dans la pochette dorée !',
+  'Choisis un nombre pour t’entraîner. Tu peux aussi revenir au mode automatique.',
+]
+
+/** Les jeux dont les morceaux sont écrits à la main, ci-dessous. */
+export const LETTER_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
 
 /**
  * Tout ce que dit « Tape les syllabes », sauf le nom des autocollants et des Pokémon gagnés.
@@ -31,19 +56,7 @@ export function syllablePieces() {
     'Une syllabe !',
     ...[2, 3, 4].map((n) => ({ text: `${n} syllabes !`, spoken: `${NUMBERS[n]} syllabes !` })),
     ...[2, 3, 4, 5, 6, 7].map((n) => ({ text: `${n} syllabes en tout !`, spoken: `${NUMBERS[n]} syllabes en tout !` })),
-    'Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Excellent !', 'Waouh !', 'Trop fort !', 'Parfait !', 'Magnifique !', 'Youpi !',
-    'Oups ! Essaie encore.', 'Presque ! Encore un essai.', "Hmm, ce n'est pas ça. Essaie encore !", 'Pas tout à fait… Essaie encore !',
-    'Dis le mot lentement. Frappe une fois pour chaque morceau.',
-    'Tu as gagné toutes les étoiles !',
-    'Tu as gagné une étoile !',
-    ...[2, 3, 4].map((n) => `Tu as gagné ${n} étoiles !`),
-    'Tu as fini !',
-    'Tu as bien travaillé ! Bravo pour tes efforts !',
-    ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `Tu passes au niveau ${n} !`),
-    "C'est un peu plus difficile maintenant.",
-    'Touche la pochette surprise !',
-    'Sans faute ! Un Pokémone se cache dans la pochette dorée !',
-    'Choisis un nombre pour t’entraîner. Tu peux aussi revenir au mode automatique.',
+    ...COMMON,
   ].map((piece) => (typeof piece === 'string' ? { text: piece } : piece))
 }
 
@@ -74,20 +87,54 @@ function letterPieces() {
     'Quelle lettre se cache ?', 'Quelle lettre vient juste après la lettre :', 'Quelle lettre vient juste avant la lettre :',
     "Attention, l'alphabet est à l'envers !", 'Attention, on saute une lettre à chaque fois !',
     'Colle les morceaux.', 'Quel mot entends-tu ?', 'Les morceaux sont mélangés.', 'Quel est le mot ?',
-    'Dis…', 'Enlève au début…', 'Enlève à la fin…', 'Que reste-t-il ?', 'Prends…', 'Ajoute devant…', 'sans…', "c'est…",
+    'Dis…', 'Enlève au début…', 'Enlève à la fin…', 'Que reste-t-il ?', 'Prends…', 'Ajoute devant…', 'sans…', alone("c'est"),
     'Voici un animal rigolo, le…', "Il a le début d'un animal, et la fin d'un autre.", 'Lesquels ?',
     "c'est le début de…", 'et la fin de…',
   ].map((piece) => (typeof piece === 'string' ? { text: piece } : piece))
 }
 
-/** Tous les morceaux, chacun une seule fois. */
-export function allPieces() {
-  const pieces = new Map()
-  for (const piece of [...syllablePieces(), ...letterPieces()]) {
+const once = (pieces) => {
+  const byKey = new Map()
+  for (const piece of pieces.map((p) => ({ ...p, text: cleanForSpeech(p.text) }))) {
     const key = clipKey(piece.text)
-    if (!pieces.has(key)) pieces.set(key, piece)
+    if (!byKey.has(key)) byKey.set(key, { ...piece, file: `${createHash('sha1').update(key).digest('hex').slice(0, 12)}.wav` })
   }
-  return [...pieces.values()]
+  return [...byKey.values()]
 }
 
-if (process.argv[1]?.endsWith('morceaux.mjs')) console.log(JSON.stringify(allPieces(), null, 1))
+/** Les morceaux des six premiers jeux de lettres, écrits à la main. */
+export const letterPack = () => once([...syllablePieces(), ...letterPieces()])
+
+/** Un morceau que les jeux de lettres ont déjà s'enregistre de la même façon : les paquets partagent les fichiers. */
+const shared = (pieces) => {
+  const known = new Map(letterPack().map((p) => [p.file, p]))
+  return once(pieces).map((p) => known.get(p.file) ?? p)
+}
+
+/** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions) ou un monde. */
+export function phrasesOf(name) {
+  if (!drawn.has(name)) drawn.set(name, name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES))
+  return drawn.get(name)
+}
+const drawn = new Map() // tirer des milliers de questions est long : une seule fois par monde
+
+/** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
+export function worldPack(world) {
+  const texts = [...cutPhrases(phrasesOf(world)).values()].map((text) => {
+    const word = text.replace(/[\s.,!?…:;]+$/, '')
+    if (/^\d+$/.test(word)) return { text: word, spoken: `Écoute bien ce nombre : ${word}.`, cut: true }
+    // Un mot seul est dit trop vite.
+    return /^\S{1,14}$/.test(word) || word.length < 9 ? alone(word) : { text }
+  })
+  // Les écrans partagent leurs paquets : « partout » ne répète pas « accueil ».
+  if (world === 'accueil') return shared(texts)
+  const pieces = shared([...COMMON.map((text) => ({ text })), ...texts])
+  if (world !== 'partout') return pieces
+  const atHome = new Set(worldPack('accueil').map((p) => p.file))
+  return pieces.filter((p) => !atHome.has(p.file))
+}
+
+if (process.argv[1]?.endsWith('morceaux.mjs')) {
+  const [, , name] = process.argv
+  console.log(JSON.stringify(name ? worldPack(name) : letterPack(), null, 1))
+}

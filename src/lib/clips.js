@@ -1,29 +1,37 @@
 // La voix enregistrée de Pirouette : les phrases d'un jeu sont assemblées à partir de morceaux
 // enregistrés à l'avance (voir scripts/voix/). Tous les morceaux d'un jeu sont dans un seul fichier.
-import index from '../data/voix/lettres.json'
-import url from '../data/voix/lettres.mp3?url'
-import { clipKey } from './clip-key.js'
+import { planClips } from './clip-plan.js'
 import { audioContext } from './sound.js'
 import { store } from './store.js'
 
-/** Les morceaux des jeux de lettres : { index: { morceau: [début, fin, moments des syllabes] }, url } */
-const LETTERS = { index, url }
-/** Les jeux qui ont une voix enregistrée. */
-export const RECORDED_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
+const files = import.meta.glob('../data/voix/*.json', { eager: true, import: 'default' })
+const urls = import.meta.glob('../data/voix/*.mp3', { eager: true, import: 'default', query: '?url' })
+/** Un paquet par monde : { nom: { index: { morceau: [début, fin, moments des syllabes] }, url } } */
+const PACKS = Object.fromEntries(
+  Object.entries(files).map(([path, index]) => [path.match(/([\w-]+)\.json$/)[1], { index, url: urls[path.replace('.json', '.mp3')] }]),
+)
+/** Six jeux de lettres ont leur propre paquet, « lettres » ; les autres jeux de ce monde ont « langage ». */
+const LETTER_GAMES = ['syllabes', 'syllabes-magiques', 'trouve-lettre', 'jumelles', 'premier-son', 'lettre-cachee']
+export const packName = ({ id, world }) => (LETTER_GAMES.includes(id) ? 'lettres' : world === 'lettres' ? 'langage' : world)
 /** Vitesse réglée par défaut dans l'espace parents : les morceaux sont enregistrés pour elle. */
 export const CLIP_RATE = 0.9
-const COMMA_MS = 40
-const SENTENCE_MS = 160
 
 let pack = null
+let last = null // le dernier paquet d'un jeu : on libère sa place quand un autre monde s'ouvre
 let playing = null
 
-/** Choisit les morceaux du jeu ouvert, ou aucun (les parents peuvent garder la voix de l'appareil) ; ils se chargent tout de suite. */
-export function useClips(gameId) {
+/** Choisit les morceaux du jeu ouvert, ou aucun hors des jeux ; ils se chargent tout de suite. */
+export function useClips(game) {
   stopClip()
-  pack = store.state.settings.recordedVoice && RECORDED_GAMES.includes(gameId) ? LETTERS : null
-  if (pack) load(pack)
+  pack = (game && PACKS[packName(game)]) || null
+  if (pack && last && last !== pack) last.data = last.sounds = null
+  last = pack ?? last
+  if (pack && store.state.settings.recordedVoice) load(pack)
 }
+
+/** Où trouver les morceaux : le paquet du jeu ouvert d'abord, puis ceux de tous les écrans. */
+const packsNow = () => [pack, PACKS.accueil, PACKS.partout].filter(Boolean)
+const packWith = (key) => packsNow().find((p) => Object.hasOwn(p.index, key))
 
 /** Le fichier entier, demandé une seule fois ; un échec (pas de réseau) sera retenté à la phrase suivante. */
 function load(p) {
@@ -39,64 +47,35 @@ function load(p) {
 }
 
 /**
- * Les morceaux qui disent toute la phrase (déjà coupée à ses silences), ou null s'il en manque un :
- * on ne mélange pas deux voix dans une même phrase. Chaque morceau : { key, gap }, gap = silence avant, en ms.
+ * Les morceaux enregistrés qui disent la phrase (voir planClips), ou null : un morceau manque,
+ * ou les parents ont gardé la voix de l'appareil.
  */
-export function clipPlan(parts, pauseMs, entries = pack?.index) {
-  if (!entries) return null
-  const plan = []
-  let gap = 0
-  for (const part of parts) {
-    const pieces = part.split(/(?<=[.!?…:,])\s+/).filter((p) => /[\p{L}\d]/u.test(p))
-    for (let i = 0; i < pieces.length; ) {
-      // Le plus long morceau enregistré : « cho, co, la » d'un seul souffle plutôt que trois sons.
-      let end = pieces.length
-      let key = ''
-      while (end > i && !Object.hasOwn(entries, (key = clipKey(pieces.slice(i, end).join(' '))))) end--
-      if (end === i) {
-        // « ou mouton », « fusée commence par la lettre effe » : le début enregistré le plus long, puis la suite.
-        const words = pieces[i].split(' ')
-        let n = words.length - 1
-        while (n && !Object.hasOwn(entries, clipKey(words.slice(0, n).join(' ')))) n--
-        if (!n) return null
-        plan.push({ key: clipKey(words.slice(0, n).join(' ')), gap })
-        gap = 0
-        pieces[i] = words.slice(n).join(' ')
-        continue
-      }
-      plan.push({ key, gap })
-      gap = /,$/.test(pieces[end - 1]) ? COMMA_MS : SENTENCE_MS
-      i = end
-    }
-    gap = plan.length ? Math.max(gap, 0) + pauseMs : 0
-  }
-  return plan.length ? plan : null
+export function clipPlan(parts, pauseMs) {
+  if (!store.state.settings.recordedVoice) return null
+  const packs = packsNow()
+  return packs.length ? planClips(parts, pauseMs, (key) => packs.some((p) => Object.hasOwn(p.index, key))) : null
 }
 
 /** Le moment (en secondes) où commence chaque syllabe d'un morceau. */
-export const clipTimes = (key) => pack?.index[key]?.[2] ?? [0]
+export const clipTimes = (key) => packWith(key)?.index[key][2] ?? [0]
 
 /** Prépare les sons d'une phrase. Renvoie null si le fichier ou le son manque : la voix de l'appareil parlera. */
 export async function prepareClips(plan, rate) {
-  const p = pack
   const ctx = audioContext()
-  if (!p || !ctx) return null
+  const found = plan.map(({ key }) => ({ key, from: packWith(key) }))
+  if (!ctx || found.some(({ from }) => !from)) return null
   const wait = (ms) => new Promise((r) => setTimeout(r, ms, null))
   const speed = rate / CLIP_RATE
-  const sounds = async () => {
-    const data = await load(p)
+  const sound = async ({ key, from }) => {
+    const data = await load(from)
     if (!data) return null
-    return Promise.all(
-      plan.map(({ key }) => {
-        const id = `${key}@${speed.toFixed(2)}`
-        if (!p.sounds.has(id)) {
-          const [from, to] = p.index[key]
-          p.sounds.set(id, ctx.decodeAudioData(data.slice(from, to)).then((b) => stretch(ctx, b, speed)))
-        }
-        return p.sounds.get(id)
-      }),
-    )
+    const id = `${key}@${speed.toFixed(2)}`
+    if (!from.sounds.has(id)) {
+      from.sounds.set(id, ctx.decodeAudioData(data.slice(...from.index[key].slice(0, 2))).then((b) => stretch(ctx, b, speed)))
+    }
+    return from.sounds.get(id)
   }
+  const sounds = () => Promise.all(found.map(sound)).then((all) => (all.includes(null) ? null : all))
   try {
     const ready = await Promise.race([sounds(), wait(2500)])
     // Sans toucher de l'enfant, l'iPad garde le son coupé.
@@ -104,7 +83,7 @@ export async function prepareClips(plan, rate) {
     return ctx.state === 'running' ? ready : null
   } catch (e) {
     console.warn(e)
-    p.sounds.clear()
+    found.forEach(({ from }) => from.sounds?.clear())
     return null
   }
 }
