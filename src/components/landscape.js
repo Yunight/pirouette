@@ -45,11 +45,14 @@ const corner = (side) => `
 
 const STARS = [[6, 14, 5], [15, 34, 3], [24, 10, 4], [36, 24, 3], [47, 8, 5], [58, 30, 3], [67, 13, 4], [90, 36, 4], [94, 10, 3], [80, 44, 3], [9, 50, 3]]
 
-/** rays : un soleil de rayons qui tourne doucement derrière le sujet (récompense). */
-export function landscape({ rays = false } = {}) {
+/**
+ * rays : un soleil de rayons qui tourne doucement derrière le sujet (récompense).
+ * backdrop : le décor immobile de tous les écrans, aux couleurs du monde (src/monde.css) et sans l'heure.
+ */
+export function landscape({ rays = false, backdrop = false } = {}) {
   return `
-  <div class="landscape" data-time="${dayPart()}" aria-hidden="true">
-    <div class="land-stars">${STARS.map(([x, y, r]) => `<i style="left:${x}%;top:${y}%;--s:${r}px"></i>`).join('')}</div>
+  <div class="landscape${backdrop ? ' backdrop"' : `" data-time="${dayPart()}"`} aria-hidden="true">
+    ${backdrop ? '' : `<div class="land-stars">${STARS.map(([x, y, r]) => `<i style="left:${x}%;top:${y}%;--s:${r}px"></i>`).join('')}</div>`}
     <div class="land-sun"></div>
     ${
       rays
@@ -64,7 +67,7 @@ export function landscape({ rays = false } = {}) {
            </svg>`
         : ''
     }
-    ${cloud(1)}${cloud(2)}${cloud(3)}
+    ${cloud(1)}${cloud(2)}${backdrop ? '' : cloud(3)}
     <svg class="land-back" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
       <path fill="var(--far)" d="M-400 420V150C-300 70-160 60-40 110S140 60 290 70 420 130 550 90 720 20 880 90 1080 80 1240 100 1500 60 1600 150V420Z"/>
       ${pine(250, 128, 0.62)}${pine(205, 122, 0.8)}${pine(960, 118, 0.8)}${pine(1008, 124, 0.62)}

@@ -1,0 +1,282 @@
+/* ======================================================================
+   Un décor par monde, derrière tous les écrans, et la matière des objets posés dedans.
+   Le dessin est celui de l'écran « Jouer » (src/components/landscape.js), immobile et tout en douceur :
+   il ne doit jamais prendre l'attention d'une consigne.
+   src/lib/router.js pose le monde sur <html data-world>.
+   À charger après paysage.css et avant telephone.css.
+   ====================================================================== */
+
+/* ---------- Une palette par monde ---------- */
+/* --air : le ciel ; --hill, --hill-2 : la colline du fond, celle de devant ; --deep : l'accent foncé ; --shade : l'encre des ombres. */
+:root { --air: #d3edff; --hill: #cdebc6; --hill-2: #aedfa4; --deep: #3f8f5a; --shade: 38 74 62; --zenith: #a9dcff; }
+:root:is([data-world='lettres'], [data-world='ecriture']) { --zenith: initial; --air: #dcdcff; --hill: #cdc7ff; --hill-2: #b5abfa; --deep: #5a45d6; --shade: 52 38 130; }
+:root:is([data-world='nombres'], [data-world='numicon']) { --zenith: initial; --air: #ffeccb; --hill: #ffdc97; --hill-2: #ffc96b; --deep: #b96a00; --shade: 122 66 0; }
+:root[data-world='logique'] { --zenith: initial; --air: #eedcff; --hill: #dcc1fb; --hill-2: #c9a4f5; --deep: #7a3fd0; --shade: 78 32 130; }
+:root:is([data-world='anglais'], [data-world='kumon']) { --zenith: initial; --air: #d3eaff; --hill: #b5d7ff; --hill-2: #92c2fb; --deep: #1f62c4; --shade: 18 62 128; }
+:root[data-world='chinois'] { --zenith: initial; --air: #ffe2db; --hill: #ffc5b8; --hill-2: #ffa997; --deep: #c22f3f; --shade: 130 30 34; }
+:root:is([data-world='singapour'], [data-world='montessori'], [data-world='methodes']) { --zenith: initial; --air: #d2f4ec; --hill: #a9e4d6; --hill-2: #85d3c1; --deep: #147a6c; --shade: 10 82 74; }
+:root[data-world='cuisenaire'] { --zenith: initial; --air: #ffdceb; --hill: #ffbfd8; --hill-2: #ffa2c6; --deep: #c22c68; --shade: 128 24 70; }
+:root[data-world='freinet'] { --zenith: initial; --air: #f9e8d6; --hill: #ebcdac; --hill-2: #dcb488; --deep: #8e5424; --shade: 98 54 18; }
+:root[data-world='mhm'] { --zenith: initial; --air: #e2ddff; --hill: #c9bdff; --hill-2: #b09ffa; --deep: #6541da; --shade: 56 36 134; }
+:root[data-world='atelier'] { --zenith: initial; --air: #ffe0ee; --hill: #f3c6ec; --hill-2: #e0a9ea; --deep: #9a3fc0; --shade: 96 32 112; }
+
+.backdrop {
+  --ground: clamp(8rem, 27dvh, 17rem);
+  --sky-1: var(--zenith, color-mix(in srgb, var(--air) 72%, var(--hill-2))); --sky-2: var(--air); --sky-3: color-mix(in srgb, var(--air) 45%, #fffaf2);
+  --sun: #fff6d8; --sun-halo: rgb(255 255 255 / .28);
+  --cloud: rgb(255 255 255 / .85); --cloud-2: rgb(255 255 255 / .4);
+  --far: color-mix(in srgb, var(--hill) 62%, var(--air)); --mid: var(--hill);
+  --near: var(--hill-2); --near-2: color-mix(in srgb, var(--hill-2) 72%, #fff);
+  --leaf: color-mix(in srgb, var(--hill-2) 94%, var(--deep)); --leaf-2: color-mix(in srgb, var(--hill-2) 84%, var(--deep));
+  --trunk: color-mix(in srgb, var(--hill-2) 68%, var(--deep));
+  will-change: transform;
+}
+.backdrop .cloud { animation: none; }
+.backdrop .land-corner { width: clamp(4.5rem, 13vw, 11rem); }
+/* L'écran « Jouer » a son propre paysage. */
+body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
+@media print { .backdrop { display: none; } }
+
+/* ---------- La matière : tout ce qui se touche est un objet, avec un dessus, un bord et une ombre ---------- */
+:root {
+  --lift: 0 6px 0 rgb(var(--shade) / .2), 0 14px 22px -8px rgb(var(--shade) / .3);
+  --top: inset 0 3px 0 rgb(255 255 255 / .75);
+  --frame: color-mix(in srgb, var(--hill-2) 70%, var(--deep));
+}
+@layer components {
+  .pal-0 { --edge: #9ccaf6; }
+  .pal-1 { --edge: #f6a9c6; }
+  .pal-2 { --edge: #eccb68; }
+  .pal-3 { --edge: #93d8ab; }
+  .pal-4 { --edge: #c3abf5; }
+  .pal-5 { --edge: #f5b48b; }
+  .choice {
+    background-image: linear-gradient(rgb(255 255 255 / .75), transparent 62%);
+    box-shadow: 0 8px 0 var(--edge, rgb(var(--shade) / .2)), 0 18px 24px -8px rgb(var(--shade) / .34);
+  }
+  .choice:active { box-shadow: 0 3px 0 var(--edge, rgb(var(--shade) / .2)), 0 6px 10px -4px rgb(var(--shade) / .34); }
+  .choice.is-correct { --edge: #1f8f4e; background-image: linear-gradient(rgb(255 255 255 / .22), transparent 60%) !important; }
+
+  .seq-card, .abc-key, .num-key, .mem-front, .things span, .search-board button {
+    background-image: linear-gradient(#fff, rgb(255 255 255 / 0) 70%);
+    box-shadow: var(--lift);
+  }
+  .bubble { box-shadow: var(--lift); }
+  .big-letter { box-shadow: var(--lift); background: linear-gradient(#fff 55%, color-mix(in srgb, var(--air) 45%, #fff)); }
+  .stars-badge, .level-chip { box-shadow: 0 4px 0 rgb(var(--shade) / .18), 0 8px 14px -6px rgb(var(--shade) / .3); }
+
+  /* Les cinq étapes : un petit chemin. */
+  .dots { padding: .3rem .45rem; border-radius: 999px; background: rgb(255 255 255 / .6); }
+  .dot { border-color: color-mix(in srgb, var(--hill-2) 70%, #fff); box-shadow: inset 0 2px 3px rgb(var(--shade) / .14); }
+  .dot-current { border-color: var(--deep); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hill-2) 60%, transparent); }
+  .dot-star { border-color: #fff; background: linear-gradient(#ffdf6b, #ffb71e); box-shadow: 0 2px 0 rgb(var(--shade) / .25); }
+  .dot-ok { border-color: #fff; box-shadow: 0 2px 0 rgb(var(--shade) / .25); }
+
+  .listen-btn { background: radial-gradient(circle at 34% 24%, #7fb9ff, var(--color-secondary) 62%); box-shadow: 0 0 0 .7rem rgb(255 255 255 / .55), inset 0 -.5rem 0 rgb(10 30 90 / .2), 0 1.3rem 0 -.1rem rgb(var(--shade) / .18); }
+  .listen-btn.listen-word { background: linear-gradient(#5ea5ff, var(--color-secondary) 70%); }
+
+  /* Les titres : découpés comme des autocollants, en plus petit que sur l'écran « Jouer ». */
+  .world-heading { --o: 2.5px; text-shadow: var(--o) 0 #fff, calc(-1 * var(--o)) 0 #fff, 0 var(--o) #fff, 0 calc(-1 * var(--o)) #fff, 1.8px 1.8px #fff, -1.8px 1.8px #fff, 1.8px -1.8px #fff, -1.8px -1.8px #fff, 0 5px 0 rgb(var(--shade) / .2); }
+  .world-pill { text-shadow: none; box-shadow: 0 0 0 3px #fff, 0 6px 0 rgb(var(--shade) / .2); }
+}
+
+/* ---------- La scène de jeu ---------- */
+/* Une clairière de lumière derrière le sujet : le décor recule, le sujet ressort. */
+.play-screen .visual-zone { background: radial-gradient(closest-side, rgb(255 255 255 / .62), rgb(255 255 255 / .28) 60%, transparent); }
+
+/* ---------- Le matériel : des plateaux et des cases, comme un jeu en bois ---------- */
+:root {
+  /* Un plateau : un cadre à la couleur du monde autour d'une surface claire. Tout est dans l'ombre : la taille ne change pas. */
+  --rim: color-mix(in srgb, var(--hill-2) 62%, #fff);
+  --rim-2: color-mix(in srgb, var(--hill-2) 78%, var(--deep));
+  --tray: inset 0 3px 0 rgb(var(--shade) / .07), 0 0 0 7px var(--rim), 0 7px 0 7px var(--rim-2), 0 24px 26px -2px rgb(var(--shade) / .3);
+  /* Une case creusée dans le plateau. */
+  --well: inset 0 4px 0 rgb(var(--shade) / .1), inset 0 -1px 0 rgb(255 255 255 / .9);
+}
+:is(.objs-rows, .objs-scatter, .rod-zone, .bead-zone, .cz-zone, .np-zone, .bars, .copy-grid, .cube-board, .k-board, .mhm-zone, .goods, .supply, .world-map, .rough, .dots-svg, .puzzle-board, .compare-pairs > div) {
+  background-color: #fffdf9;
+  box-shadow: var(--tray);
+}
+.world-map { background: linear-gradient(#cdeeff, #a5daf7); }
+.compare-pairs { gap: 1.6rem; }
+.compare-pairs button, .compare-pairs span { border-radius: 1.2rem; box-shadow: var(--well); }
+.compare-pairs button { background: #fff; box-shadow: 0 4px 0 rgb(var(--shade) / .16); }
+
+/* Les grilles : des cases claires dans un cadre plein. */
+:is(.robot-grid, .sudoku) { border-radius: 1.6rem; background: var(--rim-2); box-shadow: 0 0 0 8px var(--rim-2), 0 0 0 12px var(--rim), 0 9px 0 12px color-mix(in srgb, var(--hill-2) 55%, var(--deep)), 0 30px 28px rgb(var(--shade) / .3); }
+.play-screen .robot-grid { width: min(86cqh, 92cqw, 30rem); }
+.play-screen .robot-grid span { font-size: calc(min(86cqh, 92cqw, 30rem) / var(--n) * .62); }
+.sudoku { --m: min(86cqh, 90cqw, 32rem); }
+:is(.robot-grid, .sudoku) span { background: linear-gradient(#fff, #fffaf1); box-shadow: inset 0 -3px 0 rgb(var(--shade) / .1); }
+.robot-grid span:nth-child(odd) { background: linear-gradient(#fff, color-mix(in srgb, var(--air) 55%, #fff)); }
+.copy-grid :is(button, span) .emo { filter: drop-shadow(0 2px 0 rgb(var(--shade) / .16)); }
+.cube-board > div:last-child { background: linear-gradient(color-mix(in srgb, var(--air) 40%, #fff), #fff); border-radius: 0 1.5rem 1.5rem 0; }
+.cross-table > *:not(i, b), .cross-table > .is-next { box-shadow: var(--lift); }
+.cross-table > b { background: rgb(255 255 255 / .6); box-shadow: var(--well); }
+.k-box { box-shadow: var(--well); background: color-mix(in srgb, var(--air) 45%, #fff); }
+.k-box.is-q { background: linear-gradient(#ffe07a, #ffc83d); }
+.mystery-band span, .slot, .cell:not(.cell-grow .cell-grow), .num-card { box-shadow: var(--lift); }
+.mystery-band .is-clue { background: linear-gradient(#ffeb9c, #ffd64d); }
+.tangram { filter: drop-shadow(0 7px 0 rgb(var(--shade) / .22)); }
+
+/* Le labyrinthe : un jardin, des haies, un chemin clair. */
+.maze { filter: drop-shadow(0 8px 0 color-mix(in srgb, var(--hill-2) 60%, var(--deep))); }
+.maze-walls { stroke: var(--rim-2); stroke-width: 7; }
+.maze-path { stroke: #ffc02e; stroke-width: 15; }
+
+/* Les cases à remplir : un creux qui attend. */
+.gs-board .gs-slot:not(.is-filled), .st-slot:not(.is-filled), .bal-slot:not(.is-filled) {
+  border-color: color-mix(in srgb, var(--hill-2) 60%, var(--deep));
+  color: var(--deep);
+  background: rgb(255 255 255 / .82);
+  box-shadow: inset 0 5px 0 rgb(var(--shade) / .1);
+}
+.gs-board .gs-slot.is-filled { border: 4px solid #fff; background: #fff; box-shadow: var(--lift); }
+:is(.slot-missing, .cell-missing, .wagon-missing) { background: linear-gradient(#fff3e8, #fff); }
+
+/* Les nombres */
+.wagon { background-image: linear-gradient(rgb(255 255 255 / .75), transparent 60%); box-shadow: 0 7px 0 var(--edge, rgb(var(--shade) / .2)), 0 20px 18px -8px rgb(var(--shade) / .34); }
+.wagon-found { --edge: #1f8f4e; }
+.train { position: relative; isolation: isolate; }
+/* Les rails, tant que le train tient sur une ligne. */
+@media (min-width: 700px) { .train::before { content: ''; position: absolute; z-index: -1; left: 1%; right: 1%; bottom: -.35rem; height: .5rem; border-radius: 99px; background: var(--rim-2); } }
+.story-box, .calc-eq { box-shadow: var(--lift); }
+.share-plate { border: 0; background: linear-gradient(#fff, color-mix(in srgb, var(--air) 45%, #fff)); box-shadow: var(--tray); }
+.basket, .bag { border: 4px solid #e2b062; background: linear-gradient(#fff3d8, #fbdca0); box-shadow: inset 0 9px 0 rgb(122 66 0 / .14), 0 7px 0 #c98c4e, 0 22px 24px -6px rgb(var(--shade) / .34); }
+.boulier { box-shadow: inset 0 4px 0 rgb(122 66 0 / .12), 0 8px 0 #9c6530, 0 26px 26px -6px rgb(var(--shade) / .36); }
+.boulier-row i::after { background: radial-gradient(circle at 36% 24%, rgb(255 255 255 / .75) 0 9%, transparent 26%), var(--b); }
+.boulier-row::before { background: linear-gradient(#d9cbb8, #a08d74); }
+.pr-stick { box-shadow: inset 0 -5px 0 rgb(0 0 0 / .2), 0 8px 0 #6b5047, 0 20px 22px -6px rgb(var(--shade) / .34); }
+.pr-model, .bal-tray, .pr-listen { box-shadow: var(--lift); }
+.mhm-tokens i { background: radial-gradient(circle at 34% 28%, #ffb1a8 0 12%, #ff5a4e 34%); }
+.mhm-tokens.is-hidden i { background: radial-gradient(circle at 34% 28%, #a9d0f5 0 12%, #3179c4 34%); }
+.bond-whole { fill: #ffe58f; stroke: #e0a400; }
+.bond { filter: drop-shadow(0 6px 0 rgb(var(--shade) / .16)); }
+.bond-line { stroke: #fff; stroke-width: 10; stroke-linecap: round; }
+.k-sheet { box-shadow: var(--lift), 9px 9px 0 -2px #fff, 9px 15px 0 -2px rgb(var(--shade) / .18); }
+.cz { box-shadow: inset 0 calc(var(--cz-u) * -.2) 0 rgb(0 0 0 / .18), inset 0 calc(var(--cz-u) * .1) 0 rgb(255 255 255 / .3), 0 3px 0 rgb(var(--shade) / .18); }
+.rod { box-shadow: inset 0 3px 0 rgb(255 255 255 / .3), 0 4px 0 rgb(var(--shade) / .25); }
+.tablet { background-image: linear-gradient(120deg, rgb(255 255 255 / .32), transparent 45%); box-shadow: inset 0 0 0 5px #fff, 0 7px 0 rgb(var(--shade) / .2), 0 20px 22px -8px rgb(var(--shade) / .34); }
+.bin { box-shadow: 0 7px 0 #a86f33, 0 22px 22px -8px rgb(var(--shade) / .36); }
+.np-zone, .mhm-zone { justify-content: center; }
+
+/* Les outils et les touches */
+.play-screen .tool, .tangram-tray .btn, .play-screen .robot-steps .btn, .play-screen .note-key, .frame-again {
+  background-image: linear-gradient(rgb(255 255 255 / .55), transparent 60%);
+  box-shadow: var(--lift);
+}
+.play-screen .robot-steps .btn[data-go] { background-image: linear-gradient(rgb(255 255 255 / .28), transparent 60%); }
+.btn-success:not(:disabled) { background-image: linear-gradient(rgb(255 255 255 / .24), transparent 55%); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), inset 0 -4px 0 rgb(0 50 20 / .2), 0 5px 0 rgb(var(--shade) / .22), 0 12px 20px rgb(var(--shade) / .16); }
+
+/* ---------- Une dernière rangée incomplète se met au milieu ---------- */
+.play-screen .visual-zone:empty + .choices-zone .choices-5:has(.kind-shape) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.play-screen .visual-zone:empty + .choices-zone .choices-5:has(.kind-shape) > .choice { grid-column: span 2; }
+.play-screen .visual-zone:empty + .choices-zone .choices-5:has(.kind-shape) > .choice:nth-child(4) { grid-column: 2 / span 2; }
+@media (max-width: 560px) and (orientation: portrait) {
+  .play-screen .choices-5:not(:has(.kind-cz-place, .kind-cz)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .play-screen .choices-5:not(:has(.kind-cz-place, .kind-cz)) > .choice { grid-column: span 2; }
+  .play-screen .choices-5:not(:has(.kind-cz-place, .kind-cz)) > .choice:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (min-width: 561px) { :is(.choices-3, .choices-5):has(.kind-cz) > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .7rem); } }
+.search-board { --gap: clamp(.4rem, 1.6cqh, .8rem); display: flex; flex-wrap: wrap; gap: var(--gap); }
+.search-board button { flex: none; width: var(--cell); }
+.search-board:has(:nth-child(7)):not(:has(:nth-child(11))) { max-width: calc(5 * var(--cell) + 4 * var(--gap) + 1px); }
+@media (max-width: 560px) and (orientation: portrait) {
+  .search-board:has(:nth-child(7)):not(:has(:nth-child(11))) { max-width: calc(3 * var(--cell) + 2 * var(--gap) + 1px); }
+  .search-board:has(:nth-child(11)) { max-width: calc(4 * var(--cell) + 3 * var(--gap) + 1px); }
+}
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 481px) {
+  .gallery-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .gallery-item { grid-column: span 2; }
+  .gallery-item:nth-child(6n + 1):nth-last-child(5) { grid-column: 2 / span 2; }
+  .gallery-item:nth-child(6n + 1):nth-last-child(4) { grid-column: 3 / span 2; }
+  .gallery-item:nth-child(6n + 1):nth-last-child(3) { grid-column: 4 / span 2; }
+  .gallery-item:nth-child(6n + 1):nth-last-child(2) { grid-column: 5 / span 2; }
+  .gallery-item:nth-child(6n + 1):nth-last-child(1) { grid-column: 6 / span 2; }
+  /* 26 lettres : neuf, neuf, puis huit. */
+  .abc-grid { grid-template-columns: repeat(18, minmax(0, 1fr)); }
+  .abc-key { grid-column: span 2; }
+  .abc-key:nth-last-child(8) { grid-column: 2 / span 2; }
+}
+/* Six lettres sur une seule ligne. */
+@media (min-width: 561px) {
+  .strip:has(> :nth-child(6)) { flex-wrap: nowrap; }
+  .strip:has(> :nth-child(6)) > .slot { width: min(6rem, 14.5vw); font-size: min(3.8rem, 8vw); }
+}
+/* Plus de cinq objets à barrer : des rangées de cinq, comme sur les doigts. */
+.calc > .objs-group.objs-sm:has(> :nth-child(6)) { display: grid; grid-template-columns: repeat(5, auto); max-width: none; }
+.calc > .objs-group.objs-sm:has(> :nth-child(11)) { grid-template-columns: repeat(10, auto); }
+
+/* En un clin d'œil : « Revoir » prend la place de ce qui vient de se cacher. */
+:is(.np-zone, .mhm-zone, .frame-zone).frame-flash { display: grid; place-items: center; }
+:is(.np-zone, .mhm-zone, .frame-zone).frame-flash > * { grid-area: 1 / 1; }
+.frame { border-color: var(--rim-2); box-shadow: 0 0 0 5px var(--rim), 0 7px 0 5px color-mix(in srgb, var(--hill-2) 55%, var(--deep)), 0 22px 24px -4px rgb(var(--shade) / .3); }
+.frame-cell { border-color: var(--rim-2); }
+.frame-token { background-image: radial-gradient(circle at 34% 26%, rgb(255 255 255 / .6) 0 10%, transparent 34%); }
+.order, .panier { gap: 1.7rem; }
+.share { gap: 1.6rem; }
+.share-plates { gap: 1.7rem; }
+
+/* L'aide se lit de loin. */
+.play-screen [data-guide-game] { font-size: 1rem; background: linear-gradient(#fff3c9, #ffe08a); border: 0; box-shadow: 0 4px 0 #dcae3a; color: #6b4300; }
+
+/* ---------- Les menus ---------- */
+/* Un gros bloc de couleur : son bord est de sa couleur, et la lumière vient d'en haut. */
+.world-card { box-shadow: inset 0 4px 0 rgb(255 255 255 / .28), 0 9px 0 color-mix(in srgb, var(--w2) 42%, #fff), 0 24px 26px -8px rgb(var(--shade) / .42); }
+.world-card:active { box-shadow: inset 0 4px 0 rgb(255 255 255 / .28), 0 3px 0 color-mix(in srgb, var(--w2) 42%, #fff), 0 8px 12px -6px rgb(var(--shade) / .42); }
+.world-title { text-shadow: 0 2px 0 rgb(20 5 60 / .28); }
+.world-card .cube { background-image: linear-gradient(#fff 55%, #ece6f8); }
+.game-tile { box-shadow: 0 7px 0 color-mix(in srgb, var(--hill-2) 72%, var(--deep)), 0 20px 22px -8px rgb(var(--shade) / .4); }
+.game-tile:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--hill-2) 72%, var(--deep)), 0 8px 10px -6px rgb(var(--shade) / .4); }
+.tile-pic { box-shadow: inset 0 3px 0 rgb(255 255 255 / .35), inset 0 -4px 0 rgb(40 10 90 / .1); }
+.tile-level-bar, .treasure-bar { background: color-mix(in srgb, var(--hill) 55%, #fff); box-shadow: inset 0 2px 2px rgb(var(--shade) / .16); }
+.tile-level-bar::before, .treasure-bar::before { background: linear-gradient(#ffdf6b, #ffb71e); }
+.treasure-bar { height: .95rem; }
+.tile-badge { background: color-mix(in srgb, var(--air) 80%, #fff); color: var(--deep); }
+.quick-games > .quick-game, .daily-plan summary, .dock-btn, .treasure, .album-tab:not(.is-on), .garden, .alert, .gallery-tab:not(.is-on), .gallery-item, .zh-chip, .zh-key {
+  box-shadow: var(--lift);
+}
+.dock-btn, .daily-plan summary { font-size: 1.12rem; background: linear-gradient(#fff 45%, color-mix(in srgb, var(--air) 40%, #fff)); }
+.dock-btn > span { font-size: 1.85rem; line-height: 1; }
+@media (max-width: 560px) { .dock-btn { font-size: .95rem; } }
+@media (max-height: 480px) { .dock-btn, .daily-plan summary { font-size: .95rem; } .dock-btn > span { font-size: 1.4rem; } }
+.album-tab.is-on { background: linear-gradient(#8f6cf6, #6a45d8); box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), 0 5px 0 #4a2fa6, 0 14px 18px -6px rgb(var(--shade) / .4); }
+
+/* Les grandes surfaces : la page de l'album, la carte de l'aventure, le livre, la chambre. */
+.album-grid, .island-card, .story-page, .house-preview, .house-editor, .paper, .pen-paper, .trace-paper, .coloring-board svg, .detail-card { box-shadow: var(--tray); }
+.adventure .island-map > :is(img, svg):first-child, .story-page > .scene { border-radius: 1.6rem; }
+.adventure .island-map { border-radius: 1.75rem; box-shadow: 0 0 0 7px #fff, 0 9px 0 6px color-mix(in srgb, var(--hill-2) 60%, var(--deep)), 0 30px 30px -4px rgb(var(--shade) / .34); }
+.album-grid { background-image: radial-gradient(color-mix(in srgb, var(--hill) 60%, #fff) 1.4px, transparent 1.4px); }
+.sticker-empty { background: color-mix(in srgb, var(--air) 45%, #fff); }
+.sticker-empty, .poke-empty { border-color: color-mix(in srgb, var(--hill-2) 70%, #fff); box-shadow: inset 0 4px 0 rgb(var(--shade) / .08); }
+.poke-empty { background: color-mix(in srgb, var(--air) 40%, #fff); }
+.poke-card:not(.poke-empty) { box-shadow: var(--lift); }
+.island-game { background: linear-gradient(#fff8ea, #ffe9c4); box-shadow: 0 6px 0 #f0cd8c, 0 16px 18px -8px rgb(var(--shade) / .34); }
+.island-game.is-won { background: linear-gradient(#f0fcf3, #cdf3da); box-shadow: 0 6px 0 #93d8ab, 0 16px 18px -8px rgb(var(--shade) / .34); }
+
+/* ---------- L'atelier ---------- */
+.gallery-item { box-shadow: 0 7px 0 color-mix(in srgb, var(--hill-2) 72%, var(--deep)), 0 20px 20px -8px rgb(var(--shade) / .34); }
+/* Les outils sont rangés dans un plumier. */
+.palette { border-radius: 1rem; background: rgb(255 255 255 / .6); box-shadow: 0 0 0 .6rem rgb(255 255 255 / .6); }
+.pot { background-image: radial-gradient(circle at 34% 26%, rgb(255 255 255 / .55) 0 9%, transparent 32%); box-shadow: 0 5px 0 rgb(var(--shade) / .24), inset 0 -6px 0 rgb(0 0 0 / .14); }
+.pot-rainbow { background-image: conic-gradient(#ff5d5d, #ffd43b, #51cf66, #4dabf7, #9775fa, #f783ac, #ff5d5d); }
+:is(.size-btn, .stamp-btn) { background: linear-gradient(#fff 50%, color-mix(in srgb, var(--air) 50%, #fff)); box-shadow: 0 4px 0 rgb(var(--shade) / .2); }
+.pot.is-on, .size-btn.is-on, .stamp-btn.is-on { outline-color: var(--deep); }
+.mem-face { box-shadow: 0 7px 0 rgb(var(--shade) / .26), 0 18px 20px -8px rgb(var(--shade) / .4); }
+.mem-back { background: radial-gradient(circle, rgb(255 255 255 / .26) 0 34%, transparent 35%), repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 255 255 / .1) 0 15deg, transparent 15deg 30deg), linear-gradient(150deg, #b793ff, #7a45e6); }
+.mem-back::after { color: #ffd84d; text-shadow: 0 .06em 0 rgb(50 10 120 / .4); font-size: 40cqmin; }
+.piano { padding: 1rem 1rem 1.2rem; border-radius: 1.8rem; background: linear-gradient(#a06a3c, #8a5529); box-shadow: inset 0 5px 0 rgb(255 255 255 / .22), 0 9px 0 #6b3f1c, 0 28px 28px -6px rgb(var(--shade) / .44); }
+@media (max-width: 560px) { .piano { padding-inline: 0; border-radius: 1rem; background: #8a5529; box-shadow: 0 0 0 .5rem #8a5529, 0 .55rem 0 .5rem #6b3f1c; } }
+.piano-key { background-image: linear-gradient(90deg, rgb(255 255 255 / .34), transparent 26% 80%, rgb(0 0 0 / .1)); box-shadow: inset 0 -10px 0 rgb(0 0 0 / .16), inset 0 4px 0 rgb(255 255 255 / .4), 0 6px 0 rgb(40 16 0 / .34); }
+.piece { box-shadow: 0 0 0 3px #fff, 0 7px 0 2px rgb(var(--shade) / .26), 0 16px 18px -4px rgb(var(--shade) / .34); }
+
+/* L'écriture et le cahier : de vrais boutons, assez grands pour un petit doigt. */
+@media (min-height: 600px) {
+  .pen-desk .btn, .choices-zone .gs-row:has([data-clear], [data-erase]) .btn { min-height: 3.5rem; font-size: 1.15rem; border-radius: 999px; }
+  .pen-desk .btn-circle { width: 3.5rem; font-size: 2rem; line-height: 1; }
+}
+.pen-desk .btn:not(.btn-primary, .btn-secondary), .btn.bg-white { border: 0; box-shadow: var(--lift); }
+.choices-zone .btn:disabled { background: rgb(255 255 255 / .6); color: rgb(var(--shade) / .55); box-shadow: none; }
+.detail-card { margin-bottom: .5rem; }
+.house-editor button { box-shadow: 0 3px 0 rgb(var(--shade) / .16); }
+.pen-desk .btn { min-width: 46px; }
