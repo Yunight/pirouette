@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://storage.googleapis.com/coderabbit_public_assets/schema.v2.json
+# CodeRabbit est coupé : ni relecture, ni commentaire, ni état sur les PR (il envoyait trop de mails).
+# Pour une relecture ponctuelle, écrire « @coderabbitai review » sur la PR.
+reviews:
+  auto_review:
+    enabled: false
+  high_level_summary: false
+  review_status: false
+  review_progress: false
+  commit_status: false
+chat:
+  auto_reply: false
