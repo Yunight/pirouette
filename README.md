@@ -197,7 +197,8 @@ de l'appareil et qu'il n'a pas de voix anglaise, Pirouette donne un indice en fr
 - La voix marque **un petit silence** (0,6 seconde) avant le mot important : « Par quelle
   lettre commence le mot… tortue ? ».
 - Chaque jeu a **10 niveaux**, affichés en étoiles (deux rangées de 5) : les cinq premiers
-  suivent le programme de grande section, les cinq suivants sont des défis pour aller plus loin.
+  suivent le programme de grande section, les cinq suivants sont classés « Avancé »,
+  pour aller plus loin. Rien n'est bloqué : un enfant qui réussit y passe tout seul.
   Le niveau monte après deux parties de suite à 4 bonnes réponses sur 5 du premier coup, et redescend discrètement
   si l'enfant peine. Dans l'atelier, il monte toutes les deux activités terminées.
   Les parents peuvent aussi choisir le niveau de chaque jeu.

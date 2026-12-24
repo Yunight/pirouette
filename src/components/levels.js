@@ -1,7 +1,17 @@
 import { store } from '../lib/store.js'
 import { refresh } from '../lib/router.js'
 import { say } from '../lib/speech.js'
+import { icon } from './icon.js'
+import { isAdvanced, levelName } from './ui.js'
 import { GAMES_BY_ID } from '../games/index.js'
+
+function levelGroup(name, sign, levels) {
+  const buttons = levels.map(
+    (level) =>
+      `<button value="${level}" aria-label="${levelName(level)}" class="btn btn-circle ${store.practice === level ? 'btn-primary' : isAdvanced(level) ? 'btn-secondary btn-advanced' : 'btn-secondary'}">${level}</button>`,
+  )
+  return `<div class="level-group ${isAdvanced(levels[0]) ? 'is-advanced' : ''}" role="group" aria-label="${name}"><strong>${icon(sign)} ${name}</strong><div>${buttons.join('')}</div></div>`
+}
 
 export function installLevels(root) {
   window.addEventListener('hashchange', () => {
@@ -21,17 +31,8 @@ export function installLevels(root) {
       <div class="gs-row my-2"><button class="btn btn-secondary" value="learn">🌱 J’apprends</button>
       <button class="btn btn-secondary" value="challenge">🏆 Défi</button></div>
       <p>Entraînement · Record ${g.best ?? g.level} ⭐</p>
-      ${['🌱 Découverte', '🌿 Entraînement', '🌳 Progression', '⭐ Maîtrise', '🚀 Défi']
-        .map(
-          (name, i) =>
-            `<div class="practice-row"><strong>${name}</strong>${[1, 2]
-              .map((n) => {
-                const level = i * 2 + n
-                return `<button value="${level}" aria-label="Niveau ${level}" class="btn btn-circle ${store.practice === level ? 'btn-primary' : 'btn-secondary'}">${level}</button>`
-              })
-              .join('')}</div>`,
-        )
-        .join('')}
+      ${levelGroup('Pour commencer', 'steps', [1, 2, 3, 4, 5])}
+      ${levelGroup('Avancé', 'rocket', [6, 7, 8, 9, 10])}
       <p class="text-sm">Changer de niveau relance la partie.</p>
       <button value="auto" class="btn btn-primary my-2">Mode auto · ${g.level}</button>
       <button value="" class="btn btn-ghost">Retour</button></form>`

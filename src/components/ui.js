@@ -1,17 +1,24 @@
 // Petits morceaux d'interface réutilisés par plusieurs écrans.
 import { icon } from './icon.js'
 
+/** Les niveaux 1 à 5 suivent le programme de grande section ; de 6 à 10, c'est pour aller plus loin. */
+export const isAdvanced = (level) => level > 5
+/** « Niveau 3 sur 5 » ou « Niveau avancé 7 », pour les lecteurs d'écran et les récompenses. */
+export const levelName = (level) => (isAdvanced(level) ? `Niveau avancé ${level}` : `Niveau ${level}`)
+
 export function levelStars(level, max = 3) {
   const stars = Array.from(
     { length: max },
-    (_, i) => `<span class="mask mask-star-2 lvl-star ${i < level ? 'bg-accent' : 'bg-base-300'}" aria-hidden="true"></span>`,
+    (_, i) => `<span class="mask mask-star-2 lvl-star ${i >= level ? 'bg-base-300' : isAdvanced(i + 1) ? 'bg-advanced' : 'bg-accent'}" aria-hidden="true"></span>`,
   ).join('')
-  return `<span class="lvl-stars ${max > 5 ? 'lvl-stars-10' : ''}" role="img" aria-label="Niveau ${level} sur ${max}">${stars}</span>`
+  return `<span class="lvl-stars ${max > 5 ? 'lvl-stars-10' : ''}" role="img" aria-label="${levelName(level)} sur ${max}">${stars}</span>`
 }
 
 /** Le niveau atteint, sur l'image d'un jeu. Rien au premier niveau : l'image reste seule. */
 export function levelBadge(level, max) {
-  return level > 1 ? `<span class="tile-level" role="img" aria-label="Niveau ${level} sur ${max}">${icon('steps')}${level}</span>` : ''
+  return level > 1
+    ? `<span class="tile-level ${isAdvanced(level) ? 'is-advanced' : ''}" role="img" aria-label="${levelName(level)} sur ${max}">${icon(isAdvanced(level) ? 'rocket' : 'steps')}${level}</span>`
+    : ''
 }
 
 export function backButton(href, label = 'Retour') {
