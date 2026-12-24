@@ -170,8 +170,8 @@ niveaux 6 à 10 pour aller plus loin.
 Onze thèmes de dix mots (animaux, fruits, couleurs, nombres, corps, vêtements, maison, repas, transports,
 nature, actions), et « Combien ? » pour comprendre un nombre et un nom ensemble : « three cats ».
 Chaque jeu propose dix niveaux, des premiers mots aux phrases courtes. Le haut-parleur
-répète le mot ou la phrase. Installer une voix anglaise sur l’appareil pour entendre
-la prononciation anglaise. Sans cette voix, Pirouette donne un indice en français.
+répète le mot ou la phrase, avec une voix anglaise enregistrée. Si l'espace parents remet la voix
+de l'appareil et qu'il n'a pas de voix anglaise, Pirouette donne un indice en français.
 
 **Le chinois** (mandarin)
 
@@ -213,11 +213,11 @@ comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 **Pirouette parle avec une voix enregistrée**, « Maîtresse », faite avec Qwen3-TTS. L'appli
 enchaîne des morceaux enregistrés (`src/lib/clips.js`), rangés en paquets dans `src/data/voix` :
 `accueil` pour les premiers écrans, `partout` pour l'atelier, les histoires et les albums, un paquet
-par monde, et `lettres` pour six jeux de lettres. Un paquet se charge quand on en a besoin, puis
+par monde, `lettres` pour six jeux de lettres, `en` et `zh` pour les mots anglais et chinois. Un paquet se charge quand on en a besoin, puis
 reste sur l'appareil. S'il manque un seul morceau pour une phrase, ou si le son ne se charge pas, la
-voix de l'appareil dit la phrase entière. Le chinois et l'anglais gardent toujours celle de
-l'appareil, et l'accueil ne dit pas le prénom de l'enfant avec la voix enregistrée. L'espace
-parents permet de remettre la voix de l'appareil partout.
+voix de l'appareil dit la phrase entière. L'anglais et le chinois ont chacun une voix de leur pays
+(Aiden et Serena, de Qwen3-TTS). L'accueil ne dit pas le prénom de l'enfant avec la voix
+enregistrée. L'espace parents permet de remettre la voix de l'appareil partout.
 
 Quand le texte d'un jeu ou d'un écran change, `tests/voix-enregistree.test.js` signale les phrases
 que la voix ne sait plus dire. Il faut alors refaire le paquet (exemple avec le monde `monde`) :
@@ -227,6 +227,8 @@ node scripts/voix/morceaux.mjs monde > morceaux.json            # la liste des m
 python scripts/voix/enregistrer.py morceaux.json reference.wav sons/   # ceux qui manquent dans sons/
 python scripts/voix/paquet.py morceaux.json sons/ src/data/voix/monde
 ```
+
+Pour `en` et `zh`, la deuxième commande est `python scripts/voix/enregistrer-langues.py en morceaux.json sons/`.
 
 La voix de l'appareil utilise la synthèse vocale du navigateur. Pirouette choisit d'elle-même la
 voix française la plus fluide : d'abord une voix « naturelle » (neuronale), puis une voix standard.
@@ -242,7 +244,7 @@ Les meilleures voix de l'appareil dépendent du navigateur :
 L'espace parents classe les voix (✨ = naturelle), permet d'en choisir une et donne ce conseil
 quand l'appareil n'a que des voix standard.
 
-Pour le monde du chinois, Pirouette cherche une voix **mandarin** (jamais cantonaise). Microsoft
+Sans la voix enregistrée, pour le monde du chinois, Pirouette cherche une voix **mandarin** (jamais cantonaise). Microsoft
 Edge en propose une naturelle (Xiaoxiao) ; sur iPad ou Android, on peut ajouter une voix chinoise
 dans les réglages de synthèse vocale. Sans voix chinoise, Pirouette lit une prononciation approchée
 avec la voix française, et l'espace parents l'indique.

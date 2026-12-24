@@ -1,5 +1,8 @@
 import { pickAvoiding, sample, shuffle } from '../lib/utils.js'
 
+/** La phrase d'essai de l'espace parents. */
+export const EN_HELLO = 'Hello! Can you find the cat?'
+
 // Chaque ligne associe le mot entendu, sa traduction et une réponse visuelle unique.
 const themes = [
   {

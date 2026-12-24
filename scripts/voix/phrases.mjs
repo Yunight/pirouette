@@ -1,6 +1,8 @@
 // Toutes les phrases que disent les jeux, tirées au sort toujours de la même façon.
+import { ZH_COLORS, ZH_HELLO, zhNumber } from '../../src/data/chinese.js'
 import { LETTER_NAMES } from '../../src/data/letters.js'
 import { BASKET_OBJECTS } from '../../src/data/objects.js'
+import { EN_HELLO } from '../../src/games/anglais.js'
 import { GAMES, GAMES_BY_ID } from '../../src/games/index.js'
 import { clipKey } from '../../src/lib/clip-plan.js'
 import { hint } from '../../src/lib/hints.js'
@@ -38,10 +40,9 @@ const DURING = {
   cuisenaire: ['Pas encore celle-là !', 'Cherche la plus longue de celles qui restent.', 'Cherche la plus courte de celles qui restent.'],
 }
 
-/** Les phrases d'un jeu, déjà coupées à leurs silences : [['Quel mot rime avec', 'chat ?'], …]. */
-export function gamePhrases(id) {
+/** Tire les questions d'un jeu, toujours les mêmes, et les donne une à une à visit(q). */
+function drawQuestions(id, visit) {
   const game = GAMES_BY_ID[id]
-  const phrases = new Map()
   const random = Math.random
   let seed = 7
   Math.random = () => {
@@ -56,15 +57,34 @@ export function gamePhrases(id) {
       for (let n = 0; n < DRAWS; n++) {
         const q = game.makeQuestion(level, { recent })
         recent = [...recent, q.key ?? q.answer].slice(-4)
-        for (const text of [q.speech ?? q.prompt, q.translation, q.success, q.again, hint(id, q), ...(q.names ?? [])]) {
-          if (typeof text === 'string' && !phrases.has(text)) phrases.set(text, splitPauses(text).map(cleanForSpeech))
-        }
+        visit(q)
       }
     }
   } finally {
     Math.random = random
   }
+}
+
+/** Les phrases d'un jeu, déjà coupées à leurs silences : [['Quel mot rime avec', 'chat ?'], …]. */
+export function gamePhrases(id) {
+  const phrases = new Map()
+  drawQuestions(id, (q) => {
+    for (const text of [q.speech ?? q.prompt, q.translation, q.success, q.again, hint(id, q), ...(q.names ?? [])]) {
+      if (typeof text === 'string' && !phrases.has(text)) phrases.set(text, splitPauses(text).map(cleanForSpeech))
+    }
+  })
   return [...phrases.values()].filter((parts) => parts.some((p) => /[\p{L}\d]/u.test(p)))
+}
+
+/** Tout ce qui se dit en anglais (« en ») ou en chinois (« zh ») : les questions tirées au sort, et les autres écrans. */
+export function foreignPhrases(lang) {
+  const texts = new Set(
+    lang === 'en' ? [EN_HELLO] : [ZH_HELLO, ...ZH_COLORS, ...Array.from({ length: 99 }, (_, i) => zhNumber(i + 1))].map((x) => x.zh),
+  )
+  for (const g of GAMES.filter((g) => g.world === (lang === 'en' ? 'anglais' : 'chinois') && g.makeQuestion)) {
+    drawQuestions(g.id, (q) => [q[lang], q[`${lang}After`]].forEach((x) => x && texts.add(x.zh ?? x)))
+  }
+  return [...texts].map((text) => splitPauses(text).map(cleanForSpeech))
 }
 
 /** Toutes les phrases d'un monde, sauf celles des jeux de skip. */

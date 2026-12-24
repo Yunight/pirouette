@@ -124,7 +124,7 @@ function numberAndColor(c) {
   ])
   const num = zhNumber(n)
   const blobs = (o) => `<span class="blob-row">${Array.from({ length: o.n }, () => paintBlob(o.c.key)).join('')}</span>`
-  const said = { zh: `${num.zh}${c.zh}`, py: `${num.py} ${c.py}`, approx: `${num.approx}, ${c.approx}` }
+  const said = { zh: `${num.zh} ${c.zh}`, py: `${num.py} ${c.py}`, approx: `${num.approx}, ${c.approx}` }
   return {
     key: `${n}${c.key}`,
     listen: true,

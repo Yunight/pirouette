@@ -9,7 +9,7 @@ import { HEADS, REAL, WITHOUT_FIRST, WITHOUT_LAST } from '../../src/games/gs/mot
 import { clipKey } from '../../src/lib/clip-plan.js'
 import { cleanForSpeech } from '../../src/lib/speech-text.js'
 import { homePhrases, outsidePhrases } from './dehors.mjs'
-import { cutPhrases, worldPhrases } from './phrases.mjs'
+import { cutPhrases, foreignPhrases, worldPhrases } from './phrases.mjs'
 
 const NUMBERS = ['', '', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept']
 
@@ -113,13 +113,28 @@ const shared = (pieces) => {
 
 /** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions) ou un monde. */
 export function phrasesOf(name) {
-  if (!drawn.has(name)) drawn.set(name, name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES))
+  if (!drawn.has(name)) drawn.set(name, FOREIGN[name] ? foreignPhrases(name) : name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES))
   return drawn.get(name)
 }
 const drawn = new Map() // tirer des milliers de questions est long : une seule fois par monde
 
+/** Un mot étranger seul est dit trop vite, lui aussi : on ne garde que la fin de la phrase. */
+const FOREIGN = { en: (word) => `Listen to this word: ${word}.`, zh: (word) => `请听：${word}。` }
+/** Dits seuls : à la fin de la phrase, leur dernière consonne ne s'entend pas. */
+const SHOUTED = ['cake', 'eight', 'white']
+/** Et celui-ci n'est net qu'après une autre phrase. */
+const AFTER = { sock: 'One shoe, and one: sock.' }
+const foreignPack = (lang) =>
+  once(
+    phrasesOf(lang)
+      .flat()
+      .flatMap((text) => (lang === 'zh' ? text.split(' ') : [text]))
+      .map((text) => (/[.!?]$/.test(text) ? { text } : SHOUTED.includes(text) ? { text, spoken: `${text}!` } : { text, spoken: AFTER[text] ?? FOREIGN[lang](text), cut: true })),
+  )
+
 /** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
 export function worldPack(world) {
+  if (FOREIGN[world]) return foreignPack(world)
   const texts = [...cutPhrases(phrasesOf(world)).values()].map((text) => {
     const word = text.replace(/[\s.,!?…:;]+$/, '')
     if (/^\d+$/.test(word)) return { text: word, spoken: `Écoute bien ce nombre : ${word}.`, cut: true }

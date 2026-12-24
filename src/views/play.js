@@ -7,7 +7,7 @@ import { concept, reviewTarget } from '../lib/review.js'
 import { GAMES_BY_ID, menuOf } from '../games/index.js'
 import { nextQuestion } from '../games/next-question.js'
 import { store } from '../lib/store.js'
-import { englishVoice, pause, say, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
+import { pause, say, sayEn, sayList, speechAvailable, stopSpeech } from '../lib/speech.js'
 import { useClips } from '../lib/clips.js'
 import { sfx } from '../lib/sound.js'
 import { burst, celebrate } from '../lib/fx.js'
@@ -105,8 +105,7 @@ export function renderPlay(app, id) {
   // Laisser un silence entre la consigne française et le mot à reconnaître.
   const listen = (q, interrupt) => {
     if (q.zh) return sayZh(q.zh, { interrupt })
-    if (!englishVoice()) return say(q.translation, { interrupt })
-    return say(q.en, { lang: 'en', rate: 0.8, interrupt })
+    return sayEn(q.en, { translation: q.translation, interrupt })
   }
   const speak = async (text, q) => {
     // Quand la voix énumère les réponses, chaque carte brille à son tour.
