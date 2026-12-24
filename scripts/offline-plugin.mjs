@@ -1,16 +1,53 @@
 // Plugin Vite : à la compilation, écrit sw.js, qui garde une copie de toute l'appli.
 // Installée sur l'écran d'accueil de la tablette, Pirouette marche alors sans internet.
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const swSource = (cache, files, voices) => `// Généré par scripts/offline-plugin.mjs : ne pas modifier à la main.
+const swSource = (cache, files, voices, sizes) => `// Généré par scripts/offline-plugin.mjs : ne pas modifier à la main.
 const CACHE = ${JSON.stringify(cache)}
 const FILES = ${JSON.stringify(files)}
 // Les voix enregistrées pèsent lourd : à part, sans retarder l'installation, et jamais téléchargées deux fois
 // (leur nom change avec leur contenu).
 const VOICES = ${JSON.stringify(voices)}
 const VOICE_CACHE = 'voix'
+// Le poids de chaque fichier, pour la barre de téléchargement (src/lib/download-bar.js).
+const SIZES = ${JSON.stringify(sizes)}
+const weigh = (files) => files.reduce((sum, f) => sum + (SIZES[f] || 0), 0)
+const TOTAL = weigh([...FILES, ...VOICES])
+const fullUrl = (file) => new URL(file, self.location.href).href
+
+// Dit aux pages ouvertes où en est le téléchargement. Rien ici ne doit pouvoir empêcher la copie de l'appli.
+async function tell(phase, done, stop = false) {
+  try {
+    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const page of pages) page.postMessage({ type: 'telechargement', version: CACHE, phase, done, total: TOTAL, stop })
+  } catch {}
+}
+
+// Compte les octets reçus, et prévient les pages au plus six fois par seconde.
+function meter(phase, done) {
+  let last = 0
+  const add = (bytes) => {
+    done += bytes
+    if (Date.now() - last < 160) return
+    last = Date.now()
+    tell(phase, done)
+  }
+  add(0)
+  return { add, stop: () => tell(phase, done, true) }
+}
+
+// Ce que la tablette a déjà : les fichiers à empreinte, déjà bons, et les voix.
+async function alreadyKept() {
+  try {
+    const urls = new Set()
+    for (const name of await caches.keys()) for (const req of await (await caches.open(name)).keys()) urls.add(req.url)
+    return [...FILES, ...VOICES].filter((f) => f.startsWith('assets/') && urls.has(fullUrl(f)))
+  } catch {
+    return []
+  }
+}
 
 // Les fichiers de assets/ portent une empreinte dans leur nom : même nom, même contenu. Une mise à jour
 // reprend ceux que la tablette a déjà, et ne télécharge que les nouveaux.
@@ -27,11 +64,22 @@ self.addEventListener('install', (event) => {
   // Douze à la fois : il y a des centaines de petits dessins, et l'enfant joue pendant ce temps.
   const install = async () => {
     const cache = await caches.open(CACHE)
+    const had = new Set(await alreadyKept())
+    const progress = meter('installation', weigh([...had]))
     const queue = [...FILES]
     const worker = async () => {
-      while (queue.length) await keep(cache, queue.shift())
+      while (queue.length) {
+        const file = queue.shift()
+        await keep(cache, file)
+        if (!had.has(file)) progress.add(SIZES[file] || 0)
+      }
     }
-    await Promise.all(Array.from({ length: 12 }, worker))
+    try {
+      await Promise.all(Array.from({ length: 12 }, worker))
+    } catch (e) {
+      progress.stop()
+      throw e
+    }
     await self.skipWaiting()
   }
   event.waitUntil(install())
@@ -56,11 +104,32 @@ self.addEventListener('message', (event) => {
 
 async function keepVoices() {
   const c = await caches.open(VOICE_CACHE)
-  const wanted = VOICES.map((f) => new URL(f, self.location.href).href)
+  const wanted = VOICES.map(fullUrl)
   const kept = (await c.keys()).map((r) => r.url)
   await Promise.all(kept.filter((url) => !wanted.includes(url)).map((url) => c.delete(url)))
+  const progress = meter('voix', weigh([...FILES, ...VOICES.filter((f) => kept.includes(fullUrl(f)))]))
   // Une par une ; un échec sera rattrapé quand un jeu demandera sa voix.
-  for (const url of wanted) if (!kept.includes(url)) await c.add(url).catch(() => {})
+  for (const file of VOICES) {
+    const url = fullUrl(file)
+    if (kept.includes(url)) continue
+    let got = 0
+    try {
+      const res = await fetch(url)
+      if (!res.ok) continue
+      // Une voix pèse jusqu'à 6 Mo : on compte au fil de l'eau, pour que la barre avance sans à-coups.
+      const count = new TransformStream({
+        transform(chunk, out) {
+          got += chunk.byteLength
+          progress.add(chunk.byteLength)
+          out.enqueue(chunk)
+        },
+      })
+      await c.put(url, new Response(res.body.pipeThrough(count), { headers: res.headers }))
+    } catch {
+      progress.add(-got)
+    }
+  }
+  await progress.stop()
 }
 
 // Les images des Pokémon (dépôt de PokéAPI) : gardées dès qu'on les a vues une fois,
@@ -127,12 +196,16 @@ export function offline({ publicDir = 'public' } = {}) {
     generateBundle(_, bundle) {
       const built = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'index.html')
       const pub = readdirSync(publicDir).filter((f) => f !== 'sw.js')
+      const sizes = Object.fromEntries([
+        ...pub.map((f) => [f, statSync(join(publicDir, f)).size]),
+        ...built.map((f) => [f, Buffer.byteLength(bundle[f].code ?? bundle[f].source ?? '')]),
+      ])
       const hash = createHash('sha256')
       for (const f of built) hash.update(f)
       for (const f of pub) hash.update(f).update(readFileSync(join(publicDir, f)))
       const voices = built.filter((f) => f.endsWith('.mp3'))
       const files = ['./', 'index.html', ...pub, ...built.filter((f) => !voices.includes(f))]
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: swSource(`pirouette-${hash.digest('hex').slice(0, 10)}`, files, voices) })
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: swSource(`pirouette-${hash.digest('hex').slice(0, 10)}`, files, voices, sizes) })
     },
   }
 }

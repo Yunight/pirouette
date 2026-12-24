@@ -14,6 +14,17 @@
   .world-heading {
     font-size: 1.6rem;
   }
+  /* L'écran « Jouer » : le bouton visible en entier, et la place de la barre de téléchargement dessous. */
+  .splash {
+    gap: 0.4rem;
+    padding: 0.4rem 1rem 3.4rem;
+  }
+  .splash-mascot {
+    width: 30dvh;
+  }
+  .splash-title {
+    font-size: 15dvh;
+  }
   /* Assez de largeur pour garder le titre sur la ligne des boutons. */
   .topbar > h1.world-heading {
     order: 0;
