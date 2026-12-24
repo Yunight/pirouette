@@ -142,7 +142,7 @@ export default {
           order: letters,
           placed: (c) => `<span class="pr-letter">${c.id}</span>`,
           said: (c) => letterName(c.id),
-          wrong: (c, i) =>
+          wrong: (c) =>
             heard
               ? `Pas ${letterName(c.id)}. Écoute : | ${spokenWord}.`
               : hide

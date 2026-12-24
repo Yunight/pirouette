@@ -1,7 +1,7 @@
 // Le langage en grande section (programme de 2026) : comprendre une histoire lue, jouer avec les syllabes,
 // lire ses premiers mots, les contraires et les familles de mots. L'enfant ne sait pas lire :
 // la voix dit chaque réponse, sauf quand le jeu est justement de lire.
-import { game, named, opened, picture, quiz } from './kit.js'
+import { game, named, opened, quiz } from './kit.js'
 import { LISTENING, QUESTION_KINDS } from '../../data/histoires-lues.js'
 import { FIRST_SYLLABLE_WORDS, READ_WORDS, SYLLABLE_WORDS } from '../../data/words.js'
 import { lookalikeSyllables } from '../../data/syllables.js'

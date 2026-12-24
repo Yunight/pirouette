@@ -54,7 +54,7 @@ const splits = (n, max = 6) => range(Math.max(0, n - max), Math.floor(n / 2)).ma
 const shown = ([a, b], mixed) => (mixed && a <= 5 && b <= 5 && a > 0 && Math.random() < 0.5 ? hands(a + b, { split: shuffle([a, b]) }) : domino(...shuffle([a, b])))
 
 /** L'intrus : trois cartes font le nombre du jour, une seule ne le fait pas. */
-function intruder(level, ctx, [min, max], mixed) {
+function intruder(ctx, [min, max], mixed) {
   const n = pickAvoiding(range(min, max), ctx.recent)
   const good = sample(splits(n), 3)
   const off = pick([-1, 1])
@@ -98,8 +98,8 @@ export default {
   makeQuestion(level, ctx) {
     if (level === 4) return boxQuestion(level, ctx, 10)
     if (level === 7) return boxQuestion(level, ctx, 15)
-    if (level === 6) return intruder(level, ctx, [5, 8], false)
-    if (level === 10) return intruder(level, ctx, [6, 8], true)
+    if (level === 6) return intruder(ctx, [5, 8], false)
+    if (level === 10) return intruder(ctx, [6, 8], true)
 
     if (level === 5 || level === 9) {
       const base = level === 5 ? 5 : 10

@@ -133,7 +133,7 @@ export default {
   ],
   intro: 'Voici la balance : elle penche du côté le plus lourd.',
 
-  makeQuestion(level, ctx) {
+  makeQuestion(level) {
     // Niveaux 1 à 3 : la pesée est déjà faite, on lit la balance.
     if (level <= 3) {
       const [a, b] = weighed(2)
@@ -243,7 +243,7 @@ export default {
             cards: shuffle(objs).map((o) => ({ id: o.id, html: look(o), aria: o.n })),
             order: order.map((o) => o.id),
             placed: (c) => look(objs.find((o) => o.id === c.id)),
-            wrong: (c, i) => (i === 0 ? 'Ce n’est pas la plus légère. Pèse-les pour voir !' : 'Pas encore celle-là ! Pèse-la avec les autres.'),
+            wrong: (_, i) => (i === 0 ? 'Ce n’est pas la plus légère. Pèse-les pour voir !' : 'Pas encore celle-là ! Pèse-la avec les autres.'),
           })
         },
       }

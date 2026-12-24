@@ -1,5 +1,5 @@
 import { game, quiz, sequence } from './kit.js'
-import { pick, sample, rand } from '../../lib/utils.js'
+import { sample, rand } from '../../lib/utils.js'
 
 const animals = {
   '🐰': 'Le lapin',
