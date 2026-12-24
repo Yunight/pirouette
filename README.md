@@ -13,6 +13,7 @@ Fait avec **Vite**, **Tailwind CSS 4** et **DaisyUI 5**, en JavaScript sans fram
 npm install
 npm run dev       # puis ouvrir http://localhost:5173
 npm test          # vérifie que tous les jeux fabriquent des questions valides
+npm run lint      # relit le code avec Biome (à la main, pas sur les PR)
 npm run build     # version prête à héberger, dans dist/
 ```
 

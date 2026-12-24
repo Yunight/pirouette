@@ -1,4 +1,4 @@
-import { game, quiz, picture } from './kit.js'
+import { game, quiz } from './kit.js'
 import { pick, rand, sample, shuffle, range } from '../../lib/utils.js'
 
 const moves = { '⬆️': [0, -1], '⬇️': [0, 1], '⬅️': [-1, 0], '➡️': [1, 0] }

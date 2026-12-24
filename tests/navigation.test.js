@@ -52,7 +52,7 @@ beforeEach(async () => {
   })
   vi.resetModules()
   router = await import('../src/lib/router.js')
-  router.defineRoute(/^#\//, (_, ...rest) => void screens.push(at()))
+  router.defineRoute(/^#\//, () => void screens.push(at()))
   let click
   router.startRouter({ addEventListener: (type, fn) => type === 'click' && (click = fn) })
   screens.click = async (hash) => {

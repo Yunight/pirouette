@@ -64,7 +64,7 @@ export default {
       zhAfter: c,
     }
 
-    if (level === 10) return numberAndColor(c, ctx)
+    if (level === 10) return numberAndColor(c)
 
     if (level === 8 || level === 9) {
       // Le caractère écrit en noir : on ne peut pas tricher avec la couleur.
@@ -112,7 +112,7 @@ const FEM = { rouge: 'rouge', jaune: 'jaune', bleu: 'bleue', vert: 'verte', oran
 const feminine = (key, n) => (n > 1 && !['orange', 'marron'].includes(key) ? `${FEM[key]}s` : FEM[key])
 
 // Niveau 10 : « 三 红色 » → trois taches rouges, parmi d'autres nombres et d'autres couleurs.
-function numberAndColor(c, ctx) {
+function numberAndColor(c) {
   const n = rand(1, 5)
   const other = pick(ZH_COLORS.slice(0, 6).filter((x) => x.key !== c.key))
   const otherN = pick([1, 2, 3, 4, 5].filter((x) => x !== n))
