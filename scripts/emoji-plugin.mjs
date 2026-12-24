@@ -1,7 +1,8 @@
-// Les émojis de Pirouette sont dessinés avec Fluent Emoji (Microsoft, licence MIT), en version « plate ».
+// Les émojis de Pirouette ont leurs propres dessins, dans src/dessins (un fichier WebP par émoji, nommé
+// d'après son code). Ceux qui n'en ont pas encore gardent celui de Fluent Emoji (Microsoft, licence MIT).
 // Ce plugin cherche les émojis écrits dans src/ et index.html, et ne met dans l'appli que leurs dessins
 // (le module virtuel « virtual:fluent-emoji »). src/lib/emoji.js les affiche à la place du texte.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -78,6 +79,15 @@ export function fluentDrawing(e) {
   return [`0 0 ${icon.width ?? icons.width} ${icon.height ?? icons.height}`, icon.body]
 }
 
+/** Le nom du dessin de Pirouette pour un émoji : « 🐶 » → « 1f436.webp ». */
+export const drawingName = (e) => `${hex(emojiKey(e))}.webp`
+
+/** Le fichier du dessin de Pirouette, ou null s'il n'existe pas. */
+export function ownDrawing(e, root = ROOT) {
+  const file = join(root, 'src/dessins', drawingName(e))
+  return existsSync(file) ? file : null
+}
+
 function sources(dir, out = []) {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f)
@@ -96,16 +106,22 @@ export function usedEmoji(root = ROOT) {
   return found
 }
 
-/** Les dessins des émojis de l'appli, et ceux qui n'en ont pas. */
+/** Les dessins des émojis de l'appli : ceux de Pirouette (own), sinon ceux de Fluent, et ceux qui manquent. */
 export function collect(root) {
+  const own = {}
   const drawings = {}
   const missing = []
   for (const e of usedEmoji(root)) {
+    const file = ownDrawing(e, root)
+    if (file) {
+      own[e] = file
+      continue
+    }
     const d = fluentDrawing(e)
     if (d) drawings[e] = d
     else missing.push(e)
   }
-  return { drawings, missing }
+  return { own, drawings, missing }
 }
 
 export function fluentEmoji() {
@@ -115,10 +131,14 @@ export function fluentEmoji() {
     resolveId: (id) => (id === ID ? RESOLVED : null),
     load(id) {
       if (id !== RESOLVED) return null
-      const { drawings, missing } = collect()
-      known = new Set(Object.keys(drawings))
+      const { own, drawings, missing } = collect()
+      known = new Set([...Object.keys(own), ...Object.keys(drawings)])
       if (missing.length) this.warn(`Pas de dessin Fluent pour : ${missing.join(' ')} (ils restent en texte)`)
-      return `export default ${JSON.stringify(drawings)}`
+      // « no-inline » : l'adresse du fichier seulement, pour ne pas alourdir le script.
+      const files = Object.entries(own)
+      const imports = files.map(([, file], i) => `import d${i} from ${JSON.stringify(`${file.replaceAll('\\', '/')}?no-inline`)}`)
+      const entries = files.map(([e], i) => `${JSON.stringify(e)}: d${i}`)
+      return `${imports.join('\n')}\nexport default { ...${JSON.stringify(drawings)}, ${entries.join(', ')} }`
     },
     // La licence des dessins (MIT) part avec l'appli, dans licences.txt.
     generateBundle() {

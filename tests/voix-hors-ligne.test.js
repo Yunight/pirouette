@@ -158,14 +158,14 @@ describe('quand l’écran se rallume', () => {
 
 describe('la copie gardée hors ligne', () => {
   /** Fabrique sw.js comme à la compilation, puis l'exécute dans une fausse tablette. */
-  function serviceWorker(fetch = () => Promise.reject(new Error('hors ligne')), images = {}) {
+  function serviceWorker(fetch = () => Promise.reject(new Error('hors ligne')), images = {}, kept = {}) {
     const publicDir = mkdtempSync(join(tmpdir(), 'pirouette-'))
     writeFileSync(join(publicDir, 'favicon.svg'), '<svg/>')
     let source
     offline({ publicDir }).generateBundle.call({ emitFile: (f) => (source = f.source) }, {}, { 'assets/index-B.js': {}, 'assets/index-B.js.map': {}, 'index.html': {} })
     const on = {}
     const added = []
-    const stored = { './': 'page fraîche', './index.html': 'vieille page' }
+    const stored = { './': 'page fraîche', './index.html': 'vieille page', ...kept }
     class Request {
       constructor(url, init = {}) {
         Object.assign(this, { url: String(url), ...init })
@@ -177,18 +177,38 @@ describe('la copie gardée hors ligne', () => {
       fetch,
       setTimeout: (...args) => setTimeout(...args),
       self: { addEventListener: (type, fn) => (on[type] = fn), skipWaiting() {}, clients: { claim() {} }, location: { origin: 'https://exemple.fr' } },
-      caches: { open: async () => ({ addAll: async (list) => added.push(...list), ...images }), match: async (url) => stored[url], keys: async () => [], delete: async () => true },
+      caches: { open: async () => ({ put: async (file) => added.push(file), ...images }), match: async (url) => stored[url], keys: async () => [], delete: async () => true },
     })
     return { on, added }
   }
 
-  it('à l’installation, redemande chaque fichier au serveur (jamais la copie de 10 minutes du navigateur)', async () => {
-    const { on, added } = serviceWorker()
+  const install = async (on) => {
     let done
     on.install({ waitUntil: (p) => (done = p) })
     await done
-    expect(added.map((r) => r.url ?? r)).toEqual(['./', 'index.html', 'favicon.svg', 'assets/index-B.js'])
-    expect(added.map((r) => r.cache)).toEqual(['reload', 'reload', 'reload', 'reload'])
+  }
+
+  it('à l’installation, redemande chaque fichier au serveur (jamais la copie de 10 minutes du navigateur)', async () => {
+    const asked = []
+    const { on, added } = serviceWorker(async (r) => (asked.push(r), { ok: true }))
+    await install(on)
+    const files = ['./', 'index.html', 'favicon.svg', 'assets/index-B.js']
+    expect(asked.map((r) => r.url).sort()).toEqual([...files].sort())
+    expect(asked.every((r) => r.cache === 'reload')).toBe(true)
+    expect([...added].sort()).toEqual([...files].sort())
+  })
+
+  it('à la mise à jour, ne retélécharge pas un fichier de assets/ déjà gardé, mais toujours la page', async () => {
+    const asked = []
+    const { on, added } = serviceWorker(async (r) => (asked.push(r.url), { ok: true }), {}, { 'assets/index-B.js': { ok: true }, 'index.html': { ok: true } })
+    await install(on)
+    expect(asked.sort()).toEqual(['./', 'favicon.svg', 'index.html'])
+    expect(added).toContain('assets/index-B.js')
+  })
+
+  it('un fichier introuvable : l’installation échoue, l’ancienne version reste', async () => {
+    const { on } = serviceWorker(async (r) => ({ ok: r.url !== 'favicon.svg', status: 404 }))
+    await expect(install(on)).rejects.toThrow('favicon.svg')
   })
 
   it('sans internet, ouvre la page la plus fraîche', async () => {

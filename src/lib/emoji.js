@@ -1,5 +1,6 @@
-// Les émojis dessinés avec Fluent Emoji (Microsoft, licence MIT), version « plate » : la même image
-// sur un iPad, une tablette Android ou un ordinateur, et jamais de carré vide sur une vieille tablette.
+// Les émojis dessinés : les dessins de Pirouette (src/dessins), et Fluent Emoji (Microsoft, licence MIT,
+// version « plate ») pour ceux qui n'en ont pas (flèches, ronds de couleur…). La même image sur un iPad,
+// une tablette Android ou un ordinateur, et jamais de carré vide sur une vieille tablette.
 // Les jeux écrivent leurs émojis comme du texte ; dès qu'un émoji arrive à l'écran, il est remplacé par
 // son dessin (avant que l'écran ne s'affiche : on ne le voit pas changer). La voix lit toujours le texte.
 // Les dessins viennent de scripts/emoji-plugin.mjs : seuls ceux des émojis de l'appli y sont. Ils arrivent
@@ -24,6 +25,8 @@ function drawing(e) {
   if (!DRAWINGS || !isEmoji(e)) return null
   const d = DRAWINGS[keyOf(e)]
   if (!d) return null
+  // Un dessin de Pirouette : l'adresse d'une image.
+  if (typeof d === 'string') return ['0 0 32 32', `<image href="${d}" width="32" height="32"/>`]
   let [viewBox, body] = d
   if (body.includes('id="')) {
     const s = `-e${++uid}`
@@ -60,7 +63,10 @@ export function emojiImage(e, onReady) {
     } else {
       const img = new Image()
       img.onload = () => onReady?.()
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="${d[0]}" width="128" height="128">${d[1]}</svg>`)}`
+      const own = DRAWINGS[keyOf(e)]
+      // Une image dans une image ne se charge pas : le dessin de Pirouette est donné tel quel.
+      if (typeof own === 'string') img.src = own
+      else img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="${d[0]}" width="128" height="128">${d[1]}</svg>`)}`
       images.set(e, img)
     }
   }
