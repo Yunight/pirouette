@@ -231,7 +231,7 @@
     overflow: visible;
   }
   .mascot-body, .owl-pose, .owl-face, .mascot .eyes, .mascot .wing,
-  .mascot-shadow, .owl-love, .jaw, .blush {
+  .mascot-shadow, .owl-love, .jaw {
     transform-box: fill-box;
     transform-origin: center;
   }
@@ -239,24 +239,25 @@
   /* Sur le dessin entier : la carte graphique le fait seule. Sur un morceau du SVG, il était
      redessiné 60 fois par seconde, sur tous les écrans. */
   .mascot { transform-origin: 50% 95%; animation: owl-breathe 4s ease-in-out infinite; }
-  .mascot .wing-l { transform-origin: 85% 15%; }
-  .mascot .wing-r { transform-origin: 15% 15%; }
+  .owl-face { transform-origin: 50% 82%; }
+  .mascot .wing { transform-origin: 76% 17%; }
   .jaw { transform-origin: 50% 0; }
   .is-talking:not(.word-sync) .jaw { animation: owl-talk .5s ease-in-out infinite; }
   .owl-love { transform: scale(0); }
   .pupils { transition: transform .14s ease-out; }
-  .owl-smile { opacity:0; }
+  .owl-smile, .beak-closed { opacity:0; }
   [data-mood="happy"] .owl-smile, [data-mood="love"] .owl-smile,
   [data-mood="dance"] .owl-smile { opacity:1; }
-  [data-mood="happy"] .pupils, [data-mood="love"] .pupils,
-  [data-mood="dance"] .pupils { opacity:0; }
+  [data-mood="happy"] .eyes-open, [data-mood="love"] .eyes-open,
+  [data-mood="dance"] .eyes-open { opacity:0; }
+  /* Quand elle réfléchit, elle ferme le bec. */
+  [data-mood="oops"] .beak-open, [data-mood="think"] .beak-open { opacity:0; }
+  [data-mood="oops"] .beak-closed, [data-mood="think"] .beak-closed { opacity:1; }
   .owl-rest .eyes { transform:scaleY(.12); }
   .owl-rest .owl-face { transform:rotate(6deg); }
-  .blush { transition: transform .25s ease; }
-  [data-mood="love"] .blush { transform:scale(1.08); }
   .splash-title span { display:inline-block; }
   @keyframes owl-breathe { 50% { transform:translateY(-1px) scale(1.01,1.015); } }
-  @keyframes owl-talk { 25% { transform:scaleY(1.9); } 50% { transform:scaleY(1); } 75% { transform:scaleY(1.55); } }
+  @keyframes owl-talk { 25% { transform:scaleY(.55); } 50% { transform:scaleY(1.08); } 75% { transform:scaleY(.7); } }
 
   /* ---------- Bulle de consigne ---------- */
   .mascot-row {

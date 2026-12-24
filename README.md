@@ -238,7 +238,7 @@ pas de « tirer pour rafraîchir », et la voix se tait quand on quitte l'appli.
 - **Garder l'enfant dans l'appli** : sur iPad, Réglages › Accessibilité › Accès guidé ; sur Android,
   « Épinglage d'application ».
 
-Les icônes se régénèrent avec `npm run icons`.
+Les icônes se régénèrent avec la chouette (`scripts/dessins/mascotte.py`).
 
 ## Mise en ligne
 
@@ -300,6 +300,10 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   Les grandes images (chapitres de « Mes histoires », vignettes d'« Écoute l'histoire », carte de l'aventure)
   sont dans `src/scenes`, et s'affichent avec `sceneImage()` de `src/data/scenes.js`.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
+- **Pirouette et ses habits** sont dessinés par Codex, en morceaux (`src/dessins/pirouette`) : corps, tête, ailes et bec
+  se superposent pour qu'elle cligne des yeux, parle et batte des ailes. `scripts/dessins/mascotte.py` découpe les
+  planches et décline les couleurs de plumes ; `src/data/tenues.js` dit où va chaque habit. Un nouvel habit s'ajoute à
+  la fin de sa liste dans `src/data/maison.js` : le choix de l'enfant est enregistré par numéro.
 - Les icônes des boutons sont les **Phosphor Icons** (licence MIT, https://phosphoricons.com).
 
 ### Vérifier le parcours tactile

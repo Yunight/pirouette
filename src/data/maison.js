@@ -6,27 +6,37 @@ export const featherColors = [
   option('Bleu', '', '#63a6ef', '#3579c9'),
   option('Menthe', '', '#48bd9d', '#258f7c'),
   option('Abricot', '', '#f29051', '#cb5d35'),
-  option('Neige', '', '#fff5e8', '#d2daf3'), option('Sapin', '', '#438d71', '#28674f'),
+  option('Neige', '', '#f1f1fc', '#b9c4ea'), option('Sapin', '', '#438d71', '#28674f'),
   option('Caramel', '', '#be8058', '#925435'), option('Prune', '', '#aa6dba', '#783e91'),
+]
+
+// Le bout des ailes et des aigrettes.
+export const tipColors = [
+  option('Turquoise', '', '#2ac5d8', '#1ba3b8'), option('Rose', '', '#ff86b3', '#e0618f'),
+  option('Doré', '', '#ffc83d', '#e8a020'), option('Vert pomme', '', '#8fd14f', '#6aad2f'),
+  option('Rouge', '', '#f4566a', '#cf3a4f'), option('Blanc', '', '#f1f1fc', '#c9d1ee'),
 ]
 
 export const hats = [
   option('Sans chapeau', '✕'), option('Couronne', '👑'), option('Bonnet', '🧢'),
   option('Magicien', '🪄'), option('Béret', '🎨'), option('Oreilles', '🐰'), option('Étoile', '⭐'),
   option('Bonnet de Noël', '🎅'), option('Bois de renne', '🦌'), option('Chapeau de lutin', '🎄'),
-  option('Cache-oreilles', '❄️'),
+  option('Cache-oreilles', '❄️'), option('Pirate', '🏴‍☠️'), option('Exploratrice', '🧭'),
+  option('Fleurs', '🌸'), option('Casquette', '🧢'), option('Diadème', '💎'), option('Cuisine', '🍳'),
 ]
 
 export const glasses = [
   option('Sans lunettes', '✕'), option('Rondes', '👓'), option('Cœurs', '💗'), option('Soleil', '🕶️'),
-  option('Étoilées', '🌟'), option('Givrées', '❄️'),
+  option('Étoilées', '🌟'), option('Givrées', '❄️'), option('Plongée', '🐠'), option('Aviateur', '✈️'),
+  option('Super-héros', '⭐'),
 ]
 
 export const collars = [
   option('Sans accessoire', '✕'), option('Nœud', '🎀'), option('Écharpe', '🧣'),
   option('Médaille', '🏅'), option('Fleur', '🌼'),
   option('Écharpe de Noël', '🧣'), option('Grelot', '🔔'), option('Nœud doré', '🎀'),
-  option('Flocon', '❄️'),
+  option('Flocon', '❄️'), option('Foulard', '🧣'), option('Jumelles', '🔭'), option('Perles', '📿'),
+  option('Collier de fleurs', '🌺'),
 ]
 
 export const walls = [
@@ -87,6 +97,10 @@ export const clothes = [
   option('Sans vêtement', '✕'), option('Pull de Noël', '🧶', '#bb344b', '#f5e1be'),
   option('Manteau de Noël', '🎅', '#d43847', '#fff1da'), option('Veste de lutin', '🎄', '#3e9067', '#ecc662'),
   option('Cape de neige', '❄️', '#9da9ee', '#dcf2ff'), option('Salopette', '👖', '#4571af', '#a5c7e9'),
+  option('Cape de roi', '👑', '#d7303a', '#ffe9d8'), option('Super-héros', '⭐', '#3f7df0', '#ffc42e'),
+  option('Robe de princesse', '👗', '#f55d92', '#ffc9d6'), option('Pirate', '🏴‍☠️', '#4a5fd0', '#ffe9d8'),
+  option('Astronaute', '🚀', '#f2effa', '#ff8c1f'), option('Exploratrice', '🧭', '#d6ad78', '#8a5a3c'),
+  option('Tutu', '🩰', '#4fd0c4', '#a8f0e8'),
 ]
 
 export const roomPresets = [
@@ -100,6 +114,13 @@ export const outfitPresets = [
   { ...option('Renne', '🦌'), values: { feathers: 7, hat: 8, glasses: 0, collar: 6, clothes: 1 } },
   { ...option('Lutin', '🎄'), values: { feathers: 1, hat: 9, glasses: 4, collar: 7, clothes: 3 } },
   { ...option('Hibou des neiges', '❄️'), values: { feathers: 5, hat: 10, glasses: 5, collar: 8, clothes: 4 } },
+  { ...option('Exploratrice', '🧭'), values: { feathers: 0, hat: 12, glasses: 0, collar: 10, clothes: 11 } },
+  { ...option('Super-héros', '⭐'), values: { feathers: 2, hat: 0, glasses: 8, collar: 0, clothes: 7 } },
+  { ...option('Pirate', '🏴‍☠️'), values: { feathers: 1, hat: 11, glasses: 0, collar: 0, clothes: 9 } },
+  { ...option('Astronaute', '🚀'), values: { feathers: 0, hat: 0, glasses: 7, collar: 0, clothes: 10 } },
+  { ...option('Reine', '👑'), values: { feathers: 0, hat: 1, glasses: 0, collar: 0, clothes: 6 } },
+  { ...option('Princesse', '👗'), values: { feathers: 1, hat: 15, glasses: 0, collar: 11, clothes: 8 } },
+  { ...option('Danseuse', '🩰'), values: { feathers: 8, hat: 13, glasses: 0, collar: 0, clothes: 12 } },
 ]
 
 export const MAX_DECORATIONS = 12

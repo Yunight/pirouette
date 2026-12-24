@@ -9,7 +9,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "tablette": "vite --host",
-    "icons": "node scripts/make-icons.mjs",
     "test": "vitest run"
   },
   "dependencies": {

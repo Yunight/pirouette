@@ -79,7 +79,7 @@ with sync_playwright() as pw:
 
     p.set_viewport_size(dict(width=768,height=1024))
     route("",".home")
-    expect(p.locator('.home .mascot path[fill="#cf384d"]')).to_have_count(1)
+    expect(p.locator('.home .mascot image[href*="habit-2"]')).to_have_count(1)
     open_parents(p)
     p.locator("[data-sheet]").wait_for()
     p.evaluate("window.print=()=>{}")

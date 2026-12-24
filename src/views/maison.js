@@ -6,8 +6,9 @@ import { sfx } from '../lib/sound.js'
 import {
   beds, bedroomDecorations, clothes, collars, decorations, decorationOrder, decorationPosition,
   featherColors, floors, glasses, hats, MAX_DECORATIONS, optionIndex, outfitPresets, roomPresets,
-  rugs, skies, walls,
+  rugs, skies, tipColors, walls,
 } from '../data/maison.js'
+import { piece } from '../data/tenues.js'
 import './maison.css'
 
 const categories = {
@@ -21,12 +22,13 @@ const categories = {
     { key: 'objects', name: 'Objets', icon: '🧸', options: decorations },
   ],
   owl: [
-    { key: 'outfitPreset', name: 'Tenues', icon: '✨', options: outfitPresets, preset: true },
-    { key: 'feathers', name: 'Plumes', icon: '🪶', options: featherColors },
-    { key: 'hat', name: 'Chapeaux', icon: '👑', options: hats },
-    { key: 'clothes', name: 'Vêtements', icon: '🧶', options: clothes },
-    { key: 'glasses', name: 'Lunettes', icon: '👓', options: glasses },
-    { key: 'collar', name: 'Accessoires', icon: '🎀', options: collars },
+    { key: 'outfitPreset', name: 'Tenues', icon: '✨', options: outfitPresets, preset: true, art: 'habit' },
+    { key: 'feathers', name: 'Plumes', icon: '🪶', options: featherColors,
+      more: { key: 'tips', name: 'Bout des ailes', options: tipColors } },
+    { key: 'hat', name: 'Chapeaux', icon: '👑', options: hats, art: 'chapeau' },
+    { key: 'clothes', name: 'Vêtements', icon: '🧶', options: clothes, art: 'habit' },
+    { key: 'glasses', name: 'Lunettes', icon: '👓', options: glasses, art: 'lunettes' },
+    { key: 'collar', name: 'Accessoires', icon: '🎀', options: collars, art: 'cou' },
   ],
 }
 
@@ -105,7 +107,7 @@ export function renderHouse(app) {
   }
 
   function renderControls() {
-    const { name, options, preset } = currentCategory()
+    const { name, options, preset, art, more } = currentCategory()
     const current = mode === 'room' ? bedroom : outfit
     const objects = categoryKey === 'objects'
     const active = preset
@@ -128,12 +130,18 @@ export function renderHouse(app) {
         <h2>${name}</h2>
         <div class="house-swatches${preset ? ' house-presets' : ''}" data-section="${mode}">
           ${order.map((index) => {
-            const { name, icon, color, accent } = options[index]
+            const { name, icon, color, accent, values } = options[index]
+            // Un habit se choisit en image ; une tenue montre son vêtement.
+            const drawing = art && (values ? values.clothes : index)
             return `<button type="button" data-option="${index}"
             ${objects ? (bedroom.objects.length >= MAX_DECORATIONS ? 'disabled' : '') : `aria-pressed="${index === active}"`}>
-            <span class="house-swatch" aria-hidden="true"${color ? ` style="--sample:${color};--sample-accent:${accent}"` : ''}>${icon}</span>
+            <span class="house-swatch${drawing ? ' is-drawn' : ''}" aria-hidden="true"${color && !drawing ? ` style="--sample:${color};--sample-accent:${accent}"` : ''}>${drawing ? `<img src="${piece(`${art}-${drawing}`)}" alt="" />` : icon}</span>
             <span>${name}</span></button>`
           }).join('')}
+          ${more ? `<h3>${more.name}</h3>${more.options.map(({ name, color, accent }, index) => `<button type="button" data-more="${index}"
+            aria-pressed="${index === optionIndex(more.options, current[more.key])}">
+            <span class="house-swatch" aria-hidden="true" style="--sample:${color};--sample-accent:${accent}"></span>
+            <span>${name}</span></button>`).join('')}` : ''}
         </div>
         ${objects && bedroom.objects.length >= MAX_DECORATIONS ? '<p>La chambre est pleine. Enlève un objet pour en ajouter un autre.</p>' : ''}
       </div>`
@@ -157,6 +165,11 @@ export function renderHouse(app) {
 
   function saveBedroom() {
     store.updateSettings({ bedroom })
+  }
+
+  function saveOutfit() {
+    const { hat, ...owl } = outfit
+    store.updateSettings({ hat, owl })
   }
 
   function moveObject(index, position) {
@@ -194,6 +207,15 @@ export function renderHouse(app) {
       selected = -1
       moving = false
       paint(`[data-category="${categoryKey}"]`)
+    } else if (button?.dataset.more !== undefined) {
+      const { key, options } = currentCategory().more
+      const index = Number(button.dataset.more)
+      outfit = { ...outfit, [key]: index }
+      saveOutfit()
+      paint(`[data-more="${index}"]`)
+      mascot.mood('happy', 620)
+      status.textContent = options[index].name
+      sfx.tap()
     } else if (button?.dataset.option !== undefined) {
       const index = Number(button.dataset.option)
       const { name, values } = currentCategory().options[index]
@@ -212,8 +234,7 @@ export function renderHouse(app) {
         saveBedroom()
       } else if (mode === 'owl') {
         outfit = { ...outfit, ...change }
-        const { hat, ...owl } = outfit
-        store.updateSettings({ hat, owl })
+        saveOutfit()
       } else {
         bedroom = { ...bedroom, ...change }
         saveBedroom()
