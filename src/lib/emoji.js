@@ -1,5 +1,6 @@
 // Les émojis dessinés : les dessins de Pirouette (src/dessins), et Fluent Emoji (Microsoft, licence MIT,
-// version « plate ») pour ceux qui n'en ont pas encore. La même image sur un iPad, une tablette Android ou un ordinateur, et jamais de carré vide sur une vieille tablette.
+// version « plate ») pour ceux qui n'en ont pas (flèches, ronds de couleur…). La même image sur un iPad,
+// une tablette Android ou un ordinateur, et jamais de carré vide sur une vieille tablette.
 // Les jeux écrivent leurs émojis comme du texte ; dès qu'un émoji arrive à l'écran, il est remplacé par
 // son dessin (avant que l'écran ne s'affiche : on ne le voit pas changer). La voix lit toujours le texte.
 // Les dessins viennent de scripts/emoji-plugin.mjs : seuls ceux des émojis de l'appli y sont. Ils arrivent
