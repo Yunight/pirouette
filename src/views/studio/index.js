@@ -6,6 +6,8 @@ import { renderPuzzle } from './puzzle.js'
 import { renderMemory } from './memory.js'
 import { renderDots } from './relie-points.js'
 import { renderDrawing } from './dessin.js'
+import { renderDecor } from './decor.js'
+import { renderPiano } from './piano.js'
 import { renderZhDiscovery } from './zh-decouverte.js'
 
 export const STUDIO_VIEWS = {
@@ -17,6 +19,9 @@ export const STUDIO_VIEWS = {
   memory: renderMemory,
   'relie-points': renderDots,
   dessin: renderDrawing,
+  rosace: renderDrawing,
+  decor: renderDecor,
+  piano: renderPiano,
   'zh-nombres': renderZhDiscovery,
   'zh-couleurs': renderZhDiscovery,
 }

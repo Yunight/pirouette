@@ -1,29 +1,7 @@
 // Découvrir le monde en grande section (programme de 2026) : les mois, l'eau et les matières,
 // le corps des animaux, les lieux de la ville et la prudence.
-import { game, named, opened, sequence } from './kit.js'
+import { game, named, sequence, topic } from './kit.js'
 import { pick, rand, sample } from '../../lib/utils.js'
-
-/**
- * Un jeu de questions sur un thème. sets : { nom: { prompt, answers: [[dessin, nom]], items: [[dessin, phrase, n° de la réponse]] } }.
- * plan : pour chaque niveau, les thèmes ouverts et le nombre de réponses proposées.
- */
-const topic = (sets, plan) => (l) => {
-  const [open, count] = plan[l - 1]
-  const id = pick(open)
-  const { prompt, answers, items } = sets[id]
-  const [icon, text, n] = pick(open.length > 1 ? items : opened(items, l))
-  const written = `${prompt} <b>${text[0].toUpperCase()}${text.slice(1)}</b>`
-  return named({
-    key: id + ' ' + text,
-    prompt: written,
-    reveal: written,
-    spoken: `${prompt} | ${text}`,
-    image: icon,
-    good: answers[n],
-    bads: answers,
-    count: Math.min(count, answers.length),
-  })
-}
 
 // ——— L'eau et les matières ———
 const WATER = {

@@ -12,13 +12,15 @@ const nouns = BASKET_OBJECTS.flatMap((o) => [o.s, o.p])
 /** Ce que les jeux d'un monde disent pendant une question, quand l'enfant touche ou se trompe. */
 const DURING = {
   lettres: ['Encore !', 'Écoute encore', 'Cherche le son', 'Tu as choisi', 'Cherche', 'Pars du point vert et suis la ligne.', 'Suis le chemin', 'Suis les pointillés', 'À toi, sans modèle'],
-  monde: ['Tu as choisi', 'Cherche'],
+  monde: ['Tu as choisi', 'Cherche', 'Ici, c’est', 'Cherche ce qui finit le plus vite.'],
   logique: [
+    'Ce dessin est déjà dans la ligne, la colonne ou le carré.',
     'Regarde les couleurs qui s’allument.', 'On réécoute depuis le début.', 'Essaie un autre panier.', 'Tu as trouvé',
     'Compare les deux dessins à la même place.', 'Cherche la même forme dans le même sens.', 'Compare la hauteur de chaque tour.',
     'Touche ▶ pour faire avancer le robot.', 'Essaie une flèche qui va vers l’étoile.', 'Enlève une flèche ou change le chemin.', 'Regarde cette case.',
   ],
   nombres: [
+    'Cherche le plus grand de ceux qui restent.', 'Cherche le plus petit de ceux qui restent.',
     ...Array.from({ length: 31 }, (_, n) => `${n}`), ...nouns, 'une', 'zéro',
     'Il en manque.', 'Il y en a trop.', 'Compte les euros.', 'Vérifie les', 'Regarde cette case.',
     'Le panier est vide !', 'Mets', 'Tu as mis', "C'est trop !", 'Il en faut', 'Enlèves-en.', 'Ajoutes-en !', 'Il n’en reste plus !',
@@ -31,7 +33,8 @@ const DURING = {
     'Attention, la taille peut tromper !', 'Pose-les sur la balance.', 'Ce n’est pas celle-là.', 'Pèse-les sur la balance pour voir !',
     'Ce n’est pas la plus légère.', 'Pèse-les pour voir !', 'Pas encore celle-là !', 'Pèse-la avec les autres.',
   ],
-  montessori: ['Encore un petit bout !', 'Remplis bien tout le gris.', 'Oups !', 'Reste bien sur la lettre.', 'On recommence !'],
+  montessori: ['Encore un petit bout !', 'Remplis bien tout le gris.', 'Oups !', 'Reste bien sur la lettre.', 'On recommence !', 'Cherche la plus foncée de celles qui restent.', 'Cherche la plus claire de celles qui restent.'],
+  singapour: ['Il en manque.', 'Il y en a trop.'],
   cuisenaire: ['Pas encore celle-là !', 'Cherche la plus longue de celles qui restent.', 'Cherche la plus courte de celles qui restent.'],
 }
 

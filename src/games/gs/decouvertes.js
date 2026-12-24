@@ -91,9 +91,13 @@ const sounds = [
   ['🥁', 'tambour', [110, 110, 110, 110]],
   ['🐦', 'chant d’oiseau', [1700, 2200, 1900, 2400]],
   ['📞', 'téléphone', [880, 880, 0, 880, 880]],
+  ['🔔', 'cloche', [523, 0, 523, 0, 523]],
+  ['⏰', 'réveil', [1320, 0, 1320, 0, 1320]],
+  ['🚀', 'fusée', [150, 190, 250, 330, 440, 600, 850]],
+  ['🤖', 'robot', [300, 520, 240, 610, 280]],
 ]
 function loto(l) {
-  const pool = sounds.slice(0, Math.min(5, 2 + Math.floor(l / 2)))
+  const pool = sounds.slice(0, Math.min(9, 4 + Math.ceil(l / 2)))
   const [emoji, name, notes] = pick(pool)
   const q = quiz(
     emoji,

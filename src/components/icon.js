@@ -27,6 +27,9 @@ const ICONS = {
   chat: 'icon-[ph--chat-circle-dots-fill]',
   tablet: 'icon-[ph--device-tablet-fill]',
   palette: 'icon-[ph--palette-fill]',
+  plus: 'icon-[ph--plus-bold]',
+  minus: 'icon-[ph--minus-bold]',
+  flip: 'icon-[ph--arrows-left-right-bold]',
   lantern: 'icon-[ph--lamp-pendant-fill]',
 }
 

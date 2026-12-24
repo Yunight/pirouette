@@ -1,0 +1,52 @@
+/* La rosace, le décor et le piano de l'atelier. */
+
+/* La rosace : un petit repère au centre, sous le doigt mais jamais dans le dessin. */
+.paper-rosette::after { content: ''; position: absolute; left: 50%; top: 50%; width: 1.2rem; height: 1.2rem; border: 4px solid #cbbcf2; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+
+/* ---------- Mon décor ---------- */
+.decor { container-type: size; user-select: none; }
+.decor > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.decor-item { position: absolute; translate: -50% -50%; display: grid; place-items: center; min-width: 46px; min-height: 46px; font-size: calc(min(15cqw, 24cqh) * var(--s, 1)); line-height: 1; cursor: grab; touch-action: none; }
+.decor-item i { display: block; font-style: normal; pointer-events: none; }
+.decor-item.is-flipped i { transform: scaleX(-1); }
+.decor-item.is-picked { outline: 4px dashed #fff; outline-offset: 2px; border-radius: 1rem; }
+.palette.decor-tools { grid-template-columns: minmax(0, 1fr); width: 11.4rem; gap: .8rem; }
+.decor-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.decor-tools .stamp-btn { width: 100%; height: 3.4rem; font-size: 2.2rem; color: var(--color-secondary); }
+.decor-tools .decor-change .ico { font-size: 1.6rem; }
+.decor-tools .tool-row { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+.decor-tools .stamp-btn:disabled { opacity: .35; }
+@media (orientation: portrait) {
+  .palette.decor-tools { width: min(100%, 34rem); margin-inline: auto; grid-template-columns: 1fr 1fr; }
+  .decor-tools > .decor-items { grid-column: 1 / -1; order: -1; grid-template-columns: repeat(6, 1fr); }
+  .decor-tools > .tool-row { grid-column: auto; }
+}
+
+/* ---------- Mon piano ---------- */
+.piano-screen { height: 100dvh; }
+.piano-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem 1.6rem; }
+.piano-tools .stamp-btn { width: 3.6rem; height: 3.6rem; font-size: 2.2rem; }
+.piano-tools .song-btn { display: flex; align-items: center; justify-content: center; gap: .15rem; width: 5rem; }
+.song-btn .ico { font-size: 1.3rem; color: var(--color-secondary); }
+.piano-song { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; min-height: 2.6rem; }
+.piano-song i { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--c); border: 3px solid #fff; }
+.piano-song .is-done { opacity: .25; }
+.piano-song .is-next { width: 2.3rem; height: 2.3rem; box-shadow: 0 3px 0 rgb(59 42 74 / .2); }
+.piano { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.25rem, .9vw, .7rem); align-items: start; max-height: 34rem; }
+.piano-key { height: var(--h); display: flex; align-items: end; justify-content: center; padding-bottom: 1rem; border-radius: .9rem .9rem 1.8rem 1.8rem; background: var(--c); color: #fff; font-size: clamp(1.1rem, 3vw, 2rem); font-weight: 700; text-shadow: 0 2px 0 rgb(59 42 74 / .45); box-shadow: inset 0 -10px 0 rgb(0 0 0 / .14), 0 6px 0 rgb(59 42 74 / .14); touch-action: none; cursor: pointer; }
+.piano-key.is-played { animation: piano-press .25s ease-out; }
+.piano-key.is-next { outline: 6px solid #3b2a4a; outline-offset: -2px; }
+.piano-key.is-next::before { content: ''; align-self: start; position: absolute; width: 1.6rem; height: 1.6rem; margin-top: 1rem; border-radius: 50%; background: #fff; }
+@keyframes piano-press { 0% { transform: translateY(8px); } 100% { transform: none; } }
+@media (max-height: 480px) {
+  .piano-tools { gap: .4rem 1rem; }
+  .piano-tools .stamp-btn { width: 46px; height: 46px; }
+  .piano-tools .song-btn { width: 4.4rem; }
+  .piano-song { min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .palette.decor-tools { width: 21rem; gap: .4rem; }
+  .decor-tools > .decor-items { grid-template-columns: repeat(6, 1fr); }
+  .decor-tools > .tool-row { grid-template-columns: repeat(4, 1fr); }
+  .decor-tools .stamp-btn { height: 46px; font-size: 1.7rem; }
+}

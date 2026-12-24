@@ -3,11 +3,13 @@ import { gamesOf } from '../src/games/index.js'
 
 const games = gamesOf('anglais')
 
-it('propose les quatre thèmes anglais depuis le registre', () => {
-  expect(games.map((game) => game.id)).toEqual(['en-animaux', 'en-fruits', 'en-couleurs', 'en-nombres'])
+it('propose les thèmes anglais depuis le registre', () => {
+  expect(games.map((game) => game.id)).toEqual([
+    'en-animaux', 'en-fruits', 'en-couleurs', 'en-nombres', 'en-corps', 'en-vetements', 'en-maison', 'en-repas', 'en-transports', 'en-nature', 'en-actions', 'en-combien',
+  ])
 })
 
-for (const game of games) {
+for (const game of games.filter((g) => g.id !== 'en-combien')) {
   it(`${game.title} · relie dix mots aux mêmes images dans les phrases`, () => {
     const meanings = new Map()
     for (const level of [8, 9, 10]) {
@@ -32,3 +34,19 @@ for (const game of games) {
     expect(meanings.size).toBe(10)
   })
 }
+
+it('combien ? · les images montrent le bon nombre, et une seule réponse convient', () => {
+  const words = ['', 'one', 'two', 'three', 'four', 'five', 'six']
+  const game = games.find((g) => g.id === 'en-combien')
+  for (let level = 1; level <= 10; level++) {
+    for (let i = 0; i < 60; i++) {
+      const q = game.makeQuestion(level, { recent: [] })
+      const [n] = q.answer.split(' ')
+      expect(q.en).toContain(words[n])
+      expect(q.en).toMatch(n > 1 ? /s\b/ : /[^s]\.?$/)
+      const target = q.choices.find((c) => c.value === q.answer)
+      expect([...target.label]).toHaveLength(Number(n))
+      expect(new Set(q.choices.map((c) => c.label)).size).toBe(q.choices.length)
+    }
+  }
+})

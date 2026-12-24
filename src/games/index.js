@@ -9,6 +9,9 @@ import cahier from './gs/cahier.js'
 import langage from './gs/langage.js'
 import mots from './gs/mots.js'
 import explorer from './gs/explorer.js'
+import decouvrir from './gs/decouvrir.js'
+import ecoute from './gs/ecoute.js'
+import observer from './gs/observer.js'
 // Registre des jeux. Pour ajouter un jeu : créer un fichier qui exporte
 // { id, world, title, icon, tile, levels, levelInfo, skill, intro, makeQuestion(level, ctx) }
 // puis l'ajouter à la liste ci-dessous. world : une clé de WORLDS ; levelInfo : une ligne par niveau.
@@ -36,6 +39,13 @@ import suites from './nombres/suites.js'
 import cadreDix from './singapour/cadre-dix.js'
 import liensNombres from './singapour/liens-nombres.js'
 import barres from './singapour/barres.js'
+import boulier from './singapour/boulier.js'
+import nuances from './montessori/nuances.js'
+import labyrinthe from './kumon/labyrinthe.js'
+import fois from './cuisenaire/fois.js'
+import pairs from './numicon/pairs.js'
+import laboratoire from './freinet/laboratoire.js'
+import mystere from './mhm/mystere.js'
 import lettresRugueuses from './montessori/lettres-rugueuses.js'
 import barresNumeriques from './montessori/barres-numeriques.js'
 import perles from './montessori/perles.js'
@@ -166,6 +176,27 @@ const ATELIER = [
     tile: 'tile-coral',
     skill: 'Dessiner librement avec le doigt, des couleurs et des tampons.',
   }),
+  studio('atelier', {
+    id: 'rosace',
+    title: 'La rosace magique',
+    icon: '❄️',
+    tile: 'tile-violet',
+    skill: 'Dessiner en symétrie : chaque trait se répète tout autour du centre.',
+  }),
+  studio('atelier', {
+    id: 'decor',
+    title: 'Mon décor',
+    icon: '🏞️',
+    tile: 'tile-mint',
+    skill: 'Composer une scène en plaçant des personnages et des objets, puis la raconter.',
+  }),
+  studio('atelier', {
+    id: 'piano',
+    title: 'Mon piano',
+    icon: '🎹',
+    tile: 'tile-sky',
+    skill: 'Inventer une musique, ou suivre les couleurs pour jouer un air connu.',
+  }),
 ]
 
 const CHINOIS = [
@@ -202,6 +233,7 @@ export const GAMES = [
   ...decouvertes,
   ...monde,
   ...explorer,
+  ...decouvrir,
   ...mandarin,
   ...maths,
   ...phrases,
@@ -210,15 +242,17 @@ export const GAMES = [
   ...cahier,
   ...langage,
   ...mots,
+  ...ecoute,
+  ...observer,
   trouveLettre, jumelles, premierSon, lettreCachee, syllabes, abecedaire,
   compter, panier, comparer, train, additions, soustractions, paquets, partage, problemes, formes, solides, suites, fileNombres,
-  cadreDix, liensNombres, barres,
-  lettresRugueuses, barresNumeriques, perles,
-  kumonPlus, kumonMoins, tableauNombres,
-  reglettes, trainsReglettes, escalier,
-  plaques, plaquesEnsemble, sacAToucher,
-  imprimerie, balance, histoire,
-  nombreDuJour, doigts, piste,
+  cadreDix, liensNombres, barres, boulier,
+  lettresRugueuses, barresNumeriques, perles, nuances,
+  kumonPlus, kumonMoins, tableauNombres, labyrinthe,
+  reglettes, trainsReglettes, escalier, fois,
+  plaques, plaquesEnsemble, sacAToucher, pairs,
+  imprimerie, balance, histoire, laboratoire,
+  nombreDuJour, doigts, piste, mystere,
   ...ATELIER,
   ...CHINOIS,
   ...anglais,

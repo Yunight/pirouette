@@ -39,6 +39,8 @@ const FRAGMENTS = [
   'le renard', 'le panda', 'le lapin', 'le tigre', 'le lion', 'la grenouille', 'le koala', 'le pingouin', 'la licorne', 'le chien', 'le chat', 'le dinosaure',
   "l'orange",
   'Bravo ! Tu sais compter jusqu’à', 'en chinois !', 'En chinois, bonjour se dit',
+  // Les paysages de « Mon décor » et les airs de « Mon piano ».
+  'La campagne.', 'La mer.', 'L’espace.', 'La montagne.', 'Au clair de la lune.', 'Frère Jacques.', 'Ah ! vous dirai-je, maman.',
 ]
 
 const parts = (texts) => texts.map((text) => text.split('|').map(cleanForSpeech))

@@ -71,6 +71,12 @@ export const sfx = {
     notes.forEach((f,i)=>{ if(f) tone(f,i*.23,.21,{type:f<200?"triangle":"sine",gain:.14,slide:f>1400?f*1.3:0}) })
     return true
   },
+  /** Une note du piano : le timbre de base, et parfois un second son plus aigu qui le colore. */
+  note(freq, { type = 'triangle', long = 0.7, over = 0, gain = 0.2 } = {}) {
+    if (!on()) return
+    tone(freq, 0, long, { type, gain })
+    if (over) tone(freq * over, 0, long * 0.6, { type: 'sine', gain: gain * 0.35 })
+  },
   tap() {
     if (on()) tone(700, 0, 0.07, { type: 'sine', gain: 0.1 })
   },
