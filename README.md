@@ -418,5 +418,8 @@ du modèle, que les barres sont entières et que les dessins d'anglais remplisse
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.
 
+`python tests/images.py`, dans les mêmes conditions, vérifie que les images sont prêtes avant l'écran qui les
+montre (`src/lib/preload.js` les charge pendant l'écran « Jouer », l'accueil d'abord).
+
 `python tests/telechargement.py`, après `npm run build` (il sert `dist/` lui-même, au ralenti), vérifie la barre
 de téléchargement : elle avance jusqu'au bout pendant qu'on joue, et ne revient pas quand tout est gardé.

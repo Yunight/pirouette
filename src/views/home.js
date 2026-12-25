@@ -44,6 +44,9 @@ const HOME_WORLDS = [
   WORLDS.monde,
 ]
 
+// Les émojis de l'accueil, dont les dessins sont chargés les premiers (src/main.js).
+export const HOME_EMOJI = [...HOME_WORLDS.flatMap((w) => w.cubes), '⭐', '🏆', '🎉', '✅', '📒', '🏡', '🗺️', '💜']
+
 /** Un des trois jeux de la mission : une pastille. Celui à faire maintenant est entouré. */
 const missionGame = ({ game, done }, next) => `
   <a href="#/jeu/${game.id}" class="mission-game ${game.tile} ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}" aria-label="${game.title}${done ? ', terminé' : ''}">

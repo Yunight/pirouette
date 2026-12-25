@@ -51,11 +51,13 @@ async function alreadyKept() {
 
 // Les fichiers de assets/ portent une empreinte dans leur nom : même nom, même contenu. Une mise à jour
 // reprend ceux que la tablette a déjà, et ne télécharge que les nouveaux.
-// cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page rangée
-// avec les nouveaux scripts donnerait un écran blanc sans internet.
+// Pour les autres, cache: 'reload' : jamais la copie que le navigateur garde 10 minutes. Une vieille page
+// rangée avec les nouveaux scripts donnerait un écran blanc sans internet. Un fichier à empreinte, lui, est
+// toujours bon : l'image que la page vient de charger n'est pas téléchargée une deuxième fois.
 async function keep(cache, file) {
-  const had = file.startsWith('assets/') && (await caches.match(file, { ignoreVary: true }))
-  const res = had || (await fetch(new Request(file, { cache: 'reload' })))
+  const stamped = file.startsWith('assets/')
+  const had = stamped && (await caches.match(file, { ignoreVary: true }))
+  const res = had || (await fetch(new Request(file, { cache: stamped ? 'default' : 'reload' })))
   if (!res.ok) throw new Error(file + ' : ' + res.status)
   await cache.put(file, res)
 }
@@ -183,8 +185,11 @@ self.addEventListener('fetch', (event) => {
     )
     return
   }
-  // Le reste (scripts, polices, icônes) : la copie gardée, sinon le réseau.
-  event.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)))
+  // Le reste (images, scripts, polices) : la copie gardée, sinon le réseau. On cherche dans la seule copie de
+  // l'appli, et par adresse exacte : avec ignoreSearch, le navigateur relit ses centaines de fichiers un par un
+  // pour chaque image demandée.
+  const where = { cacheName: CACHE, ignoreVary: true, ignoreSearch: url.search !== '' }
+  event.respondWith(caches.match(req, where).then((hit) => hit || fetch(req)))
 })
 `
 

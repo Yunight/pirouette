@@ -18,6 +18,11 @@ const isEmoji = (e) => e.includes('\uFE0F') || e.includes('\u200D') || /^\p{Emoj
 const keyOf = (e) => e.replace(/\uFE0F/g, '')
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+/** Les adresses des dessins de Pirouette pour ces émojis, ou pour tous ceux de l'appli. */
+export function drawingUrls(emojis = Object.keys(DRAWINGS ?? {})) {
+  return emojis.map((e) => DRAWINGS?.[keyOf(e)]).filter((d) => typeof d === 'string')
+}
+
 let uid = 0
 
 /** Le dessin d'un émoji : [viewBox, contenu SVG] (les id internes sont rendus uniques), ou null. */
