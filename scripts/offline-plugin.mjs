@@ -200,7 +200,8 @@ export function offline({ publicDir = 'public' } = {}) {
     enforce: 'post',
     generateBundle(_, bundle) {
       const built = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'index.html')
-      const pub = readdirSync(publicDir).filter((f) => f !== 'sw.js')
+      // Sans les dossiers : les images d'ouverture (demarrage/) sont gardées par iOS lui-même, et pèsent 4 Mo.
+      const pub = readdirSync(publicDir, { withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js').map((f) => f.name)
       const sizes = Object.fromEntries([
         ...pub.map((f) => [f, statSync(join(publicDir, f)).size]),
         ...built.map((f) => [f, Buffer.byteLength(bundle[f].code ?? bundle[f].source ?? '')]),
