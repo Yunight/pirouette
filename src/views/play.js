@@ -18,7 +18,7 @@ import { bindMascot, mascotSvg } from '../components/mascot.js'
 import { backButton, isAdvanced, levelName, restartAnim } from '../components/ui.js'
 import { bindFavorites, favoriteButton } from '../components/favorite.js'
 import { icon } from '../components/icon.js'
-import { giftButton, openGift, stickerSurprise, surprise } from '../components/gift.js'
+import { giftButton, openGift, stickerLine, stickerSurprise, surprise } from '../components/gift.js'
 import { landscape } from '../components/landscape.js'
 import { pokemonImage } from '../components/pokemon.js'
 import { fillReserve } from '../lib/pokemon-cache.js'
@@ -353,10 +353,8 @@ export function renderPlay(app, id) {
     const stars = round.firstTry
     const change = store.finishRound(id, stars, TOTAL, game.levels, round.assisted)
     const levelUp = change > 0 ? store.game(id).level : 0
-    const sticker = store.awardSticker()
-    if (!sticker) store.addStars(3)
-    // Un Pokémon seulement pour un sans-faute : toutes les réponses justes du premier coup.
-    const pokemon = stars === TOTAL ? store.awardPokemon() : null
+    // Un sans-faute : toutes les réponses justes du premier coup.
+    const { sticker, pokemon } = store.awardPrize(stars === TOTAL)
     if (pokemon) fillReserve(store.state.pokemon)
     // Une première partie réussie : encore une, et le niveau monte.
     const almost = !store.practice && change === 0 && store.game(id).streak === 1 && store.game(id).level < game.levels
@@ -399,10 +397,13 @@ export function renderPlay(app, id) {
             ${levelUp ? `<div class="level-up pop-in">🚀 ${levelName(levelUp)} débloqué !</div>` : almost ? `<p class="reward-text">🌱 Encore une partie comme ça, et tu montes !</p>` : ''}
           </div>
           <div class="reward-prizes">
-            <div data-sticker-zone class="min-h-40 grid place-items-center">
-              ${sticker ? giftButton() : '<p class="reveal-name">🏆 Tu as tous les autocollants ! +3 étoiles</p>'}
-            </div>
-            ${pokemon ? `<div data-pokemon-zone class="min-h-40 grid place-items-center">${giftButton(true)}</div>` : ''}
+            ${
+              pokemon
+                ? `<div data-pokemon-zone class="min-h-40 grid place-items-center">${giftButton(true)}</div>`
+                : `<div data-sticker-zone class="min-h-40 grid place-items-center">
+                    ${sticker ? giftButton() : '<p class="reveal-name">🏆 Tu as tous les autocollants ! +3 étoiles</p>'}
+                  </div>`
+            }
           </div>
           <div class="reward-actions">
             ${chapter?'<a class="btn btn-primary" href="#/histoires">📖 La suite</a>':''}
@@ -451,7 +452,7 @@ export function renderPlay(app, id) {
       '[data-pochette]',
       '[data-sticker-zone]',
       () => stickerSurprise(sticker),
-      sticker && `Tu as gagné ${sticker.n} ! Il va dans ton album.`,
+      sticker && stickerLine(sticker),
     )
     prize(
       '[data-pokeball]',

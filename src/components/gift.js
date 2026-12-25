@@ -1,6 +1,7 @@
 // La pochette surprise : un vrai coffret dessiné, dont le couvercle s'envole quand l'enfant le touche.
 import { calm, gesture } from '../lib/animation.js'
 import { sfx } from '../lib/sound.js'
+import { store } from '../lib/store.js'
 import { icon } from './icon.js'
 import { sleep } from '../lib/utils.js'
 
@@ -68,4 +69,8 @@ export const surprise = (picture, name, href, action) => `
   </div>`
 
 export const stickerSurprise = (sticker) =>
-  surprise(`<span class="sticker-big">${sticker.e}</span>`, 'Nouvel autocollant !', '#/album', `${icon('sticker')} Voir mon album`)
+  surprise(`<span class="sticker-big">${sticker.e}</span>`, 'Nouvel autocollant !', `#/album/${sticker.id}`, `${icon('sticker')} Voir mon album`)
+
+/** Ce que dit Pirouette quand l'autocollant sort du coffret ; le dernier de l'album ouvre la chasse aux Pokémon. */
+export const stickerLine = (sticker) =>
+  `Tu as gagné ${sticker.n} ! ${store.stickersDone ? 'Ton album est complet ! Maintenant, fais un sans faute pour gagner un Pokémon !' : 'Il va dans ton album.'}`

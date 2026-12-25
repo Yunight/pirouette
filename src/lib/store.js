@@ -13,7 +13,7 @@ const defaults = () => ({
   profile: { name: '', avatar: '🦊', skipped: false },
   stars: 0,
   stickers: [],
-  pokemon: [], // numéros des Pokémon gagnés (un par sans-faute)
+  pokemon: [], // numéros des Pokémon gagnés (un par sans-faute, une fois l'album d'autocollants complet)
   games: {},
   coloring: {}, // coloriages en cours : { dessin: { zone: couleur } }
   studioDone: 0, // activités de l'atelier terminées (une pochette surprise toutes les 3)
@@ -163,7 +163,23 @@ export const store = {
     return s
   },
 
-  /** Un sans-faute : un nouveau Pokémon (null s'ils sont déjà tous dans l'album). */
+  /** L'album d'autocollants est-il complet ? C'est seulement après qu'on gagne des Pokémon. */
+  get stickersDone() {
+    return STICKERS.every((s) => state.stickers.includes(s.id))
+  },
+
+  /**
+   * La surprise de fin de partie, jamais deux à la fois : un autocollant tant qu'il en manque un,
+   * ensuite un Pokémon pour chaque sans-faute, sinon trois étoiles de plus.
+   */
+  awardPrize(perfect) {
+    const sticker = this.awardSticker()
+    const pokemon = !sticker && perfect ? this.awardPokemon() : null
+    if (!sticker && !pokemon) this.addStars(3)
+    return { sticker, pokemon }
+  },
+
+  /** Un nouveau Pokémon (null s'ils sont déjà tous dans l'album). */
   awardPokemon() {
     const p = nextPokemon(state.pokemon, pick, readyImages)
     if (!p) return null

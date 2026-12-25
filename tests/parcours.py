@@ -75,7 +75,8 @@ with sync_playwright() as pw:
     game = saved["games"]["comparer"]
     # Une partie réussie ne suffit pas pour monter : il en faut deux de suite.
     assert game["rounds"] == 1 and game["level"] == 1 and game["streak"] == 1 and saved["stars"] == 5
-    assert len(saved["stickers"]) == len(saved["pokemon"]) == 1
+    # Jamais les deux à la fois : les Pokémon attendent que l'album d'autocollants soit complet.
+    assert len(saved["stickers"]) == 1 and saved["pokemon"] == []
     assert not errors, errors
     page.goto(URL + "#/")
     page.locator("[data-start]").tap()

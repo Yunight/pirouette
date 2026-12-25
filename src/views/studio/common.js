@@ -9,7 +9,7 @@ import { vignette } from '../../data/vignettes.js'
 import { menuOf } from '../../games/index.js'
 import { bindFavorites, favoriteButton } from '../../components/favorite.js'
 import { backButton, levelName } from '../../components/ui.js'
-import { giftButton, openGift, stickerSurprise } from '../../components/gift.js'
+import { giftButton, openGift, stickerLine, stickerSurprise } from '../../components/gift.js'
 import { icon } from '../../components/icon.js'
 import { landscape } from '../../components/landscape.js'
 
@@ -128,7 +128,7 @@ export function showDone(app, game, life, { stars = 1, title = 'Bravo !', text =
       zone.innerHTML = stickerSurprise(sticker)
       burst(zone)
       mascot.mood('happy')
-      say(`Tu as gagné ${sticker.n} ! Il va dans ton album.`)
+      say(stickerLine(sticker))
     },
     { once: true },
   )

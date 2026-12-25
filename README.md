@@ -186,8 +186,9 @@ de l'appareil et qu'il n'a pas de voix anglaise, Pirouette donne un indice en fr
 ## Comment ça marche
 
 - Une partie = **5 questions**. Une étoile pour chaque réponse trouvée du premier coup,
-  et **un autocollant** à chaque partie terminée (40 à collectionner).
-- **Un Pokémon** à chaque sans-faute (les 5 étoiles) : les 251 des générations 1 et 2,
+  et **un autocollant** à chaque partie terminée (240 à collectionner, en 12 pages de 20).
+- **Un Pokémon** à chaque sans-faute (les 5 étoiles), une fois tous les autocollants gagnés :
+  jamais un autocollant et un Pokémon dans la même partie. Il y a les 251 des générations 1 et 2,
   la génération 1 d'abord. Dans l'album, on touche un Pokémon pour entendre son nom.
   Les noms français viennent de [PokéAPI](https://pokeapi.co) (`node scripts/pokemon-names.mjs`
   les récupère) ; les images viennent du dépôt d'images de PokéAPI. Dès qu'elle a internet, la
