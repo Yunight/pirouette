@@ -3,7 +3,8 @@
    Et ce qui en dépend : les onglets de « Je manipule », « Mes jeux ».
    ====================================================================== */
 
-.home { gap: clamp(.6rem, 1.7dvh, 1.1rem); }
+/* Sous une carte, 9 px d'épaisseur : l'écart doit en laisser autant de libre. */
+.home { gap: clamp(1.1rem, 2.6dvh, 1.6rem); }
 
 /* ---------- Les huit mondes ---------- */
 .home-worlds { grid-template-rows: repeat(var(--rows, 4), minmax(var(--row-min, 5.5rem), 1fr)); grid-auto-rows: auto; }
