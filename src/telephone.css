@@ -476,3 +476,78 @@
     padding-inline: 0.7rem;
   }
 }
+
+/* L'accueil et « Ma maison » couchés : tout tient dans l'écran, avec de l'air entre les cartes et au bord. */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) and (max-width: 960px) {
+  .home,
+  .house-screen {
+    height: 100dvh;
+    min-height: 0;
+    padding: max(.7rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.15rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  }
+
+  /* Sous chaque carte, 6 px d'épaisseur : l'écart en laisse au moins autant de libre. */
+  .home { gap: clamp(.75rem, 4.2dvh, 1.25rem); }
+  .home-top { flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1rem; }
+  .home .mascot-wrap { width: clamp(2.3rem, 9.5dvh, 3rem); }
+  .home .bubble { padding: .35rem .9rem; font-size: 1.15rem; }
+  .avatar-bubble { width: 2.9rem; height: 2.9rem; font-size: 1.7rem; }
+  .home .name { font-size: 1.35rem; }
+  .home .stars-badge { padding-block: .2rem; font-size: 1.25rem; }
+  .home .parents-btn { width: 44px; height: 44px; }
+  .home-worlds { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); min-height: 0; gap: clamp(.95rem, 5dvh, 1.4rem) clamp(.9rem, 2vw, 1.4rem); }
+  .home-worlds .world-card { justify-content: center; gap: clamp(.15rem, 1.6dvh, .5rem); min-height: 0; padding: .3rem .8rem; border-width: 4px; border-radius: 1.5rem; box-shadow: inset 0 3px 0 rgb(255 255 255 / .28), 0 6px 0 color-mix(in srgb, var(--w2) 42%, #fff), 0 14px 16px -8px rgb(var(--shade) / .4); }
+  .home-worlds .cubes { --cube: min(24cqi, 11.5dvh); margin-block: 0; }
+  .home-worlds .world-title { font-size: min(1.45rem, 13cqi); }
+  .home-worlds .world-sub { font-size: .95rem; line-height: 1.15; white-space: nowrap; }
+  .home-dock { flex-wrap: nowrap; }
+  .dock-btn, .mission { min-height: 52px; border-radius: 1.1rem; }
+  .dock-btn { flex: 1 1 0; flex-direction: column; justify-content: center; gap: .05rem; padding: .15rem .1rem; font-size: .95rem; line-height: 1.1; }
+  .dock-btn > span { font-size: 1.4rem; }
+  .mission { flex: none; gap: .7rem; padding: 0 .8rem; }
+  .mission-game { width: 44px; height: 44px; }
+  .mission-game.is-next { outline-width: 3px; outline-offset: 0; }
+
+  .house-layout { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(16rem, 38%); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .house-preview { display: flex; flex-direction: column; max-width: none; min-height: 0; }
+  .house-scene { flex: 1; aspect-ratio: auto; min-height: 0; }
+  .house-editor { align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .house-swatches { max-height: none; }
+
+  /* L'aventure : la carte à gauche, les trois jeux de l'île à droite. */
+  .adventure { height: 100dvh; min-height: 0; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(15rem, 1fr); gap: .8rem 1.5rem; padding: max(.7rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.3rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left)); }
+  .adventure > .topbar { grid-column: 1 / -1; }
+  .adventure > .adventure-bar { gap: .5rem; flex-wrap: nowrap; }
+  .adventure-bar .garden { gap: .1rem; padding: .3rem .6rem; font-size: 1.4rem; }
+  .adventure-bar .btn { height: 44px; padding-inline: .8rem; font-size: .95rem; white-space: nowrap; }
+  .adventure > .island-map { width: min(100%, 3 * (100dvh - 11.5rem)); margin: 0; place-self: center; }
+  .adventure .island-map button { width: 46px; font-size: 26px; }
+  .adventure > [data-outside] { grid-column: 1 / -1; }
+  .adventure > .trail { grid-column: 2; grid-row: 2 / 4; min-height: 0; }
+  .adventure:has(> [data-outside]:not([hidden])) { height: auto; min-height: 100dvh; grid-template-rows: none; }
+  .adventure:has(> [data-outside]:not([hidden])) > .trail { grid-row: 2 / 5; }
+  .adventure:has(> [data-outside]:not([hidden])) > [data-outside] { grid-column: 1; }
+  .island-card { height: 100%; grid-template-rows: auto minmax(0, 1fr); gap: .5rem; padding: .7rem .8rem .8rem; border-radius: 1.5rem; }
+  .island-about { gap: .6rem; }
+  .island-about h2 { font-size: 1.25rem; }
+  .island-about p { font-size: .95rem; line-height: 1.15; }
+  .island-prize { font-size: 1.8rem; }
+  .island-games { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: .55rem; }
+  .island-game { min-height: 0; justify-content: flex-start; padding: .1rem .8rem; border-radius: 1rem; font-size: 1.1rem; box-shadow: 0 3px 0 rgb(var(--shade) / .1); }
+  .island-game .vignette { width: min(2.6rem, 10dvh); }
+
+  .album-grid .sticker { width: min(100%, 4.6rem); }
+  .choices-zone .gs-row:has([data-clear]) { gap: min(.5rem, 1.2dvh); margin-block: 0; }
+  /* La feuille du cahier laisse voir son bord en bas. */
+  .play-screen .visual-zone .trace-paper { width: min(100%, (100dvh - 8.6rem) * 2.1); }
+}
+/* La barre du navigateur mange encore de la hauteur : le nom du monde suffit. */
+@media (orientation: landscape) and (max-height: 345px) and (min-width: 520px) and (max-width: 960px) {
+  .home-worlds .world-sub { display: none; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) and (max-width: 720px) {
+  .home .bubble, .home .mission-head { font-size: .95rem; }
+  .home .mission-head > span { display: none; }
+  .adventure-bar .garden { display: none; }
+  .house-categories button { font-size: .72rem; }
+}
