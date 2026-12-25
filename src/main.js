@@ -39,7 +39,7 @@ defineRoute(/^#\/maison$/, renderHouse)
 defineRoute(/^#\/bienvenue$/, renderWelcome)
 defineRoute(/^#\/monde\/([\w-]+)$/, renderWorld)
 defineRoute(/^#\/jeu\/([\w-]+)$/, renderPlay)
-defineRoute(/^#\/album(?:\/(pokemon))?$/, renderAlbum)
+defineRoute(/^#\/album(?:\/([\w-]+))?$/, renderAlbum)
 defineRoute(/^#\/parents$/, renderParents)
 
 const app = document.getElementById('app')

@@ -2315,14 +2315,19 @@
       gap: 0.5rem;
     }
   }
-  /* La même page de 8 × 5 dans les deux sens de la tablette : chaque autocollant garde sa place. */
-  @media (min-width: 561px) {
-    .album-grid {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-    .sticker {
-      width: min(100%, (100dvh - 15.5rem) / 5);
-      justify-self: center;
+  /* Vingt autocollants par page : 5 × 4 debout, 10 × 2 couché. */
+  .album-pages {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vw, 1.8rem);
+  }
+  .sticker {
+    width: min(100%, 7.5rem);
+    justify-self: center;
+  }
+  @media (min-width: 600px) and (orientation: landscape) {
+    .sticker-grid {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
     }
   }
   .sticker {

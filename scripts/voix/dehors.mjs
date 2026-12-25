@@ -26,7 +26,7 @@ const screens = ['views/', 'views/studio/'].flatMap((dir) =>
 
 /** Les phrases à trous : les bouts qui les composent, chacun écrit comme il doit être dit. */
 const FRAGMENTS = [
-  'Tu as gagné', 'Il va dans ton album.', 'Tu as', 'autocollants !', 'autocollant !', 'Touche-les pour les écouter.',
+  'Tu as gagné', 'Il va dans ton album.', 'Ton album est complet !', 'Maintenant, fais un sans faute pour gagner un Pokémone !', 'Tu as', 'Tu as plus de', '200', 'autocollants !', 'autocollant !', 'Touche-les pour les écouter.',
   'Pokémone !', 'Touche-les pour entendre leur nom.', 'comme', 'Tu as choisi',
   'Bravo ! Tu as tracé', 'Pars du point vert et attrape l’étoile !', 'Trait',
   'Un puzzle de', 'pièces !', 'pièces, sans le dessin sur le plateau !', 'Regarde bien le modèle.', 'Fais glisser chaque pièce à sa place.',
