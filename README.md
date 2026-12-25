@@ -267,7 +267,8 @@ pas de « tirer pour rafraîchir », et la voix se tait quand on quitte l'appli.
 - **Garder l'enfant dans l'appli** : sur iPad, Réglages › Accessibilité › Accès guidé ; sur Android,
   « Épinglage d'application ».
 
-Les icônes se régénèrent avec la chouette (`scripts/dessins/mascotte.py`).
+L'icône et les images d'ouverture (`public/demarrage`, une par taille d'iPhone et d'iPad) sont photographiées dans
+l'appli compilée par `scripts/dessins/icones.py`, à relancer après une retouche de la chouette ou du paysage.
 
 ## Mise en ligne
 
@@ -314,7 +315,7 @@ src/
     studio/          activités de l'atelier et découverte du chinois
   lib/               voix (dont le chinois), sons, sauvegarde, navigation, réglages tablette, émojis dessinés
   data/              lettres, mots illustrés, objets, autocollants, dessins, chinois
-public/              icônes de l'écran d'accueil, manifeste d'installation
+public/              icônes de l'écran d'accueil, images d'ouverture, manifeste d'installation
 scripts/             fabrication des icônes, copie hors ligne (sw.js)
 tests/               questions de chaque jeu à chaque niveau, dessins, figures, choix des voix
 ```

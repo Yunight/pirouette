@@ -2720,8 +2720,10 @@
     font-weight: 600;
   }
   /* ---------- Barre de téléchargement ---------- */
+  /* Le ciel et la colline de l'écran « Jouer » (src/paysage.css), dès la première image. */
   .boot {
-    min-height: 100dvh;
+    position: fixed;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2729,7 +2731,17 @@
     gap: 0.9rem;
     font-size: 1.4rem;
     font-weight: 600;
-    /* Sur une connexion rapide, on ne la voit pas passer. */
+    color: #17402a;
+    background:
+      radial-gradient(75vmax 50dvh at 50% 100%, #62c274 97%, #92dd93 97.5% 99.7%, transparent),
+      linear-gradient(#7cc8ff, #c9ebff 48%, #fff4d9 82%);
+  }
+  .boot img {
+    width: auto;
+    height: 34dvh;
+  }
+  /* Sur une connexion rapide, on ne les voit pas passer. */
+  .boot > * {
     animation: boot-in 0.3s 0.4s both;
   }
   .boot-track,

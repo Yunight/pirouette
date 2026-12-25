@@ -6,7 +6,7 @@
 - corps-N, tete-N, aile-N : un jeu par couleur de plumes (l'ordre de featherColors, src/data/maison.js) ;
 - aigrettes-N, bouts-N : le bout des aigrettes et des ailes, un jeu par couleur de tipColors ;
 - bec-ferme, bec, bouche, chapeau-N, lunettes-N, cou-N, habit-N (l'ordre de hats, glasses, collars, clothes).
-Et dans public : les icônes de l'appli.
+Les icônes de l'appli se refont ensuite avec scripts/dessins/icones.py.
 Un nouvel habit s'ajoute à la fin de sa planche : les choix des enfants sont enregistrés par numéro.
 Il faut Pillow, numpy et scipy.
 """
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -142,49 +142,6 @@ def becs(planche):
     return total
 
 
-def icones():
-    """Les icônes de l'appli : Pirouette telle que l'enfant la voit au départ (mêmes places que src/data/tenues.js)."""
-    k = 8  # pixels par unité du dessin
-    chouette = Image.new('RGBA', (120 * k, 124 * k))
-
-    def poser(nom, x, y, w, h, miroir=False):
-        image = Image.open(SORTIE / f'{nom}.webp').convert('RGBA').resize((round(w * k), round(h * k)), Image.LANCZOS)
-        if miroir:
-            image, x = image.transpose(Image.FLIP_LEFT_RIGHT), 120 - x - w
-        chouette.alpha_composite(image, (round(x * k), round(y * k)))
-
-    def rond(x, y, r, couleur):
-        s = 4
-        disque = Image.new('L', (round(2 * r * k * s),) * 2)
-        ImageDraw.Draw(disque).ellipse((0, 0, disque.width - 1, disque.height - 1), fill=255)
-        disque = disque.resize((round(2 * r * k),) * 2, Image.LANCZOS)
-        chouette.paste(couleur, (round((x - r) * k), round((y - r) * k)), disque)
-
-    poser('corps-0', 21.9, 65.6, 76.3, 53.4)
-    for miroir in (False, True):
-        poser('aile-0', 13, 70, 28, 33.6, miroir)
-        poser('bouts-0', 13, 70, 28, 33.6, miroir)
-    poser('tete-0', 21.9, 1, 76.3, 76.3)
-    poser('aigrettes-0', 21.9, 1, 76.3, 21.6)
-    for x, p in ((44.9, 47.4), (75.1, 72.6)):
-        rond(x, 46.4, 12.2, '#ffffff')
-        rond(p, 46.2, 6.9, '#2b2140')
-        rond(p + 2.4, 43.6, 2.4, '#ffffff')
-    poser('bouche', 52, 50.5, 16, 18.9)
-    poser('bec', 52, 50.5, 16, 18.9)
-
-    # Android découpe l'icône (rond, goutte...) : la chouette reste dans la zone sûre.
-    for nom, cote, part in (('apple-touch-icon', 180, 0.84), ('icon-192', 192, 0.84), ('icon-512', 512, 0.84), ('icon-maskable-512', 512, 0.66)):
-        t = np.linspace(0, 1, cote)[:, None, None]
-        fond = np.array((255, 233, 168)) * (1 - t) + np.array((255, 200, 61)) * t
-        image = Image.fromarray(np.broadcast_to(fond, (cote, cote, 3)).round().astype(np.uint8))
-        petit = chouette.resize((round(cote * part * 120 / 124), round(cote * part)), Image.LANCZOS)
-        image.paste(petit, ((cote - petit.width) // 2, (cote - petit.height) // 2), petit)
-        image.save(RACINE / 'public' / f'{nom}.png', optimize=True)
-    # Dans un onglet, à 16 pixels, on ne reconnaît que la tête.
-    chouette.crop((20 * k, 0, 100 * k, 80 * k)).resize((96, 96), Image.LANCZOS).save(RACINE / 'public' / 'favicon.png', optimize=True)
-
-
 def main(dossier):
     d = Path(dossier)
     total = 0
@@ -215,7 +172,6 @@ def main(dossier):
     total += objets(d / 'lunettes.png', 4, 2, 'lunettes', 280)
     total += objets(d / 'accessoires.png', 4, 3, 'cou', 220)
     total += objets(d / 'vetements.png', 4, 3, 'habit', 280)
-    icones()
     print(f'{total / 1024:.0f} ko en tout')
 
 
