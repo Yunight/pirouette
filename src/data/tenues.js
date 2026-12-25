@@ -6,6 +6,9 @@ const files = import.meta.glob('../dessins/pirouette/*.webp', { eager: true, que
 /** L'adresse d'un morceau : « tete-0 », « chapeau-3 »… */
 export const piece = (name) => files[`../dessins/pirouette/${name}.webp`]
 
+/** Les adresses de tous les morceaux. */
+export const pieceUrls = Object.values(files)
+
 const hats = [
   [44, 60, 26], [82, 60, 37], [80, 60, 33], [66, 57, 29], [62, 60, 42.5], [58, 60, 44.5], [82, 61, 33], [74, 60, 42.5],
   [78, 61, 33], [116, 60, 66], [84, 60, 34], [92, 60, 34], [76, 60, 44], [76, 60, 35], [66, 60, 39.5], [62, 60, 25],

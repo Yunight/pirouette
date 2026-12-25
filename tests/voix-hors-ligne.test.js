@@ -165,6 +165,7 @@ describe('la copie gardée hors ligne', () => {
     offline({ publicDir }).generateBundle.call({ emitFile: (f) => (source = f.source) }, {}, { 'assets/index-B.js': {}, 'assets/index-B.js.map': {}, 'index.html': {} })
     const on = {}
     const added = []
+    const looked = []
     const stored = { './': 'page fraîche', './index.html': 'vieille page', ...kept }
     class Request {
       constructor(url, init = {}) {
@@ -177,9 +178,9 @@ describe('la copie gardée hors ligne', () => {
       fetch,
       setTimeout: (...args) => setTimeout(...args),
       self: { addEventListener: (type, fn) => (on[type] = fn), skipWaiting() {}, clients: { claim() {} }, location: { origin: 'https://exemple.fr' } },
-      caches: { open: async () => ({ put: async (file) => added.push(file), ...images }), match: async (url) => stored[url], keys: async () => [], delete: async () => true },
+      caches: { open: async () => ({ put: async (file) => added.push(file), ...images }), match: async (req, where) => (looked.push(where), stored[req.url ?? req]), keys: async () => [], delete: async () => true },
     })
-    return { on, added }
+    return { on, added, looked }
   }
 
   const install = async (on) => {
@@ -188,13 +189,13 @@ describe('la copie gardée hors ligne', () => {
     await done
   }
 
-  it('à l’installation, redemande chaque fichier au serveur (jamais la copie de 10 minutes du navigateur)', async () => {
+  it('à l’installation, redemande la page au serveur, mais pas les fichiers à empreinte que le navigateur vient de charger', async () => {
     const asked = []
     const { on, added } = serviceWorker(async (r) => (asked.push(r), { ok: true }))
     await install(on)
     const files = ['./', 'index.html', 'favicon.svg', 'assets/index-B.js']
     expect(asked.map((r) => r.url).sort()).toEqual([...files].sort())
-    expect(asked.every((r) => r.cache === 'reload')).toBe(true)
+    for (const r of asked) expect(r.cache, r.url).toBe(r.url.startsWith('assets/') ? 'default' : 'reload')
     expect([...added].sort()).toEqual([...files].sort())
   })
 
@@ -209,6 +210,18 @@ describe('la copie gardée hors ligne', () => {
   it('un fichier introuvable : l’installation échoue, l’ancienne version reste', async () => {
     const { on } = serviceWorker(async (r) => ({ ok: r.url !== 'favicon.svg', status: 404 }))
     await expect(install(on)).rejects.toThrow('favicon.svg')
+  })
+
+  it('une image gardée se lit par son adresse exacte, dans la seule copie de l’appli', async () => {
+    const url = 'https://exemple.fr/assets/chat.webp'
+    const { on, looked } = serviceWorker(undefined, {}, { [url]: 'le chat' })
+    let answer
+    on.fetch({ request: { method: 'GET', url }, respondWith: (p) => (answer = p) })
+    expect(await answer).toBe('le chat')
+    expect(looked).toHaveLength(1)
+    // ignoreSearch relit tous les fichiers gardés, un par un.
+    expect(looked[0].ignoreSearch).toBe(false)
+    expect(looked[0].cacheName).toMatch(/^pirouette-/)
   })
 
   it('sans internet, ouvre la page la plus fraîche', async () => {

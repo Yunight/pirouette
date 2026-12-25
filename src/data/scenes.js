@@ -5,5 +5,8 @@ const files = import.meta.env ? import.meta.glob('../scenes/*.webp', { eager: tr
 
 export const sceneUrl = (name) => files[`../scenes/${name}.webp`]
 
+/** Les adresses de toutes les scènes. */
+export const sceneUrls = Object.values(files)
+
 /** L'image d'une scène. Elle illustre un texte lu à voix haute : le lecteur d'écran l'ignore. */
 export const sceneImage = (name) => `<img class="scene" src="${sceneUrl(name)}" alt="" draggable="false">`

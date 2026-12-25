@@ -20,12 +20,17 @@ import { fillReserve } from './lib/pokemon-cache.js'
 import { unlockAudio, sfx } from './lib/sound.js'
 import { defineRoute, startRouter } from './lib/router.js'
 import { installPress } from './lib/motion.js'
-import { startEmoji } from './lib/emoji.js'
+import { drawingUrls, startEmoji } from './lib/emoji.js'
+import { preload } from './lib/preload.js'
+import { mission } from './lib/shortcuts.js'
+import { sceneUrls } from './data/scenes.js'
+import { pieceUrls } from './data/tenues.js'
+import { vignetteUrl, vignetteUrls } from './data/vignettes.js'
 import { icon } from './components/icon.js'
 import { mascotSvg, bindMascot } from './components/mascot.js'
 import { landscape } from './components/landscape.js'
 import { GAMES_BY_ID, menuOf } from './games/index.js'
-import { renderHome } from './views/home.js'
+import { HOME_EMOJI, renderHome } from './views/home.js'
 import { renderWorld } from './views/world.js'
 import { renderPlay } from './views/play.js'
 import { renderAlbum } from './views/album.js'
@@ -48,7 +53,17 @@ document.body.insertAdjacentHTML('afterbegin', landscape({ backdrop: true }))
 installMotion()
 installPress()
 // Les émojis deviennent des dessins Fluent, les mêmes sur toutes les tablettes.
-startEmoji(document.body)
+startEmoji(document.body).then(preloadImages)
+
+/** Pendant l'écran « Jouer » : les images de l'accueil, puis celles des mondes, de l'album et du reste. */
+async function preloadImages() {
+  const { profile, games } = store.state
+  await preload([
+    ...drawingUrls([profile.avatar, ...HOME_EMOJI]),
+    ...mission(games).map((t) => vignetteUrl(t.game.id)),
+  ])
+  await preload([...vignetteUrls, ...drawingUrls(), ...sceneUrls, ...pieceUrls], true)
+}
 
 // Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).
 function splash() {
