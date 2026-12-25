@@ -62,7 +62,7 @@ async function preloadImages() {
     ...drawingUrls([profile.avatar, ...HOME_EMOJI]),
     ...mission(games).map((t) => vignetteUrl(t.game.id)),
   ])
-  await preload([...vignetteUrls, ...drawingUrls(), ...sceneUrls, ...pieceUrls])
+  await preload([...vignetteUrls, ...drawingUrls(), ...sceneUrls, ...pieceUrls], true)
 }
 
 // Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).

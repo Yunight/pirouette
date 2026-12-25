@@ -25,11 +25,24 @@ function load(url) {
   return kept.get(url)
 }
 
-/** Charge des images à l'avance, dans l'ordre donné, quelques-unes à la fois. Ne rate jamais. */
-export async function preload(urls) {
+// Un moment où la tablette n'a rien d'autre à faire (Safari ne sait pas le dire : une courte pause).
+const quiet = () =>
+  new Promise((resolve) => {
+    if (window.requestIdleCallback) requestIdleCallback(resolve, { timeout: 500 })
+    else setTimeout(resolve, 20)
+  })
+
+/**
+ * Charge des images à l'avance, dans l'ordre donné, quelques-unes à la fois. Ne rate jamais.
+ * gently : seulement quand la tablette est tranquille, pour ne pas ralentir l'écran qui s'ouvre.
+ */
+export async function preload(urls, gently = false) {
   const queue = [...new Set(urls)].filter(Boolean)
   const worker = async () => {
-    while (queue.length) await load(queue.shift())
+    while (queue.length) {
+      if (gently) await quiet()
+      await load(queue.shift())
+    }
   }
   await Promise.all(Array.from({ length: AT_ONCE }, worker))
 }
