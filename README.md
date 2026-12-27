@@ -404,6 +404,10 @@ dessin libre reste juste après « annuler ».
 `python tests/programme.py`, dans les mêmes conditions, vérifie que les jeux du programme de grande section
 (histoires, syllabes, lecture, mois, matières…) tiennent entiers sur tablette et sur téléphone, à chaque niveau.
 
+`python tests/textes.py`, dans les mêmes conditions, vérifie qu'aucun texte ne descend sous 16 px, qu'aucun nom n'est coupé
+et que les jeux conseillés se voient sans défiler. Les tailles de texte sont les variables `--t-1` à `--t-8` de
+`src/style.css`, et les espacements fixes vont de 4 en 4 px : `tests/mise-en-page.test.js` le vérifie.
+
 `python tests/nouveaux_jeux.py`, dans les mêmes conditions, vérifie que les jeux ajoutés le 24/12/2026 tiennent à
 l'écran, et joue vraiment du doigt : labyrinthe, sudoku, boulier, décor et piano.
 

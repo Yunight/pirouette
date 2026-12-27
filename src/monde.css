@@ -66,7 +66,7 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
   .stars-badge, .level-chip { box-shadow: 0 4px 0 rgb(var(--shade) / .18), 0 8px 14px -6px rgb(var(--shade) / .3); }
 
   /* Les cinq étapes : un petit chemin. */
-  .dots { padding: .3rem .45rem; border-radius: 999px; background: rgb(255 255 255 / .6); }
+  .dots { padding: .25rem .5rem; border-radius: 999px; background: rgb(255 255 255 / .6); }
   .dot { border-color: color-mix(in srgb, var(--hill-2) 70%, #fff); box-shadow: inset 0 2px 3px rgb(var(--shade) / .14); }
   .dot-current { border-color: var(--deep); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hill-2) 60%, transparent); }
   .dot-star { border-color: #fff; background: linear-gradient(#ffdf6b, #ffb71e); box-shadow: 0 2px 0 rgb(var(--shade) / .25); }
@@ -98,7 +98,7 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
   box-shadow: var(--tray);
 }
 .world-map { background: linear-gradient(#cdeeff, #a5daf7); }
-.compare-pairs { gap: 1.6rem; }
+.compare-pairs { gap: 1.5rem; }
 .compare-pairs button, .compare-pairs span { border-radius: 1.2rem; box-shadow: var(--well); }
 .compare-pairs button { background: #fff; box-shadow: 0 4px 0 rgb(var(--shade) / .16); }
 
@@ -178,7 +178,7 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
   .play-screen .choices-5:not(:has(.kind-cz-place, .kind-cz)) > .choice:nth-child(4) { grid-column: 2 / span 2; }
 }
 @media (min-width: 561px) { :is(.choices-3, .choices-5):has(.kind-cz) > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .7rem); } }
-.search-board { --gap: clamp(.4rem, 1.6cqh, .8rem); display: flex; flex-wrap: wrap; gap: var(--gap); }
+.search-board { --gap: clamp(.5rem, 1.6cqh, .75rem); display: flex; flex-wrap: wrap; gap: var(--gap); }
 .search-board button { flex: none; width: var(--cell); }
 .search-board:has(:nth-child(7)):not(:has(:nth-child(11))) { max-width: calc(5 * var(--cell) + 4 * var(--gap) + 1px); }
 @media (max-width: 560px) and (orientation: portrait) {
@@ -213,12 +213,12 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
 .frame { border-color: var(--rim-2); box-shadow: 0 0 0 5px var(--rim), 0 7px 0 5px color-mix(in srgb, var(--hill-2) 55%, var(--deep)), 0 22px 24px -4px rgb(var(--shade) / .3); }
 .frame-cell { border-color: var(--rim-2); }
 .frame-token { background-image: radial-gradient(circle at 34% 26%, rgb(255 255 255 / .6) 0 10%, transparent 34%); }
-.order, .panier { gap: 1.7rem; }
-.share { gap: 1.6rem; }
-.share-plates { gap: 1.7rem; }
+.order, .panier { gap: 1.75rem; }
+.share { gap: 1.5rem; }
+.share-plates { gap: 1.75rem; }
 
 /* L'aide se lit de loin. */
-.play-screen [data-guide-game] { font-size: 1rem; background: linear-gradient(#fff3c9, #ffe08a); border: 0; box-shadow: 0 4px 0 #dcae3a; color: #6b4300; }
+.play-screen [data-guide-game] { font-size: var(--t-1); background: linear-gradient(#fff3c9, #ffe08a); border: 0; box-shadow: 0 4px 0 #dcae3a; color: #6b4300; }
 
 /* ---------- Les menus ---------- */
 /* Un gros bloc de couleur : son bord est de sa couleur, et la lumière vient d'en haut. */
@@ -257,15 +257,15 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
 .mem-face { box-shadow: 0 7px 0 rgb(var(--shade) / .26), 0 18px 20px -8px rgb(var(--shade) / .4); }
 .mem-back { background: radial-gradient(circle, rgb(255 255 255 / .26) 0 34%, transparent 35%), repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 255 255 / .1) 0 15deg, transparent 15deg 30deg), linear-gradient(150deg, #b793ff, #7a45e6); }
 .mem-back::after { color: #ffd84d; text-shadow: 0 .06em 0 rgb(50 10 120 / .4); font-size: 40cqmin; }
-.piano { padding: 1rem 1rem 1.2rem; border-radius: 1.8rem; background: linear-gradient(#a06a3c, #8a5529); box-shadow: inset 0 5px 0 rgb(255 255 255 / .22), 0 9px 0 #6b3f1c, 0 28px 28px -6px rgb(var(--shade) / .44); }
+.piano { padding: 1rem 1rem 1.25rem; border-radius: 1.8rem; background: linear-gradient(#a06a3c, #8a5529); box-shadow: inset 0 5px 0 rgb(255 255 255 / .22), 0 9px 0 #6b3f1c, 0 28px 28px -6px rgb(var(--shade) / .44); }
 @media (max-width: 560px) { .piano { padding-inline: 0; border-radius: 1rem; background: #8a5529; box-shadow: 0 0 0 .5rem #8a5529, 0 .55rem 0 .5rem #6b3f1c; } }
 .piano-key { background-image: linear-gradient(90deg, rgb(255 255 255 / .34), transparent 26% 80%, rgb(0 0 0 / .1)); box-shadow: inset 0 -10px 0 rgb(0 0 0 / .16), inset 0 4px 0 rgb(255 255 255 / .4), 0 6px 0 rgb(40 16 0 / .34); }
 .piece { box-shadow: 0 0 0 3px #fff, 0 7px 0 2px rgb(var(--shade) / .26), 0 16px 18px -4px rgb(var(--shade) / .34); }
 
 /* L'écriture et le cahier : de vrais boutons, assez grands pour un petit doigt. */
 @media (min-height: 600px) {
-  .pen-desk .btn, .choices-zone .gs-row:has([data-clear], [data-erase]) .btn { min-height: 3.5rem; font-size: 1.15rem; border-radius: 999px; }
-  .pen-desk .btn-circle { width: 3.5rem; font-size: 2rem; line-height: 1; }
+  .pen-desk .btn, .choices-zone .gs-row:has([data-clear], [data-erase]) .btn { min-height: 3.5rem; font-size: var(--t-2); border-radius: 999px; }
+  .pen-desk .btn-circle { width: 3.5rem; font-size: var(--t-6); line-height: 1; }
 }
 .pen-desk .btn:not(.btn-primary, .btn-secondary), .btn.bg-white { border: 0; box-shadow: var(--lift); }
 .choices-zone .btn:disabled { background: rgb(255 255 255 / .6); color: rgb(var(--shade) / .55); box-shadow: none; }

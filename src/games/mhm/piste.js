@@ -25,7 +25,7 @@ export function track(len, { pawn = null, pawnE = '🐰', from = null, to = null
     return `<span class="tr-cell ${cls}" data-v="${v}">${on ? `<span class="tr-pawn" aria-hidden="true">${pawnE}</span>` : ''}<small>${label}</small></span>`
   }
   // La case départ ouvre la première ligne ; les autres lignes gardent sa place vide, pour rester alignées.
-  const start = `<span class="tr-cell tr-start">${pawn === 0 ? `<span class="tr-pawn" aria-hidden="true">${pawnE}</span>` : ''}<small>départ</small></span>`
+  const start = `<span class="tr-cell tr-start">${pawn === 0 ? `<span class="tr-pawn" aria-hidden="true">${pawnE}</span>` : '🏁'}</span>`
   const spacer = '<span class="tr-spacer" aria-hidden="true"></span>'
   for (let r = 0; r * 10 < len; r++) {
     const vs = []
