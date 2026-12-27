@@ -1,16 +1,18 @@
 import { THEMES, WORLDS, menuGames } from '../games/index.js'
 import { store } from '../lib/store.js'
+import { advised } from '../lib/shortcuts.js'
 import { say } from '../lib/speech.js'
 import { sfx } from '../lib/sound.js'
 import { gameIcon } from '../data/vignettes.js'
-import { backButton, levelBadge, starsBadge } from '../components/ui.js'
+import { advisedMark, backButton, levelBadge, starsBadge } from '../components/ui.js'
 import { swap } from '../lib/router.js'
 import { sayZh } from '../lib/zh.js'
 import { approxNote } from './studio/zh-decouverte.js'
 
-const tile = (g) => `
-  <div class="game-entry"><a href="#/jeu/${g.id}" class="game-tile ${g.tile}" data-title="${g.title}">
+const tile = (g, isAdvised) => `
+  <div class="game-entry"><a href="#/jeu/${g.id}" class="game-tile ${g.tile} ${isAdvised ? 'is-advised' : ''}" data-title="${g.title}">
     <span class="tile-pic" aria-hidden="true">${gameIcon(g)}</span>
+    ${isAdvised ? advisedMark() : ''}
     ${g.levels ? levelBadge(store.game(g.id).level, g.levels) : ''}
     <span class="tile-label"><span class="tile-title" style="--len:${Math.max(...g.title.split(' ').map((w) => w.length))}">${g.title}</span></span>
   </a></div>`
@@ -25,6 +27,7 @@ export function renderWorld(app, worldId) {
     return
   }
   const games = menuGames(worldId)
+  const picks = advised(worldId, store.state.games)
   const tab = (t) => `<a href="#/monde/${t.id}" class="theme-tab ${t.css} ${t === world ? 'is-on' : ''}" data-tab ${t === world ? 'aria-current="page"' : ''}>
     <span aria-hidden="true">${t.big}</span> ${t.title}</a>`
 
@@ -38,7 +41,7 @@ export function renderWorld(app, worldId) {
       ${world.theme ? `<nav class="theme-tabs" aria-label="Je manipule">${Object.values(THEMES).map(tab).join('')}</nav>` : ''}
       ${worldId === 'chinois' ? approxNote() : ''}
       <main class="games-grid ${games.length > 21 ? 'is-full' : ''}" data-size="${size(games.length)}" style="--n:${games.length}">
-        ${games.map(tile).join('')}
+        ${games.map((g) => tile(g, picks.includes(g.id))).join('')}
       </main>
     </div>`
 

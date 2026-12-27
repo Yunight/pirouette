@@ -16,7 +16,7 @@
 .house-header > a { justify-self: start; }
 
 .house-header h1 {
-  font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+  font-size: var(--t-titre);
   font-weight: 700;
   letter-spacing: -.025em;
   line-height: 1.1;
@@ -27,7 +27,7 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  font-size: 1.3rem;
+  font-size: var(--t-3);
   background: #fff;
   box-shadow: 0 3px #d9cbe99c;
 }
@@ -36,7 +36,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 24rem);
   align-items: start;
-  gap: clamp(.85rem, 2vw, 1.5rem);
+  gap: clamp(.75rem, 2vw, 1.5rem);
 }
 
 .house-preview, .house-editor {
@@ -261,17 +261,17 @@
 
 .house-caption {
   min-height: 3.75rem;
-  padding: .45rem .65rem .15rem;
+  padding: .5rem .75rem .125rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .35rem;
+  gap: .25rem;
 }
 
-.house-tip { font-size: clamp(.92rem, 1.5vw, 1.1rem); }
+.house-tip { font-size: var(--t-1); }
 
-.house-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.house-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .house-actions button {
   min-height: 44px;
@@ -283,30 +283,30 @@
 }
 
 .house-editor {
-  padding: clamp(.65rem, 1.4vw, 1rem);
+  padding: clamp(.75rem, 1.4vw, 1rem);
   display: grid;
   gap: .75rem;
 }
 
 .house-modes, .house-categories {
   display: grid;
-  gap: .45rem;
+  gap: .5rem;
 }
 
 .house-modes {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-radius: 1.2rem;
   background: var(--house-tint);
-  padding: .3rem;
+  padding: .25rem;
 }
 
 .house-editor button { min-width: 0; min-height: 44px; cursor: pointer; }
 
 .house-modes button {
   border-radius: .9rem;
-  font-size: clamp(.95rem, 1.55vw, 1.2rem);
+  font-size: var(--t-1);
   font-weight: 700;
-  padding: .35rem .25rem;
+  padding: .25rem .25rem;
 }
 
 .house-modes button[aria-pressed="true"] {
@@ -321,16 +321,16 @@
   display: grid;
   place-items: center;
   align-content: center;
-  gap: .12rem;
+  gap: .125rem;
   border: 2px solid #ede5f8;
   border-radius: .9rem;
-  padding: .25rem .1rem;
+  padding: .25rem .125rem;
   line-height: 1.1;
   font-weight: 600;
-  font-size: .85rem;
+  font-size: var(--t-1);
 }
 
-.house-categories button span { font-size: 1.25rem; }
+.house-categories button span { font-size: var(--t-3); }
 
 .house-categories button[aria-pressed="true"], .house-swatches button[aria-pressed="true"] {
   border-color: #7952bd;
@@ -341,41 +341,41 @@
 .house-options {
   background: #faf6ff;
   border-radius: 1.15rem;
-  padding: .65rem;
+  padding: .75rem;
 }
 
 .house-options h2 {
-  font-size: 1.2rem;
+  font-size: var(--t-3);
   font-weight: 700;
-  margin-bottom: .4rem;
+  margin-bottom: .5rem;
 }
 
-.house-options > p { font-size: .85rem; margin-top: .5rem; }
+.house-options > p { font-size: var(--t-1); margin-top: .5rem; }
 
 .house-swatches {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .4rem;
+  gap: .5rem;
   overflow: auto;
   overscroll-behavior: contain;
   max-height: min(15.5rem, 40dvh);
-  padding: .2rem;
+  padding: .25rem;
 }
 
-.house-swatches h3 { grid-column: 1 / -1; margin-top: .4rem; font-size: 1rem; font-weight: 700; }
+.house-swatches h3 { grid-column: 1 / -1; margin-top: .5rem; font-size: var(--t-1); font-weight: 700; }
 
 .house-swatches button {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: .28rem;
+  gap: .25rem;
   line-height: 1.02;
-  padding: .35rem .1rem;
+  padding: .25rem .125rem;
   background: #fff;
   border: 2px solid transparent;
   border-radius: .85rem;
   text-align: center;
-  font-size: .8rem;
+  font-size: var(--t-1);
   font-weight: 600;
 }
 
@@ -388,7 +388,7 @@
   height: 1.75rem;
   background: linear-gradient(145deg, var(--sample, transparent) 57%, var(--sample-accent, transparent) 58%);
   border-radius: .5rem;
-  font-size: 1.3rem;
+  font-size: var(--t-3);
 }
 
 .house-swatch img { width: 2.6rem; height: 2.2rem; object-fit: contain; }
@@ -411,28 +411,28 @@
   .house-scene { flex: 1; aspect-ratio: auto; min-height: 0; }
   .house-editor { align-content: start; }
   .house-swatches { max-height: calc(100dvh - 26.5rem); }
-  .house-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .house-categories button { min-height: 4.4rem; font-size: clamp(.8rem, 1.3vw, 1rem); }
-  .house-categories button span { font-size: 1.9rem; }
-  .house-swatches button { min-height: 5.4rem; font-size: 1rem; }
-  .house-swatch { height: 2.8rem; min-width: 3rem; font-size: 2.1rem; }
+  .house-categories { grid-template-columns: repeat(4, minmax(46px, auto)); }
+  .house-categories button { min-height: 4.4rem; font-size: var(--t-1); }
+  .house-categories button span { font-size: var(--t-6); }
+  .house-swatches button { min-height: 5.4rem; font-size: var(--t-1); }
+  .house-swatch { height: 2.8rem; min-width: 3rem; font-size: var(--t-6); }
 }
 
 @media (max-width: 739px), (orientation: portrait) {
   .house-layout { grid-template-columns: minmax(0, 1fr); }
   .house-scene { aspect-ratio: 1.5; }
   .house-caption { min-height: 2.6rem; }
-  .house-editor { gap: .6rem; }
+  .house-editor { gap: .5rem; }
 }
 
 @media (min-width: 740px) and (orientation: portrait) {
   .house-scene { aspect-ratio: auto; height: clamp(18rem, calc(100dvh - 39.2rem), 32rem); }
   .house-screen .house-categories[data-section] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .house-categories button { min-height: 5rem; font-size: 1.05rem; }
+  .house-categories button { min-height: 5rem; font-size: var(--t-1); }
   .house-swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 13.4rem; }
-  .house-categories button span { font-size: 2.2rem; }
-  .house-swatches button { min-height: 6rem; font-size: 1.1rem; }
-  .house-swatch { height: 3.2rem; min-width: 3.4rem; font-size: 2.4rem; }
+  .house-categories button span { font-size: var(--t-6); }
+  .house-swatches button { min-height: 6rem; font-size: var(--t-2); }
+  .house-swatch { height: 3.2rem; min-width: 3.4rem; font-size: var(--t-7); }
 }
 
 .house-scene[data-wall="1"] .house-wall {
@@ -485,7 +485,7 @@
     linear-gradient(var(--bed-accent), var(--bed));
 }
 
-.house-categories[data-section="room"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.house-categories[data-section="room"] { grid-template-columns: repeat(4, minmax(46px, auto)); }
 
 .house-presets button {
   min-height: 4.65rem;
@@ -495,7 +495,7 @@
 .house-presets .house-swatch {
   width: 2rem;
   height: 2rem;
-  font-size: 1.65rem;
+  font-size: var(--t-5);
 }
 
 .house-scene[data-wall="5"] .house-wall {

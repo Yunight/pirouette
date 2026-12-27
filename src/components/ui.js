@@ -1,5 +1,6 @@
 // Petits morceaux d'interface réutilisés par plusieurs écrans.
 import { icon } from './icon.js'
+import { mascotSvg } from './mascot.js'
 
 /** Les niveaux 1 à 5 suivent le programme de grande section ; de 6 à 10, c'est pour aller plus loin. */
 export const isAdvanced = (level) => level > 5
@@ -20,6 +21,9 @@ export function levelBadge(level, max) {
     ? `<span class="tile-level ${isAdvanced(level) ? 'is-advanced' : ''}" role="img" aria-label="${levelName(level)} sur ${max}">${icon(isAdvanced(level) ? 'rocket' : 'steps')}${level}</span>`
     : ''
 }
+
+/** Pirouette, posée sur la carte d'un jeu qu'elle conseille. */
+export const advisedMark = () => `<span class="tile-owl" role="img" aria-label="Conseillé par Pirouette">${mascotSvg()}</span>`
 
 export function backButton(href, label = 'Retour') {
   return `<a href="${href}" class="btn btn-circle btn-lg bg-white border-0 shadow-pop text-2xl text-secondary" aria-label="${label}">${icon('back')}</a>`

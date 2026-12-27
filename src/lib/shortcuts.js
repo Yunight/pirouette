@@ -42,3 +42,25 @@ export function mission(games, date = new Date(), disk) {
   }
   return ids.map((id) => ({ game: GAMES_BY_ID[id], done: new Date(games[id]?.completedAt).toDateString() === day }))
 }
+
+// Par quoi commencer dans les mondes très remplis : les jeux les plus simples d'abord.
+const STARTERS = {
+  lettres: ['trouve-lettre', 'premier-son', 'jumelles', 'rimes', 'syllabes', 'lettre-cachee'],
+  nombres: ['compter', 'formes', 'comparer', 'panier', 'suites', 'additions'],
+  monde: ['habitats', 'emotions', 'corps', 'saisons', 'lieux', 'journee'],
+  logique: ['tri', 'disparu', 'recherche', 'robot', 'ombres', 'miroir'],
+  chinois: ['zh-nombres', 'zh-ecoute-nombre', 'zh-couleurs', 'zh-ecoute-couleur', 'zh-animaux', 'zh-bonjour'],
+}
+
+/**
+ * Les deux jeux que Pirouette conseille dans un monde très rempli : un jeu à revoir s'il y en a un,
+ * puis les premiers jeux jamais terminés, puis ceux laissés de côté depuis le plus longtemps.
+ * Rien dans les autres mondes : tout s'y voit d'un coup d'œil.
+ */
+export function advised(world, games, now = Date.now()) {
+  const starters = STARTERS[world] ?? []
+  const review = starters.filter((id) => games[id]?.concepts?.some((item) => item.due <= now)).slice(0, 1)
+  const fresh = starters.filter((id) => !games[id]?.rounds)
+  const oldest = [...starters].sort((a, b) => (games[a]?.last ?? 0) - (games[b]?.last ?? 0))
+  return [...new Set([...review, ...fresh, ...oldest])].slice(0, 2)
+}
