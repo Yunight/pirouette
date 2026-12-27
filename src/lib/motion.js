@@ -41,8 +41,8 @@ const settle = (anim, els, wait = 1500) => {
 }
 
 // Les arrivées partent avec « start » (motion/mini) : l'animation existe dès cet instant et cache elle-même
-// l'élément jusqu'à son tour. Ne jamais le cacher avec style.opacity = '0' : quand l'animation finit, Safari
-// (iPad) fait repartir la transition d'opacité du CSS depuis ce zéro, et toutes les images clignotent.
+// l'élément jusqu'à son tour. Ne jamais le cacher avec style.opacity = '0' : à la fin de l'animation, Firefox et
+// Safari font repartir la transition d'opacité du CSS depuis ce zéro, et toutes les images clignotent.
 
 /** Fait arriver des éléments l'un après l'autre (cartes d'un écran, réponses d'une question). */
 export function enter(root, selector = SCREEN_ITEMS) {

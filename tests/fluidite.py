@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         p.locator(selector).first.wait_for()
         assert p.evaluate(LOOPS) == [], (name, p.evaluate(LOOPS))
 
-    # Les réponses arrivent en fondu, sans être cachées par leur propre style : sur iPad, quand l'arrivée
+    # Les réponses arrivent en fondu, sans être cachées par leur propre style : sur Firefox et iPad, quand l'arrivée
     # finit, la transition de .choice repartirait de cette opacité nulle et les images clignoteraient.
     p.evaluate("""() => { const seen = window.arrivals = []
       const look = () => document.querySelectorAll('.choice').forEach(c =>
