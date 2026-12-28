@@ -13,7 +13,7 @@ const EXPERIMENTS = {
   },
   light: {
     prompt: 'On éclaire avec une lampe. Est-ce que la lumière passe à travers ?',
-    answers: [['🔦', 'oui, elle passe'], ['🌑', 'non, ça fait une ombre']],
+    answers: [['🔦', 'oui, elle passe'], ['🧸‍🌑', 'non, ça fait une ombre']],
     items: [
       ['🪟', 'la vitre de la fenêtre', 0], ['📕', 'un gros livre', 1], ['🔍', 'le verre de la loupe', 0], ['🚪', 'la porte en bois', 1], ['🫙', 'le bocal en verre', 0], ['🧱', 'le mur en briques', 1],
       ['👓', 'des lunettes de vue', 0], ['🪨', 'le caillou', 1], ['🧊', 'le glaçon', 0], ['🎩', 'le chapeau noir', 1],
