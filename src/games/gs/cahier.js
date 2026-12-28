@@ -2,6 +2,39 @@ import { advance, samplePath, traceStar, zoomTo } from '../../components/trace-s
 import { game } from './kit.js'
 import { pick, escapeHtml } from '../../lib/utils.js'
 import { store } from '../../lib/store.js'
+import { models } from '../../data/handwriting.js'
+
+// Les accents des capitales, à poser au-dessus (ou dessous) d'une lettre de 100 de haut.
+const ACCENTS = { '\u0301': 'M92 16L112 0', '\u0300': 'M88 0L108 16', '\u0302': 'M84 16L100 0L116 16', '\u0308': 'M84 8h1M116 8h1', '\u0303': 'M80 14Q90 0 100 8T120 2', '\u0327': 'M102 132Q118 146 96 154' }
+const SMALL = { '-': ['M75 82H125'], ' ': ['M80 130h0M120 130h0'] }
+
+/** Un mot en lettres d'un seul trait, comme on les trace ; null si une lettre n'a pas de modèle. */
+export function strokes(word) {
+  const letters = []
+  for (const c of word.normalize('NFD')) {
+    if (ACCENTS[c]) letters.at(-1)?.push(ACCENTS[c])
+    else {
+      const lines = models.upper[c] ?? models.digits[c] ?? SMALL[c]
+      if (!lines) return null
+      letters.push([...lines])
+    }
+  }
+  return letters.map((lines) => `<g>${lines.map((d) => `<path d="${d}"/>`).join('')}</g>`).join('')
+}
+
+/** Pose les lettres côte à côte sur la ligne du cahier (146), aussi grandes que la feuille le permet. */
+function layOut(group) {
+  const letters = [...group.children]
+  const boxes = letters.map((g) => g.getBBox())
+  const total = boxes.reduce((sum, b) => sum + b.width, 0) + 34 * (letters.length - 1)
+  const scale = Math.min(1.06, 350 / total)
+  let x = 200 - (total * scale) / 2
+  letters.forEach((g, i) => {
+    g.setAttribute('transform', `translate(${x - boxes[i].x * scale} ${146 - 130 * scale}) scale(${scale})`)
+    x += (boxes[i].width + 34) * scale
+  })
+  return scale * 100
+}
 
 const paths = [
   ['un trait couché', 'M40 95 H360'],
@@ -52,13 +85,14 @@ function write(l) {
     speech: prompt + '. Pars du point vert quand tu le vois.',
     mount({ visual, choices }, api) {
       const size = Math.min(135, 500 / word.length)
+      const letters = path ? null : strokes(word)
       const guide = path
         ? `<path d="${path}"/>`
-        : `<text x="200" y="146" font-size="${size}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
+        : letters ?? `<text x="200" y="146" font-size="${size}" text-anchor="middle" font-family="Andika">${escapeHtml(word)}</text>`
       visual.innerHTML = `<div class="w-full text-center">
         <svg viewBox="0 0 400 190" class="trace-paper rounded-3xl bg-white shadow-pop" style="touch-action:none">
         <path stroke="#baddff" d="M-900 40H1300M-900 95H1300M-900 146H1300"/>
-        <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-width="${path ? 12 : 3}">${guide}</g>
+        <g fill="none" stroke="#afa1d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="${path || letters ? 12 : 3}">${guide}</g>
         <g data-ink stroke="#5742be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg></div>`
       choices.innerHTML = `<div class="gs-row"><button class="btn btn-lg" data-clear>Effacer</button>
         ${path ? '<button class="btn btn-lg" data-demo aria-label="Voir le tracé">▶</button>' : ''}
@@ -66,10 +100,11 @@ function write(l) {
         <button class="btn btn-lg btn-primary" data-done disabled>J’ai fini</button></div>`
       const svg = visual.querySelector('svg')
       const guideGroup = svg.querySelector('g')
+      const tall = letters ? layOut(guideGroup) * (/[^\p{ASCII}]/u.test(word) ? 1.3 : 1) : size * 0.86
       const box = guideGroup.getBBox()
       // La boîte d'un texte compte aussi le vide autour des lettres : on garde des capitales, accents compris.
       if (path) zoomTo(svg, box, { pad: 24, width: 170 })
-      else zoomTo(svg, { x: box.x, width: box.width, y: 146 - size * 0.86, height: size * 0.86 }, { pad: 14 })
+      else zoomTo(svg, { x: box.x, width: box.width, y: 146 - tall, height: tall }, { pad: 14 })
       const ink = svg.querySelector('[data-ink]')
       const done = choices.querySelector('[data-done]')
       const points = path ? samplePath(guideGroup.firstElementChild) : []

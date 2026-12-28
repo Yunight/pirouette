@@ -19,7 +19,10 @@
 .visual-zone > .big-letter { font-size: min(62cqh, 30cqw, 13rem); }
 .visual-zone > .big-word { font-size: min(48cqh, 15cqw, 9rem); }
 .visual-zone > .read-word { font-size: min(48cqh, 15cqw, 9rem, 150cqw / var(--len, 10)); white-space: nowrap; }
-.visual-zone > .big-letter .script-glyph { width: 1.1em; height: 1.1em; }
+.visual-zone > .big-letter .script-glyph { display: block; width: 1.1em; height: 1.1em; }
+.visual-zone > .big-letter:has(.script-glyph) { display: grid; place-items: center; line-height: 0; padding-block: .1em; }
+/* « g », « p », « q » : la jambe reste dans la carte. */
+.visual-zone > .big-letter:not(.big-word, :has(svg)) { line-height: 1.1; padding-bottom: .26em; }
 .visual-zone > .listen-btn { width: min(68cqh, 40cqw, 13rem); }
 .listen-btn .ico { font-size: 1.1em; }
 .listen-btn.listen-word { width: auto; aspect-ratio: auto; padding: .35em .8em; font-size: var(--t-7); font-weight: 700; }
@@ -91,8 +94,8 @@
 .play-screen .visual-zone:empty + .choices-zone .kind-gs > .emo:has(+ .emo), .play-screen .visual-zone:empty + .choices-zone .kind-gs > .emo + .emo { font-size: min(38cqi, 20dvh, 7rem); }
 
 /* ---------- Les grilles ---------- */
-.robot-grid { gap: clamp(4px, 1cqh, 8px); width: min(92cqh, 92cqw, 30rem); }
-.robot-grid span { border-radius: 22%; font-size: calc(min(92cqh, 92cqw, 30rem) / var(--n) * .62); }
+.robot-grid { gap: clamp(3px, .9cqh, 6px); width: min(92cqh, 92cqw, 30rem); }
+.robot-grid span { border-radius: 22%; font-size: calc(min(92cqh, 92cqw, 30rem) / var(--n) * .8); }
 .search-board { grid-template-columns: repeat(auto-fit, minmax(0, var(--cell))); justify-content: center; width: 100%; gap: clamp(.5rem, 1.6cqh, .75rem); --cell: min(29cqh, 16cqw, 8rem); }
 .search-board button { width: 100%; font-size: calc(var(--cell) * .68); border-radius: 1.4rem; }
 .things { display: grid; grid-template-columns: repeat(var(--n), auto); justify-content: center; gap: clamp(.5rem, 2cqh, 1rem); --cell: min(40cqh, calc(90cqw / var(--n)), 10rem); }
@@ -134,13 +137,13 @@
 .order-food .goods { font-size: min(34cqh, 10cqw, 6.5rem); }
 .order-food .price { order: 2; }
 .bag { display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: .25rem; padding: .75rem; border: 4px dashed #d8a93f; border-radius: 1.6rem; background: rgb(255 251 238 / .85); font-size: min(17cqh, 7cqw, 3.4rem); line-height: 1; }
-.bag .vignette { display: block; width: 1.35em; height: 1.35em; }
+.bag .coin { display: block; width: 1.5em; height: 1.5em; }
 .bag-empty { font-size: 2.2em; opacity: .55; }
 
 /* ---------- Les boutons d'outils : ce qu'on touche se voit comme un objet ---------- */
 .gs-tools { gap: clamp(.5rem, 1.8vw, 1.25rem); }
 .play-screen .tool { width: clamp(4.6rem, 15dvh, 7rem); height: clamp(4.6rem, 15dvh, 7rem); padding: .5rem; border: 4px solid #fff; border-radius: 1.6rem; background: #fff; font-size: clamp(2.4rem, 8.5dvh, 4rem); box-shadow: 0 6px 0 rgb(var(--shade) / .14); }
-.tool .vignette { width: 100%; height: 100%; }
+.tool .coin { width: 100%; height: 100%; }
 .cube-add svg { width: 100%; height: 100%; }
 .play-screen .note-key { width: clamp(4.4rem, 17dvh, 8rem); height: clamp(4.4rem, 17dvh, 8rem); border-radius: 50%; background: #fff; border: 0; font-size: clamp(2.6rem, 10.5dvh, 5rem); box-shadow: 0 6px 0 rgb(var(--shade) / .14); }
 .note-key:disabled { opacity: 1; }

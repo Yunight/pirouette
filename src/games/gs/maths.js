@@ -1,8 +1,12 @@
 import { doneButton, game } from './kit.js'
-import { vignette } from '../../data/vignettes.js'
 import { icon } from '../../components/icon.js'
 import { rand, sample, pick } from '../../lib/utils.js'
 
+// Une pièce : un gros chiffre sur un fond uni, rien d'autre. L'anneau est clair ou doré, comme sur les vraies.
+const coin = (n) => {
+  const [ring, heart] = n === 1 ? ['#f2b632', '#eef1f5'] : ['#c3cad4', '#ffd95a']
+  return `<svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="46" fill="#7d6330"/><circle cx="50" cy="48" r="46" fill="${ring}"/><circle cx="50" cy="48" r="34" fill="${heart}" stroke="rgb(0 0 0 / .18)" stroke-width="2.5"/><text x="50" y="69" text-anchor="middle" font-size="60" font-weight="800" fill="#4a3208">${n}</text></svg>`
+}
 const foods = { '🍅': 'tomates', '🍄': 'champignons', '🧀': 'morceaux de fromage', '🫒': 'olives' }
 function order(l, money) {
   const icons = money ? (l < 4 ? ['1 €'] : ['1 €', '2 €']) : sample(Object.keys(foods), l < 4 ? 1 : l < 9 ? 2 : 3)
@@ -13,7 +17,7 @@ function order(l, money) {
     ? `🧸 ${a} €${b ? ' + 🎈 ' + b + ' €' : ''}`
     : icons.map((x, i) => target[i] + ' ' + x).join(' · ')
   // Une pièce ou un ingrédient, tel qu'on le touche et tel qu'il se pose.
-  const token = (i) => (money ? vignette('piece-' + (i + 1), icons[i]) : icons[i])
+  const token = (i) => (money ? coin(i + 1) : icons[i])
   const goods = money
     ? [['🧸', a], ...(b ? [['🎈', b]] : [])].map(([x, price]) => `<span class="good">${x}<b class="price">${price} €</b></span>`).join('')
     : icons.map((x, i) => `<span class="good"><b class="price">${target[i]}</b>${x}</span>`).join('')

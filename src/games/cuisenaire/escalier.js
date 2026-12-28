@@ -50,7 +50,7 @@ export default {
         prompt: `Quelle réglette a <b>un cube ${more ? 'de plus' : 'de moins'}</b> que ${theRod(n)} ?`,
         speech: `Voici ${theRod(n)}. | Quelle réglette a un cube ${more ? 'de plus' : 'de moins'} ?`,
         again: `Un cube ${more ? 'de plus' : 'de moins'}.`,
-        visual: `<div class="cz-zone">${czRow(cz(n) + (more ? '<span class="cz-cube-plus" aria-hidden="true">+</span>' : ''))}</div>`,
+        visual: `<div class="cz-zone">${czRow(cz(n) + (more ? `<span class="cz-plus" aria-hidden="true">+</span>${cz(1)}` : ''))}</div>`,
         afterHtml: `<div class="cz-zone">${czRow(cz(n))}${czRow(cz(answer))}</div>`,
         choices: shuffle([answer, ...sample([n, more ? n + 2 : n - 2, more ? n - 1 : n + 1].filter((v) => v >= 1 && v <= 10), 2)]).map((v) => rodChoice(v)),
         answer,
