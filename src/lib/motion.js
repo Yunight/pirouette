@@ -2,7 +2,8 @@
 // Des ressorts plutôt que des durées fixes : les cartes arrivent en cascade, rebondissent un peu,
 // et s'enfoncent sous le doigt comme de vrais objets. Si la tablette demande « moins d'animations »
 // (réglage d'accessibilité), rien ne bouge.
-import { animate, stagger } from 'motion'
+import { animate, spring, stagger } from 'motion'
+import { animate as start } from 'motion/mini'
 
 import { calm } from './animation.js'
 import { tapSound } from './sound.js'
@@ -13,7 +14,7 @@ const PRESS = { type: 'spring', visualDuration: 0.12, bounce: 0 }
 /** Ressort joyeux : la carte remonte avec un petit rebond. */
 const RELEASE = { type: 'spring', visualDuration: 0.3, bounce: 0.4 }
 /** Ressort des arrivées à l'écran. */
-const ARRIVE = { type: 'spring', visualDuration: 0.35, bounce: 0.25 }
+const ARRIVE = { type: spring, visualDuration: 0.35, bounce: 0.25 }
 /** Toute la cascade part en un tiers de seconde, qu'il y ait 5 cartes ou 40 autocollants. */
 const CASCADE = 0.32
 
@@ -39,15 +40,17 @@ const settle = (anim, els, wait = 1500) => {
   setTimeout(release, wait)
 }
 
+// Les arrivées partent avec « start » (motion/mini) : l'animation existe dès cet instant et cache elle-même
+// l'élément jusqu'à son tour. Ne jamais le cacher avec style.opacity = '0' : à la fin de l'animation, Firefox et
+// Safari font repartir la transition d'opacité du CSS depuis ce zéro, et toutes les images clignotent.
+
 /** Fait arriver des éléments l'un après l'autre (cartes d'un écran, réponses d'une question). */
 export function enter(root, selector = SCREEN_ITEMS) {
   if (calm() || !root) return
   const els = [...root.querySelectorAll(selector)].slice(0, 40)
   if (!els.length) return
-  // Cachés tout de suite : sinon ils clignotent avant leur tour dans la cascade.
-  els.forEach((el) => (el.style.opacity = '0'))
   const step = Math.min(0.045, CASCADE / els.length)
-  const anim = animate(els, { opacity: [0, 1], transform: [pose(0.94, 18), pose()] }, { ...ARRIVE, delay: stagger(step) })
+  const anim = start(els, { opacity: [0, 1], transform: [pose(0.94, 18), pose()] }, { ...ARRIVE, delay: stagger(step) })
   settle(anim, els)
 }
 
@@ -55,9 +58,9 @@ export function enter(root, selector = SCREEN_ITEMS) {
 export function land(root) {
   if (calm() || !root) return
   const els = [...root.querySelectorAll('.cube')]
-  els.forEach((el) => (el.style.opacity = '0'))
-  const drop = { type: 'spring', visualDuration: 0.4, bounce: 0.4, delay: stagger(0.035, { startDelay: 0.22 }) }
-  settle(animate(els, { opacity: [0, 1], transform: [pose(1, -36), pose()] }, drop), els, 2500)
+  if (!els.length) return
+  const drop = { type: spring, visualDuration: 0.4, bounce: 0.4, delay: stagger(0.035, { startDelay: 0.22 }) }
+  settle(start(els, { opacity: [0, 1], transform: [pose(1, -36), pose()] }, drop), els, 2500)
 }
 
 /** Petit bond, pour attirer l'œil (bulle de Pirouette qui change de texte…). */

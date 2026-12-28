@@ -33,6 +33,22 @@ with sync_playwright() as pw:
         p.locator(selector).first.wait_for()
         assert p.evaluate(LOOPS) == [], (name, p.evaluate(LOOPS))
 
+    # Les réponses arrivent en fondu, sans être cachées par leur propre style : sur Firefox et iPad, quand l'arrivée
+    # finit, la transition de .choice repartirait de cette opacité nulle et les images clignoteraient.
+    p.evaluate("""() => { const seen = window.arrivals = []
+      const look = () => document.querySelectorAll('.choice').forEach(c =>
+        seen.push([c.style.opacity, Number(getComputedStyle(c).opacity)]))
+      new MutationObserver(changes => {
+        if (changes.some(c => [...c.addedNodes].some(n => n.matches?.('.choices')))) { look(); requestAnimationFrame(look) }
+      }).observe(document.querySelector('#app'), { childList: true, subtree: true })
+      location.hash = '#/jeu/habitats' }""")
+    p.wait_for_function("window.arrivals.length >= 4")
+    arrivals = p.evaluate("window.arrivals")
+    assert all(style != "0" for style, _ in arrivals), ("clignotement", arrivals)
+    assert all(shown < 0.5 for _, shown in arrivals), ("pas de fondu", arrivals)
+    p.wait_for_function("""() => [...document.querySelectorAll('.choice')].every(c =>
+      !c.getAttribute('style').includes('opacity') && getComputedStyle(c).opacity === '1')""")
+
     p.evaluate("location.hash='#/jeu/dessin'")
     p.locator("[data-canvas]").wait_for()
     p.wait_for_timeout(600)
