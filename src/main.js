@@ -24,6 +24,7 @@ import { drawingUrls, startEmoji } from './lib/emoji.js'
 import { preload } from './lib/preload.js'
 import { mission } from './lib/shortcuts.js'
 import { sceneUrls } from './data/scenes.js'
+import { handUrls } from './data/mains.js'
 import { pieceUrls } from './data/tenues.js'
 import { vignetteUrl, vignetteUrls } from './data/vignettes.js'
 import { icon } from './components/icon.js'
@@ -62,7 +63,7 @@ async function preloadImages() {
     ...drawingUrls([profile.avatar, ...HOME_EMOJI]),
     ...mission(games).map((t) => vignetteUrl(t.game.id)),
   ])
-  await preload([...vignetteUrls, ...drawingUrls(), ...sceneUrls, ...pieceUrls], true)
+  await preload([...vignetteUrls, ...drawingUrls(), ...sceneUrls, ...pieceUrls, ...handUrls], true)
 }
 
 // Écran d'accueil : le premier toucher débloque le son et la voix (obligatoire sur tablette).

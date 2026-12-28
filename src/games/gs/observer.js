@@ -195,7 +195,7 @@ function measures(l) {
     prompt,
     speech: prompt,
     again: 'Compte les cubes sous le crayon.',
-    visual: `<div class="stage"><div class="ruler">${pencil(length, pick(PENS))}<div>${'<i></i>'.repeat(length)}</div></div></div>`,
+    visual: `<div class="stage"><div class="ruler" style="--len:${length}">${pencil(length, pick(PENS))}<div>${'<i></i>'.repeat(length)}</div></div></div>`,
     choices: options.map((v) => ({ value: v, label: String(v) })),
     answer: length,
     success: `${length} cubes !`,

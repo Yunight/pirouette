@@ -112,7 +112,7 @@ export default {
         prompt: 'Combien de doigts, avec les mains de deux amis ?',
         speech: 'Deux amis montrent leurs doigts. | Combien de doigts en tout ?',
         again: 'Combien de doigts en tout ?',
-        visual: zone(`<div class="hands-two">${hands(10, { cls: 'hands-a' })}${hands(n - 10, { cls: 'hands-b' })}</div>`),
+        visual: zone(`<div class="hands-two">${hands(10)}${hands(n - 10, { friend: true })}</div>`),
         choices: numbers(n, 4, 11, 20),
         answer: n,
         success: `10 doigts, et encore ${n - 10}, ça fait ${n} !`,

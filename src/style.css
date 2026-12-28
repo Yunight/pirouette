@@ -558,13 +558,18 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    max-width: 100%;
     padding: 0.5rem 1.25rem;
     background: #fff;
     border-radius: 1.5rem;
     box-shadow: 0 6px 0 rgb(var(--shade) / 0.08);
   }
+  .solid-unfold > * {
+    min-width: 0;
+  }
   .solid-unfold .shape {
-    width: clamp(5.5rem, 17vh, 9rem);
+    margin-block: -1rem;
+    width: clamp(6rem, 22vh, 11rem);
     height: auto;
   }
   .solid-unfold .net {
@@ -583,8 +588,17 @@
     line-height: 1;
   }
   .kind-clap .hands {
-    font-size: var(--t-nom);
-    letter-spacing: -0.12em;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    font-size: clamp(1.9rem, 6vh, 2.8rem);
+    line-height: 1;
+  }
+  @media (max-width: 520px) {
+    .kind-clap .hands {
+      font-size: var(--t-4);
+    }
   }
   .kind-group {
     min-height: clamp(9rem, 26vh, 15rem);
@@ -778,7 +792,7 @@
   }
   .claps {
     min-height: 2.6rem;
-    font-size: var(--t-6);
+    font-size: clamp(2.4rem, 8vh, 4rem);
     display: flex;
     gap: 0.5rem;
   }
@@ -1202,15 +1216,19 @@
     position: absolute;
     top: -1.2rem;
     left: -1.2rem;
-    width: 3.8rem;
+    min-width: 3.8rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
     height: 3.8rem;
     border-radius: 999px;
     background: var(--color-primary);
     color: #fff;
     font-size: var(--t-6);
     font-weight: 800;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
     border: 4px solid #fff;
     box-shadow: 0 5px 0 rgb(0 0 0 / 0.12);
   }
@@ -4972,39 +4990,52 @@ html[data-nav='back']::view-transition-new(screen) {
     gap: 0.125rem;
   }
   .hand {
-    width: clamp(3.6rem, 7.5vw, 5rem);
+    width: clamp(4.6rem, 10vw, 7rem);
+    /* Sans cela, l'image compte pour zéro dans la largeur de la scène, et les mains se chevauchent. */
+    max-width: none;
     height: auto;
   }
+  /* Le cadre et les mains remplissent leur carte, sans jamais en sortir. */
+  .kind-repr .frame {
+    width: 100%;
+  }
   .kind-repr .frame-cell {
-    width: min(2.8rem, 4.5vw);
+    width: auto;
   }
-  .kind-repr .hand {
-    width: clamp(2.6rem, 5.2vw, 3.6rem);
+  :is(.kind-repr, .kind-hands) .hands {
+    width: 100%;
+    justify-content: center;
   }
-  .kind-hands .hand {
-    width: clamp(3.4rem, 7.5vw, 5.4rem);
-  }
-  .choices:has(.kind-hands) {
-    max-width: 54rem;
-  }
-  .hand .palm,
-  .hand .f-up {
-    fill: var(--skin);
-    stroke: #c98b5a;
-    stroke-width: 2.4;
-  }
-  .hand .f-down {
-    fill: #f0b483;
-    stroke: #c98b5a;
-    stroke-width: 2.4;
+  :is(.kind-repr, .kind-hands) .hand {
+    width: calc(50% - 0.0625rem);
+    max-width: 7.5rem;
   }
   .hands-two {
     display: flex;
     gap: 1.5rem;
   }
-  .hands-b .palm,
-  .hands-b .f-up {
-    fill: #d9a27a;
+  :is(.kind-repr, .kind-hands) .hand:only-child {
+    width: min(76%, 6.5rem);
+  }
+  /* Téléphone debout : une rangée par réponse, sinon les mains sont minuscules. */
+  @media (max-width: 560px) and (orientation: portrait) {
+    .choices:has(.kind-hands) {
+      grid-template-columns: minmax(0, 15rem);
+      justify-content: center;
+    }
+    .kind-hands .hands .hand {
+      width: 5.4rem;
+    }
+    .hands-two {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+  .choices:has(.kind-hands) {
+    max-width: 54rem;
+  }
+  .hand.is-mirror {
+    scale: -1 1;
   }
   .die {
     display: inline-grid;
@@ -5108,12 +5139,14 @@ html[data-nav='back']::view-transition-new(screen) {
   }
   /* La case départ : jaune, avec un drapeau quand le pion l’a quittée. */
   .tr-start {
+    font-size: calc(var(--tr-cell) * 0.62);
     background: #ffe08a;
     border-color: #f5c94a;
   }
   .tr-pawn {
-    font-size: calc(var(--tr-cell) * 0.6);
+    font-size: calc(var(--tr-cell) * 0.62);
     line-height: 1;
+    margin-bottom: 26%;
   }
   .tr-cell.is-from {
     background: #ffe08a;

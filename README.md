@@ -294,6 +294,10 @@ On peut aussi relancer la mise en ligne à la main depuis l'onglet « Actions »
    Voir `src/games/lettres/trouve-lettre.js` pour un exemple simple, `src/games/nombres/panier.js` pour une
    interaction sur mesure.
 3. L'ajouter à la liste dans `src/games/index.js`. Les tests le vérifient automatiquement.
+4. Regarder chaque niveau comme l'enfant le voit : `CAPTURES=dossier python tests/lisible.py` garde une image de
+   chaque écran. Trois questions pour chaque dessin : un enfant de 5 ans dit-il tout de suite ce que c'est ? S'il faut
+   compter, compte-t-on juste ? Deux réponses se ressemblent-elles ? Un dessin fait de traits de code (SVG) doit
+   passer la même épreuve qu'une image de Codex, sinon il est à redessiner.
 
 Les activités de l'atelier (sans questions ni score) sont des écrans à part, dans `src/views/studio/`.
 Pour ajouter un dessin à colorier (il sert aussi au puzzle et au coloriage magique), le mettre dans
@@ -334,6 +338,8 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - **Les images des jeux** (une par jeu, sur les cartes des mondes) sont dans `src/vignettes`, sous l’identifiant du
   jeu : `decouper.py --vignettes`. `src/data/vignettes.js` les affiche.
+- **Les mains qui montrent un nombre** (0 à 5 doigts, et celles du deuxième ami) sont dans `src/mains`. Une planche de
+  Codex, puis `scripts/dessins/mains.py`, qui compte les doigts levés et refuse une planche fausse.
 - **La scène d’un jeu** (`src/scene.css`) prend la couleur de son monde ; `src/lib/fit.js` agrandit le matériel pour
   qu’il la remplisse sans dépasser.
 - **Pirouette et ses habits** sont dessinés par Codex, en morceaux (`src/dessins/pirouette`) : corps, tête, ailes et bec
@@ -422,6 +428,9 @@ du modèle, que les barres sont entières et que les dessins d'anglais remplisse
 
 `python tests/tablette.py`, dans les mêmes conditions, vérifie que toutes les familles de coloriages et
 les réponses de « Tape les syllabes » tiennent entières sur une tablette en paysage.
+
+`python tests/lisible.py`, dans les mêmes conditions, vérifie dans tous les jeux et à tous les niveaux qu'aucun dessin
+n'est minuscule, ne dépasse de sa carte, et qu'aucune réponse n'est coupée par le bord de l'écran.
 
 `python tests/images.py`, dans les mêmes conditions, vérifie que les images sont prêtes avant l'écran qui les
 montre (`src/lib/preload.js` les charge pendant l'écran « Jouer », l'accueil d'abord).
