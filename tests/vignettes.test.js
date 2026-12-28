@@ -7,7 +7,7 @@ const files = readdirSync('src/vignettes').map((f) => f.replace('.webp', ''))
 
 describe('les images des jeux', () => {
   it('chaque jeu a la sienne, et aucune ne traîne sans servir', () => {
-    expect(files.sort()).toEqual([...GAMES.map((g) => g.id), 'piece-1', 'piece-2'].sort())
+    expect(files.sort()).toEqual(GAMES.map((g) => g.id).sort())
   })
   it('deux jeux n’ont jamais la même, et toutes restent légères', () => {
     const images = files.map((f) => readFileSync(`src/vignettes/${f}.webp`))

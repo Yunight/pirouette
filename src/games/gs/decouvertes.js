@@ -6,10 +6,21 @@ import { pick, rand, sample, shuffle } from '../../lib/utils.js'
 import { icon } from '../../components/icon.js'
 
 const count = (l) => Math.min(5, 2 + Math.floor(l / 3))
+/** Le carré serré autour d'une lettre cursive : sans lui, un « a » n'occupe que le quart de sa carte. */
+export function frame(lines) {
+  // Les modèles n'emploient que M, L, C, Q (des paires de nombres) et V, H, v pour de petits traits droits.
+  const pairs = lines.flatMap((d) => [...d.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]))
+  const [xs, ys] = [0, 1].map((k) => pairs.map((p) => p[k]))
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const side = Math.max(right - left, bottom - top, 100) + 16
+  return [(left + right - side) / 2, (top + bottom - side) / 2, side]
+}
 function glyph(c, form) {
   if (form === 0) return c
   if (form === 1) return c.toLowerCase()
-  return `<svg class="script-glyph" viewBox="0 0 200 200" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round">${models.lower[c.toLowerCase()].map((d) => `<path d="${d}"/>`).join('')}</svg>`
+  const lines = models.lower[c.toLowerCase()]
+  const [x, y, side] = frame(lines)
+  return `<svg class="script-glyph" viewBox="${x} ${y} ${side} ${side}" stroke="currentColor" stroke-width="${side * 0.075}" fill="none" stroke-linecap="round" stroke-linejoin="round">${lines.map((d) => `<path d="${d}"/>`).join('')}</svg>`
 }
 function scripts(l) {
   const target = pick(ALPHABET)

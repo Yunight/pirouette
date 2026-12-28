@@ -104,8 +104,8 @@ body:has(.splash:not(.is-leaving)) .backdrop { display: none; }
 
 /* Les grilles : des cases claires dans un cadre plein. */
 :is(.robot-grid, .sudoku) { border-radius: 1.6rem; background: var(--rim-2); box-shadow: 0 0 0 8px var(--rim-2), 0 0 0 12px var(--rim), 0 9px 0 12px color-mix(in srgb, var(--hill-2) 55%, var(--deep)), 0 30px 28px rgb(var(--shade) / .3); }
-.play-screen .robot-grid { width: min(86cqh, 92cqw, 30rem); }
-.play-screen .robot-grid span { font-size: calc(min(86cqh, 92cqw, 30rem) / var(--n) * .62); }
+.play-screen .robot-grid { width: min(90cqh, 92cqw, 34rem); }
+.play-screen .robot-grid span { font-size: calc(min(90cqh, 92cqw, 34rem) / var(--n) * .8); }
 .sudoku { --m: min(86cqh, 90cqw, 32rem); }
 :is(.robot-grid, .sudoku) span { background: linear-gradient(#fff, #fffaf1); box-shadow: inset 0 -3px 0 rgb(var(--shade) / .1); }
 .robot-grid span:nth-child(odd) { background: linear-gradient(#fff, color-mix(in srgb, var(--air) 55%, #fff)); }

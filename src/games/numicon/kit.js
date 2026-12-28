@@ -10,6 +10,41 @@ const PAD = 2
 /** La place de la case i : [colonne, ligne]. */
 const cell = (i) => [Math.floor(i / 2), i % 2]
 
+/** Un tracé fermé dont tous les coins sont arrondis. */
+function rounded(points, radius) {
+  const toward = ([x, y], [u, v]) => {
+    const far = Math.hypot(u - x, v - y)
+    const k = Math.min(radius, far / 2) / far
+    return `${+(x + (u - x) * k).toFixed(2)} ${+(y + (v - y) * k).toFixed(2)}`
+  }
+  return `${points
+    .map((p, i) => `${i ? 'L' : 'M'}${toward(p, points.at(i - 1))}Q${p.join(' ')} ${toward(p, points[(i + 1) % points.length])}`)
+    .join('')}Z`
+}
+
+/**
+ * Le contour d'une plaque, de la case first à la case last, d'un seul trait : ni bosse ni couture.
+ * Une plaque impaire a une case seule, au début (en bas) ou à la fin (en haut), jamais les deux.
+ */
+function contour(first, last) {
+  const [c0, low] = cell(first)
+  const [c1, end] = cell(last)
+  const x = (c, inset) => c * S + PAD + inset
+  const y = (r, inset) => r * S + PAD + inset
+  const left = x(c0, 1)
+  const right = x(c1 + 1, -1)
+  if (first === last) return rounded([[left, y(low, 1)], [right, y(low, 1)], [right, y(low + 1, -1)], [left, y(low + 1, -1)]], 6)
+  return rounded(
+    [
+      ...(low ? [[left, y(1, 1)], [x(c0 + 1, 1), y(1, 1)], [x(c0 + 1, 1), y(0, 1)]] : [[left, y(0, 1)]]),
+      [right, y(0, 1)],
+      ...(end ? [[right, y(2, -1)]] : [[right, y(1, -1)], [x(c1, -1), y(1, -1)], [x(c1, -1), y(2, -1)]]),
+      [left, y(2, -1)],
+    ],
+    6
+  )
+}
+
 /**
  * Le dessin d'une plaque, ou de plusieurs plaques collées : parts = [n, n, …].
  * Les plaques se suivent case par case ; on met les paires d'abord pour que tout s'emboîte
@@ -19,37 +54,12 @@ function shapes(parts, { grey, holes, start = 0 }) {
   const out = { strokes: [], fills: [], holes: [] }
   for (const n of parts) {
     const color = grey ? GREY : NP_COLORS[Math.min(n, 10)]
-    const rects = []
-    const first = start
     const last = start + n - 1
-    // Une case seule au début (en bas) si la plaque commence au milieu d'une colonne.
-    let from = first
-    if (first % 2 === 1) {
-      const [c] = cell(first)
-      rects.push([c * S, S, S + (n > 1 ? 2 * 6 : 0), S])
-      from++
-    }
-    // Les colonnes pleines.
-    const fullFrom = from
-    const fullTo = last % 2 === 0 ? last - 1 : last
-    if (fullTo > fullFrom) {
-      const c0 = cell(fullFrom)[0]
-      const c1 = cell(fullTo)[0]
-      rects.push([c0 * S, 0, (c1 - c0 + 1) * S, 2 * S])
-    }
-    // Une case seule à la fin (en haut).
-    if (last % 2 === 0 && last >= from) {
-      const [c] = cell(last)
-      const grow = last > from ? 2 * 6 : 0
-      rects.push([c * S - grow, 0, S + grow, S])
-    }
-    for (const [x, y, w, h] of rects) {
-      const r = `x="${x + PAD + 1}" y="${y + PAD + 1}" width="${w - 2}" height="${h - 2}" rx="6"`
-      out.strokes.push(`<rect ${r} fill="none" stroke="rgb(0 0 0 / 0.35)" stroke-width="3.2"/>`)
-      out.fills.push(`<rect ${r} fill="${color}"/>`)
-    }
+    const d = contour(start, last)
+    out.strokes.push(`<path d="${d}" fill="none" stroke="${grey ? '#6f667c' : '#a6a29b'}" stroke-width="3.2"/>`)
+    out.fills.push(`<path d="${d}" fill="${color}"/>`)
     if (holes) {
-      for (let i = first; i <= last; i++) {
+      for (let i = start; i <= last; i++) {
         const [c, row] = cell(i)
         out.holes.push(`<circle cx="${c * S + S / 2 + PAD}" cy="${row * S + S / 2 + PAD}" r="5.6" class="np-hole"/>`)
       }
