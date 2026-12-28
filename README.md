@@ -335,6 +335,8 @@ tests/               questions de chaque jeu à chaque niveau, dessins, figures,
   `scripts/dessins/decouper.py`.
   Les grandes images (chapitres de « Mes histoires », vignettes d'« Écoute l'histoire », carte de l'aventure)
   sont dans `src/scenes`, et s'affichent avec `sceneImage()` de `src/data/scenes.js`.
+  Quand aucun émoji ne montre bien le mot (« la banquise », « des écailles »), on assemble deux émojis avec U+200D
+  (🧊 + 🌊) et on donne à cet assemblage son propre dessin : l'émoji d'origine garde le sien dans les autres jeux.
   Un test vérifie que chaque émoji de l'appli a son dessin. La licence part avec l'appli (`licences.txt`).
 - **Les images des jeux** (une par jeu, sur les cartes des mondes) sont dans `src/vignettes`, sous l’identifiant du
   jeu : `decouper.py --vignettes`. `src/data/vignettes.js` les affiche.
