@@ -8,12 +8,12 @@ import { mountSequence, slots } from '../sequence.js'
 // (cycle : les saisons, la journée) ne se range que si on en montre le début.
 export const STORIES = [
   { id: 'poussin', steps: [['🥚', "l'œuf"], ['🐣', "le poussin sort de l'œuf"], ['🐥', 'le poussin grandit'], ['🐔', "c'est une poule"]] },
-  { id: 'fleur', steps: [['🌰', 'on plante une graine'], ['🌱', 'une petite pousse sort'], ['🌿', 'la plante grandit'], ['🌻', 'la fleur s’ouvre']] },
+  { id: 'fleur', steps: [['🌰‍🌱', 'on plante une graine'], ['🌱', 'une petite pousse sort'], ['🌿', 'la plante grandit'], ['🌻', 'la fleur s’ouvre']] },
   { id: 'grandir', steps: [['👶', 'un bébé'], ['👧', 'un enfant'], ['👩', 'un adulte'], ['👵', 'une personne âgée']] },
   { id: 'journee', cycle: true, steps: [['🌅', 'le matin, le soleil se lève'], ['☀️', 'à midi, il est tout en haut'], ['🌇', 'le soir, il se couche'], ['🌙', 'la nuit, la lune brille']] },
   { id: 'neige', steps: [['🌨️', 'il neige'], ['⛄', 'on fait un bonhomme de neige'], ['☀️', 'le soleil revient'], ['💧', 'le bonhomme fond']] },
   { id: 'gateau', steps: [['🥚', 'on casse les œufs'], ['🥣', 'on mélange'], ['🎂', 'le gâteau est cuit'], ['🍰', 'on le mange']] },
-  { id: 'matin', steps: [['😴', 'je dors'], ['⏰', 'le réveil sonne'], ['🥣', 'je prends mon petit déjeuner'], ['🎒', "je pars à l'école"]] },
+  { id: 'matin', steps: [['😴', 'je dors'], ['⏰', 'le réveil sonne'], ['🥣‍🥐', 'je prends mon petit déjeuner'], ['🎒', "je pars à l'école"]] },
   { id: 'lettre', steps: [['✍️', "j'écris une lettre à mes correspondants"], ['✉️', "je la mets dans l'enveloppe"], ['📮', 'je la poste'], ['📬', 'elle arrive chez eux']] },
   { id: 'chateau', steps: [['🪣', 'je remplis mon seau de sable'], ['🏰', 'je fais un château'], ['🌊', 'la vague arrive'], ['🏖️', 'le château a disparu']] },
   { id: 'pomme', steps: [['🌳', 'le pommier'], ['🌸', 'il a des fleurs'], ['🍏', 'les pommes poussent'], ['🍎', 'elles sont mûres']] },
@@ -26,8 +26,8 @@ export const STORIES = [
 export const LONG_STORIES = [
   { id: 'lune', steps: [['🌑', 'on ne voit pas la lune'], ['🌒', 'un tout petit bout de lune'], ['🌓', 'une demi-lune'], ['🌔', 'presque toute la lune'], ['🌕', 'la pleine lune']] },
   { id: 'poule5', steps: [['🐔', 'la poule pond un œuf'], ['🥚', "l'œuf"], ['🐣', 'le poussin sort'], ['🐥', 'le poussin grandit'], ['🐓', "c'est un coq"]] },
-  { id: 'matin5', steps: [['😴', 'je dors'], ['⏰', 'le réveil sonne'], ['🚿', 'je me lave'], ['🥣', 'je déjeune'], ['🎒', "je pars à l'école"]] },
-  { id: 'fleur5', steps: [['🌰', 'on plante une graine'], ['💧', 'on arrose'], ['🌱', 'une pousse sort'], ['🌿', 'la plante grandit'], ['🌻', 'la fleur s’ouvre']] },
+  { id: 'matin5', steps: [['😴', 'je dors'], ['⏰', 'le réveil sonne'], ['🚿', 'je me lave'], ['🥣‍🥐', 'je déjeune'], ['🎒', "je pars à l'école"]] },
+  { id: 'fleur5', steps: [['🌰‍🌱', 'on plante une graine'], ['💧', 'on arrose'], ['🌱', 'une pousse sort'], ['🌿', 'la plante grandit'], ['🌻', 'la fleur s’ouvre']] },
   { id: 'lettre5', steps: [['✍️', "j'écris une lettre"], ['✉️', "je la mets dans l'enveloppe"], ['📮', 'je la poste'], ['🚚', 'le facteur la transporte'], ['📬', 'elle arrive']] },
 ]
 

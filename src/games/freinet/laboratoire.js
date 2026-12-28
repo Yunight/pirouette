@@ -30,7 +30,7 @@ const EXPERIMENTS = {
   },
   mix: {
     prompt: 'On mélange deux peintures. Quelle couleur obtient-on ?',
-    answers: [['🟢', 'du vert'], ['🟠', 'de l’orange'], ['🟣', 'du violet'], ['🌸', 'du rose'], ['🩶', 'du gris']],
+    answers: [['🟢', 'du vert'], ['🟠', 'de l’orange'], ['🟣', 'du violet'], ['🌸‍⚪', 'du rose'], ['🩶', 'du gris']],
     items: [['🔵🟡', 'du bleu et du jaune', 0], ['🔴🟡', 'du rouge et du jaune', 1], ['🔵🔴', 'du bleu et du rouge', 2], ['🔴⚪', 'du rouge et du blanc', 3], ['⚫⚪', 'du noir et du blanc', 4]],
   },
 }

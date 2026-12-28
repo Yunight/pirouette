@@ -7,7 +7,7 @@ const lessons = [
     'Qui habite où ?',
     '🐧',
     'Où vit cet animal ?',
-    ['🌊 mer', '🌳 forêt', '🏜️ désert', '🧊 banquise', '🐄 ferme'],
+    ['🌊 mer', '🌳 forêt', '🏜️ désert', '🧊‍🌊 banquise', '🐄‍🏡 ferme'],
     [
       '🐬 dauphin 0',
       '🐋 baleine 0',
@@ -67,7 +67,7 @@ const lessons = [
     'Mon corps',
     '🧍',
     'Quelle partie du corps utilises-tu pour…',
-    ['👁️ œil', '👂 oreille', '👃 nez', '🖐️ main', '🦶 pied', '👄 bouche', '🦵 genou', '💪 coude'],
+    ['👁️ œil', '👂 oreille', '👃 nez', '🖐️ main', '🦶 pied', '👄 bouche', '🦵‍📍 genou', '💪‍📍 coude'],
     [
       '🌈 voir_un_arc-en-ciel 0',
       '🎵 entendre_la_musique 1',
@@ -105,7 +105,7 @@ const lessons = [
       '🎉 je_ne_m’attendais_pas_à_cette_fête 4',
       '🏆 je_saute_de_joie 0',
       '🧸 mon_doudou_me_manque_et_je_pleure 1',
-      '🌙 j’ai_peur_d’une_ombre 3',
+      '🌙‍👤 j’ai_peur_d’une_ombre 3',
       '🍦 je_mange_ma_glace_préférée 0',
       '👋 mon_amie_déménage_très_loin 1',
       '🧱 on_a_cassé_ma_tour_exprès 2',
@@ -187,13 +187,13 @@ const games = lessons.map(([id, title, icon, prompt, answers, items], k) =>
 
 // Un émoji suivi d'une feuille (assemblage) est un dessin à nous : l'œuf et la chrysalide du papillon (src/dessins).
 const timelines = [
-  ['graine', 'La petite graine', '🌱', ['🌰 graine', '🌱 pousse', '🌿 plante', '🌼 fleur', '🍎 fruit']],
+  ['graine', 'La petite graine', '🌱', ['🌰‍🌱 graine', '🌱 pousse', '🌿 plante', '🌼 fleur', '🍎 fruit']],
   ['cycle', 'Les transformations', '🦋', ['🥚‍🍃 œuf', '🐛 chenille', '🐛‍🍃 chrysalide', '🦋 papillon']],
   [
     'journee',
     'Ma journée',
     '🌅',
-    ['🌅 réveil', '🥣 petit-déjeuner', '🎒 arrivée_à_l’école', '🍽️ déjeuner', '🛝 jeux', '🌙 coucher'],
+    ['🌅 réveil', '🥣‍🥐 petit-déjeuner', '🎒 arrivée_à_l’école', '🍽️ déjeuner', '🛝 jeux', '🌙 coucher'],
   ],
   [
     'semaine',
@@ -208,8 +208,8 @@ const day = (name) => `<b class="day" style="--day:${DAY_COLORS[name]}">${name}<
 // D'autres suites pour les mêmes jeux : on retrouve l'idée, pas la réponse apprise par cœur.
 const MORE_STEPS = {
   graine: [
-    ['🌰 gland', '🌱 jeune_pousse', '🌿 petit_arbre', '🌳 grand_chêne'],
-    ['🌱 pousse', '🌸 fleur_du_cerisier', '🍒 cerise', '🥧 tarte_aux_cerises'],
+    ['🌰‍🌳 gland', '🌱 jeune_pousse', '🌿 petit_arbre', '🌳 grand_chêne'],
+    ['🌱 pousse', '🌸 fleur_du_cerisier', '🍒 cerise', '🥧‍🍒 tarte_aux_cerises'],
   ],
   cycle: [
     ['🥚 œuf', '🐣 l’œuf_s’ouvre', '🐥 poussin', '🐔 poule'],
