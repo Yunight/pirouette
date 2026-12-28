@@ -105,7 +105,7 @@ const WORK = {
   },
   tool: {
     prompt: 'De quoi se sert-on dans ce métier ?',
-    answers: [['🧯', 'un extincteur'], ['🍳', 'une poêle'], ['🩺', 'un stéthoscope'], ['🖌️', 'un pinceau'], ['🔧', 'une clé à molette'], ['🚜', 'un tracteur'], ['🪣', 'un seau de ciment'], ['🚀', 'une fusée']],
+    answers: [['🧯', 'un extincteur'], ['🍳', 'une poêle'], ['🩺', 'un stéthoscope'], ['🖌️', 'un pinceau'], ['🔧', 'une clé à molette'], ['🚜', 'un tracteur'], ['🪣‍🧱', 'un seau de ciment'], ['🚀', 'une fusée']],
     items: [[...JOBS[0], 0], [...JOBS[1], 1], [...JOBS[5], 2], [...JOBS[9], 3], [...JOBS[7], 4], [...JOBS[3], 5], [...JOBS[2], 6], [...JOBS[4], 7]],
   },
 }

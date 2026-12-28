@@ -17,8 +17,8 @@ const WATER = {
   },
   melts: {
     prompt: 'On mélange avec de l’eau. Est-ce que ça disparaît ou est-ce que ça reste au fond ?',
-    answers: [['✨', 'ça disparaît'], ['👀', 'ça reste au fond']],
-    items: [['🍬', 'du sucre', 0], ['🏖️', 'du sable', 1], ['🧂', 'du sel', 0], ['🪨', 'des cailloux', 1], ['🔵', 'des billes', 1], ['🍚', 'du riz', 1]],
+    answers: [['💧‍✨', 'ça disparaît'], ['💧‍🪨', 'ça reste au fond']],
+    items: [['🍬‍💧', 'du sucre', 0], ['🏖️', 'du sable', 1], ['🧂', 'du sel', 0], ['🪨', 'des cailloux', 1], ['🔵', 'des billes', 1], ['🍚', 'du riz', 1]],
   },
   states: {
     prompt: 'L’eau est-elle liquide ou solide ?',
@@ -43,7 +43,7 @@ const WATER = {
 const ANIMALS = {
   skin: {
     prompt: 'Qu’est-ce qui couvre son corps ?',
-    answers: [['🧶', 'des poils'], ['🪶', 'des plumes'], ['🐟', 'des écailles'], ['🐚', 'une coquille']],
+    answers: [['🐻‍🔍', 'des poils'], ['🪶', 'des plumes'], ['🐟‍🔍', 'des écailles'], ['🐚', 'une coquille']],
     items: [
       ['🐱', 'le chat', 0], ['🦆', 'le canard', 1], ['🐠', 'le poisson rouge', 2], ['🐌', 'l’escargot', 3], ['🐻', 'l’ours', 0], ['🦜', 'le perroquet', 1],
       ['🐍', 'le serpent', 2], ['🐶', 'le chien', 0], ['🦉', 'le hibou', 1], ['🦎', 'le lézard', 2], ['🦪', 'l’huître', 3], ['🐑', 'le mouton', 0], ['🐓', 'le coq', 1],
@@ -52,7 +52,7 @@ const ANIMALS = {
   },
   moves: {
     prompt: 'Avec quoi se déplace-t-il ?',
-    answers: [['🪽', 'des ailes'], ['🐾', 'des pattes'], ['🐟', 'des nageoires']],
+    answers: [['🪽', 'des ailes'], ['🐾', 'des pattes'], ['🐟‍🌊', 'des nageoires']],
     items: [
       ['🦋', 'le papillon', 0], ['🐎', 'le cheval', 1], ['🦈', 'le requin', 2], ['🐝', 'l’abeille', 0], ['🐘', 'l’éléphant', 1], ['🐬', 'le dauphin', 2],
       ['🦇', 'la chauve-souris', 0], ['🐢', 'la tortue de terre', 1], ['🐡', 'le poisson-globe', 2], ['🦅', 'l’aigle dans le ciel', 0], ['🐒', 'le singe', 1], ['🐋', 'la baleine', 2],

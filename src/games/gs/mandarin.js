@@ -31,7 +31,7 @@ const lessons = [
     'bonjour',
     'Bonjour !',
     '👋',
-    '你好 nǐhǎo ni-hao bonjour 👋|谢谢 xièxie siè-siè merci 🙏|再见 zàijiàn dzaï-djienne au-revoir 🖐️|好 hǎo hao bien 👍|不 bù bou non 🙅|早安 zǎoān dzao-ane bonjour-du-matin 🌅|晚安 wǎn’ān ouane-ane bonne-nuit 🌙|是 shì cheu oui ✅|对不起 duìbuqǐ doueï-bou-tchi pardon 😢|生日快乐 shēngrìkuàilè cheng-jeu-kouaï-le joyeux-anniversaire 🎂',
+    '你好 nǐhǎo ni-hao bonjour 👋‍😊|谢谢 xièxie siè-siè merci 🙏|再见 zàijiàn dzaï-djienne au-revoir 👋‍🚪|好 hǎo hao bien 👍|不 bù bou non 🙅|早安 zǎoān dzao-ane bonjour-du-matin 🌅|晚安 wǎn’ān ouane-ane bonne-nuit 🌙|是 shì cheu oui ✅|对不起 duìbuqǐ doueï-bou-tchi pardon 😢|生日快乐 shēngrìkuàilè cheng-jeu-kouaï-le joyeux-anniversaire 🎂',
   ],
   [
     'signes',

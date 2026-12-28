@@ -60,7 +60,7 @@ export const LISTENING = [
     id: 'neige',
     text: 'Sur la banquise, un petit manchot a perdu sa maman dans la tempête de neige. Il l’appelle très fort. Une voix lui répond : c’est elle ! Il court se blottir contre sa maman.',
     who: ['Qui a perdu sa maman ?', ['🐧', 'le petit manchot'], ['🐻‍❄️', 'l’ours polaire'], ['🐋', 'la baleine']],
-    where: ['Où vit le petit manchot ?', ['🧊', 'sur la banquise'], ['🏜️', 'dans le désert'], ['🐄', 'à la ferme']],
+    where: ['Où vit le petit manchot ?', ['🧊‍🌊', 'sur la banquise'], ['🏜️', 'dans le désert'], ['🐄‍🏡', 'à la ferme']],
     feeling: ['Que ressent le petit manchot à la fin ?', JOY, ANGER, SAD],
     why: ['Pourquoi le petit manchot crie-t-il ?', ['📢', 'pour appeler sa maman'], ['🎤', 'pour chanter'], ['😠', 'pour se disputer']],
     next: ['Que vont faire le petit et sa maman ?', ['🤗', 'rester bien au chaud ensemble'], ['🏖️', 'partir à la plage'], ['🙈', 'se perdre exprès']],

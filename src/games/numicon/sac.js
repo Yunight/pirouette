@@ -9,14 +9,14 @@ const TURNS = [90, 180, 270]
 
 const bag = (inside, flash = false) =>
   `<div class="np-zone np-bag ${flash ? 'frame-flash' : ''}" ${flash ? 'data-flash' : ''}>
-    <span class="np-bag-art" aria-hidden="true">👝</span>${inside}${flash ? '<p class="frame-again">👀 Touche pour revoir</p>' : ''}
+    <span class="np-bag-art" aria-hidden="true">👝‍🎁</span>${inside}${flash ? '<p class="frame-again">👀 Touche pour revoir</p>' : ''}
   </div>`
 
 export default {
   id: 'sac-a-toucher',
   world: 'numicon',
   title: 'Le sac à toucher',
-  icon: '👝',
+  icon: '👝‍🎁',
   tile: 'tile-violet',
   levels: 10,
   skill: 'Reconnaître une forme et le nombre qu’elle représente sans l’aide de la couleur, même tournée ou sans les trous.',
