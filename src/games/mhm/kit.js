@@ -1,39 +1,16 @@
+import { handUrl } from '../../data/mains.js'
+
 // Les images de la méthode heuristique (MHM) : des mains qui montrent les nombres avec les doigts,
 // des faces de dé, des dominos. On manipule, on dit avec des mots, puis on calcule dans sa tête.
 
-// Les doigts levés, dans l'ordre où on compte en France : le pouce d'abord, puis l'index…
-const FINGERS = [
-  // [x, hauteur levé] pour l'index, le majeur, l'annulaire et l'auriculaire.
-  [27, 40],
-  [41, 46],
-  [55, 42],
-  [68, 32],
-]
-
-/** Une main qui montre k doigts (0 à 5). mirror : la main gauche. */
-export function hand(k, { mirror = false, color = '#ffd2a6', cls = '' } = {}) {
-  const up = (i) => k > i // i = 0 : le pouce
-  const fingers = FINGERS.map(([x, h], i) => {
-    const raised = up(i + 1)
-    const top = raised ? 62 - h : 52
-    return `<rect x="${x - 6}" y="${top}" width="12" height="${raised ? h + 10 : 16}" rx="6" class="${raised ? 'f-up' : 'f-down'}"/>`
-  }).join('')
-  const thumb = up(0)
-    ? '<rect x="2" y="56" width="30" height="12" rx="6" transform="rotate(-35 18 62)" class="f-up"/>'
-    : '<rect x="16" y="66" width="22" height="11" rx="5.5" class="f-down"/>'
-  return `<svg class="hand ${cls}" viewBox="0 0 90 110" style="--skin:${color}" aria-hidden="true">
-    <g ${mirror ? 'transform="translate(90 0) scale(-1 1)"' : ''}>
-      ${fingers}
-      <rect x="18" y="56" width="58" height="48" rx="18" class="palm"/>
-      ${thumb}
-    </g>
-  </svg>`
-}
+/** Une main qui montre k doigts (0 à 5), dans l'ordre où on compte en France : le pouce d'abord. mirror : l'autre main. */
+export const hand = (k, { mirror = false, friend = false } = {}) =>
+  `<img class="hand ${mirror ? 'is-mirror' : ''}" src="${handUrl(`${friend ? 'ami-' : ''}${k}`)}" width="272" height="320" data-up="${k}" alt="" draggable="false">`
 
 /** Deux mains pour montrer n (jusqu'à 10) : 5 sur la première, le reste sur la seconde. */
-export function hands(n, { split = null, cls = '' } = {}) {
+export function hands(n, { split = null, cls = '', friend = false } = {}) {
   const [a, b] = split ?? (n <= 5 ? [n, 0] : [5, n - 5])
-  return `<span class="hands ${cls}" role="img" aria-label="${n} doigts">${hand(a, { mirror: true })}${n > 5 || split ? hand(b) : ''}</span>`
+  return `<span class="hands ${cls}" role="img" aria-label="${n} doigts">${hand(a, { mirror: true, friend })}${n > 5 || split ? hand(b, { friend }) : ''}</span>`
 }
 
 // Les points d'un dé, sur une grille de 3 × 3.

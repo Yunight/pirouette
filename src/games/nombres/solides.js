@@ -67,9 +67,9 @@ export function tint(hex, t) {
 }
 const shades = (c) => ({ front: c, top: tint(c, 0.4), side: tint(c, -0.22) })
 
-function svg(body, { mirror = false, cls = 'shape solid' } = {}) {
+function svg(body, { mirror = false, cls = 'shape solid', view = '0 0 100 100' } = {}) {
   const flip = mirror ? ' transform="matrix(-1 0 0 1 100 0)"' : ''
-  return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><g stroke="${EDGE}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${flip}>${body}</g></svg>`
+  return `<svg viewBox="${view}" class="${cls}" aria-hidden="true"><g stroke="${EDGE}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${flip}>${body}</g></svg>`
 }
 
 // ---------- Les solides ----------
@@ -592,7 +592,7 @@ function seenFaces(ctx) {
 function unfolded(ctx) {
   const solid = pickAvoiding(Object.keys(NETS), ctx.recent)
   const color = pick(COLORS)
-  const net = svg(NETS[solid](sample(COLORS, 6)), { cls: 'net' })
+  const net = svg(NETS[solid](sample(COLORS, 6)), { cls: 'net', view: solid === 'pyramide' ? '13 13 74 74' : '15 20 70 60' })
   const name = NAMES[solid]
   return {
     key: solid,

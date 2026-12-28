@@ -211,7 +211,7 @@ describe('Freinet', () => {
 
 describe('MHM', () => {
   it('une main montre autant de doigts levés que demandé', () => {
-    for (let k = 0; k <= 5; k++) expect((hand(k).match(/f-up/g) || []).length).toBe(k)
+    for (let k = 0; k <= 5; k++) expect(hand(k)).toContain(`data-up="${k}"`)
   })
 
   it('les doigts : il faut autant de doigts baissés pour faire 10', () => {
