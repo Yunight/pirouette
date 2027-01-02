@@ -11,6 +11,11 @@ describe('les autocollants', () => {
     expect(STICKERS.map((s) => s.id).filter((id) => !/^[a-z-]+$/.test(id) || id === 'pokemon')).toEqual([])
   })
 
+  it('chacun a une description courte', () => {
+    expect(STICKERS.filter((s) => !/^\p{Lu}.{20,98}[.!?»]$/u.test(s.d ?? '')).map((s) => s.id)).toEqual([])
+    expect(new Set(STICKERS.map((s) => s.d)).size).toBe(240)
+  })
+
   it('chacun a son dessin de Pirouette', () => {
     expect(STICKERS.filter((s) => !existsSync(`src/dessins/${drawingName(s.e)}`))).toEqual([])
   })

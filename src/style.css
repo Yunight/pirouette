@@ -2559,6 +2559,18 @@
     font-weight: 800;
     line-height: 1.1;
   }
+  .poke-detail > .sticker-big {
+    flex: none;
+    margin: 0.75rem 0;
+  }
+  .sticker-about {
+    font-size: var(--t-3);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    margin-bottom: 0.5rem;
+  }
   .poke-detail-num {
     font-size: var(--t-2);
     font-weight: 700;
