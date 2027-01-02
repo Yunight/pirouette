@@ -557,6 +557,7 @@
 }
 /* La barre du navigateur mange encore de la hauteur : le nom du monde suffit. */
 @media (orientation: landscape) and (max-height: 345px) and (min-width: 520px) and (max-width: 960px) {
+  .poke-detail > .sticker-big { width: 5rem; height: 5rem; font-size: 3.2rem; margin: .5rem 0; }
   .home-worlds .world-sub { display: none; }
   .home-worlds .world-title { font-size: var(--t-3); }
   .home-worlds .cubes { --cube: min(24cqi, 10dvh); }

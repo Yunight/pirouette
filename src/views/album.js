@@ -39,8 +39,8 @@ export function renderAlbum(app, tab) {
       </div>
       ${isPoke ? pokemonPage(pokemon) : stickerPage(stickers)}
     </div>
-    <dialog class="modal" data-poke-dialog>
-      <div class="modal-box poke-detail" data-poke-detail></div>
+    <dialog class="modal" data-dialog aria-labelledby="detail-name">
+      <div class="modal-box poke-detail" data-detail></div>
       <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
     </dialog>`
 
@@ -120,19 +120,26 @@ function bindStickers(app, won) {
       restartAnim(latest, 'wiggle')
     })
   }
+  const dialog = app.querySelector('[data-dialog]')
+  const detail = app.querySelector('[data-detail]')
   app.querySelectorAll('.sticker[data-id]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const s = STICKERS.find((x) => x.id === btn.dataset.id)
       sfx.pop()
-      restartAnim(btn, 'wiggle')
+      detail.innerHTML = `
+        <div class="sticker-big" aria-hidden="true">${s.e}</div>
+        <p class="poke-detail-name" id="detail-name">${capitalize(s.n)}</p>
+        <p class="sticker-about">${s.d}</p>
+        <form method="dialog"><button class="btn btn-secondary btn-lg rounded-full shadow-pop">Fermer</button></form>`
+      dialog.showModal()
       say(`${capitalize(s.n)} !`)
     }),
   )
 }
 
 function bindPokemon(app) {
-  const dialog = app.querySelector('[data-poke-dialog]')
-  const detail = app.querySelector('[data-poke-detail]')
+  const dialog = app.querySelector('[data-dialog]')
+  const detail = app.querySelector('[data-detail]')
   app.querySelector('.screen').addEventListener('click', (e) => {
     const card = e.target.closest('.poke-card')
     if (!card) return
@@ -150,7 +157,7 @@ function bindPokemon(app) {
     sfx.pop()
     detail.innerHTML = `
       ${pokemonImage(p, 'poke-big', true)}
-      <p class="poke-detail-name">${p.name}</p>
+      <p class="poke-detail-name" id="detail-name">${p.name}</p>
       <p class="poke-detail-num">n° ${p.id}</p>
       <button type="button" class="btn btn-secondary btn-lg rounded-full shadow-pop" data-say-again>${icon('sound')} Encore</button>`
     detail.querySelector('[data-say-again]').addEventListener('click', () => say(p.say))
