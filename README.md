@@ -214,7 +214,7 @@ comptines sont dites d'un seul souffle, l'écran suivant la voix mot à mot.
 
 **Pirouette parle avec une voix enregistrée**, « Maîtresse », faite avec Qwen3-TTS. L'appli
 enchaîne des morceaux enregistrés (`src/lib/clips.js`), rangés en paquets dans `src/data/voix` :
-`accueil` pour les premiers écrans, `partout` pour l'atelier, les histoires et les albums, un paquet
+`accueil` pour les premiers écrans, `partout` pour l'atelier, les histoires et les albums, `album` pour les descriptions des autocollants, un paquet
 par monde, `lettres` pour six jeux de lettres, `en` et `zh` pour les mots anglais et chinois. Un paquet se charge quand on en a besoin, puis
 reste sur l'appareil. S'il manque un seul morceau pour une phrase, ou si le son ne se charge pas, la
 voix de l'appareil dit la phrase entière. L'anglais et le chinois ont chacun une voix de leur pays
