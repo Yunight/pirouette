@@ -62,6 +62,9 @@ export const homePhrases = () =>
     ...GAMES.map((g) => `${g.title}.`),
   ])
 
+/** Ce que l'album dit de chaque autocollant, après son nom : un paquet à part. */
+export const stickerPhrases = () => parts(STICKERS.map((s) => s.d))
+
 export function outsidePhrases() {
   const texts = [
     ...NOT_SAID_ANYMORE,

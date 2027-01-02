@@ -6,6 +6,7 @@ import index from '../src/data/voix/lettres.json'
 import en from '../src/data/voix/en.json'
 import zh from '../src/data/voix/zh.json'
 import everywhere from '../src/data/voix/partout.json'
+import { STICKERS } from '../src/data/stickers.js'
 import { SYLLABLE_WORDS } from '../src/data/words.js'
 import { GAMES, GAMES_BY_ID } from '../src/games/index.js'
 import { clipKey, planClips } from '../src/lib/clip-plan.js'
@@ -24,7 +25,7 @@ describe('les morceaux enregistrés', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, folder), 'utf8'))
 
   it('chaque jeu qui pose des questions en français a son paquet', () => {
-    const withPack = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('accueil', 'partout', 'en', 'zh')
+    const withPack = GAMES.filter((g) => g.makeQuestion && !['chinois', 'anglais'].includes(g.world)).map(packName).concat('accueil', 'partout', 'album', 'en', 'zh')
     expect([...new Set(withPack)].filter((name) => !packs.includes(name))).toEqual([])
   })
 
@@ -52,6 +53,12 @@ describe('les morceaux enregistrés', () => {
       }, 30000)
     }
   }
+
+  it('album : le nom puis la description de chaque autocollant, chacun d’un trait', () => {
+    const entries = { ...read('partout'), ...read('album') }
+    const pieces = STICKERS.map((s) => planWith(splitPauses(`${s.n} ! ${s.d}`).map(cleanForSpeech), entries)?.length)
+    expect(STICKERS.filter((_, i) => pieces[i] !== 2).map((s) => s.id)).toEqual([])
+  })
 
   it('chaque syllabe d’un mot découpé a son moment, dans l’ordre', () => {
     for (const { say } of SYLLABLE_WORDS.filter((x) => x.say.length > 1)) {

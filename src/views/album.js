@@ -2,7 +2,8 @@ import { icon } from '../components/icon.js'
 import { STICKERS, STICKER_PAGES } from '../data/stickers.js'
 import { GENERATIONS, POKEMON, POKEMON_BY_ID } from '../data/pokemon.js'
 import { store } from '../lib/store.js'
-import { say } from '../lib/speech.js'
+import { say, stopSpeech } from '../lib/speech.js'
+import { useClips } from '../lib/clips.js'
 import { sfx } from '../lib/sound.js'
 import { capitalize, nb } from '../lib/utils.js'
 import { backButton, restartAnim } from '../components/ui.js'
@@ -47,7 +48,10 @@ export function renderAlbum(app, tab) {
   if (isPoke) bindPokemon(app, pokemon)
   else bindStickers(app, tab)
 
+  // Les descriptions des autocollants ont leur paquet de voix, chargé dès l'ouverture de l'album.
+  useClips(isPoke ? null : { world: 'album' })
   say(isPoke ? pokemonIntro(pokemon.size) : stickerIntro(stickers.size))
+  return () => useClips(null)
 }
 
 function stickerPage(owned) {
@@ -132,9 +136,10 @@ function bindStickers(app, won) {
         <p class="sticker-about">${s.d}</p>
         <form method="dialog"><button class="btn btn-secondary btn-lg rounded-full shadow-pop">Fermer</button></form>`
       dialog.showModal()
-      say(`${capitalize(s.n)} !`)
+      say(`${capitalize(s.n)} ! ${s.d}`)
     }),
   )
+  dialog.addEventListener('close', stopSpeech)
 }
 
 function bindPokemon(app) {

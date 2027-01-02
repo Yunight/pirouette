@@ -8,7 +8,7 @@ import { SYLLABLES } from '../../src/data/syllables.js'
 import { HEADS, REAL, WITHOUT_FIRST, WITHOUT_LAST } from '../../src/games/gs/mots.js'
 import { clipKey } from '../../src/lib/clip-plan.js'
 import { cleanForSpeech } from '../../src/lib/speech-text.js'
-import { homePhrases, outsidePhrases } from './dehors.mjs'
+import { homePhrases, outsidePhrases, stickerPhrases } from './dehors.mjs'
 import { cutPhrases, foreignPhrases, worldPhrases } from './phrases.mjs'
 
 const NUMBERS = ['', '', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept']
@@ -111,9 +111,9 @@ const shared = (pieces) => {
   return once(pieces).map((p) => known.get(p.file) ?? p)
 }
 
-/** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions) ou un monde. */
+/** Ce que doit savoir dire un paquet : « accueil », « partout » (hors des questions), « album » ou un monde. */
 export function phrasesOf(name) {
-  if (!drawn.has(name)) drawn.set(name, FOREIGN[name] ? foreignPhrases(name) : name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : worldPhrases(name, LETTER_GAMES))
+  if (!drawn.has(name)) drawn.set(name, FOREIGN[name] ? foreignPhrases(name) : name === 'accueil' ? homePhrases() : name === 'partout' ? outsidePhrases() : name === 'album' ? stickerPhrases() : worldPhrases(name, LETTER_GAMES))
   return drawn.get(name)
 }
 const drawn = new Map() // tirer des milliers de questions est long : une seule fois par monde
@@ -135,6 +135,8 @@ const foreignPack = (lang) =>
 /** Les morceaux d'un monde (ou de « partout », hors des questions) : ses phrases tirées au sort, et ce que la mascotte dit dans tous les jeux. */
 export function worldPack(world) {
   if (FOREIGN[world]) return foreignPack(world)
+  // Une description se lit d'un trait, sans la couper.
+  if (world === 'album') return once(phrasesOf(world).flat().map((text) => ({ text })))
   const texts = [...cutPhrases(phrasesOf(world)).values()].map((text) => {
     const word = text.replace(/[\s.,!?…:;]+$/, '')
     if (/^\d+$/.test(word)) return { text: word, spoken: `Écoute bien ce nombre : ${word}.`, cut: true }
